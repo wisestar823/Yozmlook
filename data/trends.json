@@ -1,0 +1,257 @@
+{
+  "meta": {
+    "editionBySeason": {
+      "winter": "2026 겨울 트렌드 업데이트 · 2026.12",
+      "fw": "2026 봄·가을 트렌드 업데이트 · 2026.12",
+      "summer": "2026 여름 트렌드 업데이트 · 2026.12"
+    },
+    "updated_at": "2026-12-25",
+    "note": "주간·월간 트렌드가 바뀌면 이 파일(data/trends.json)만 교체하면 전체 페이지의 배지·키워드·향수·하이엔드 픽이 자동 갱신됩니다."
+  },
+  "seasonMonths": {
+    "winter": [12, 1, 2],
+    "fw": [3, 4, 5, 9, 10, 11],
+    "summer": [6, 7, 8]
+  },
+  "seasonLabels": {
+    "winter": "겨울",
+    "fw": "봄·가을",
+    "summer": "여름"
+  },
+  "seasonNotes": {
+    "winter": "보온과 실루엣을 함께 챙기는 겨울 에디션 — 패딩·코트·니트에 우디·머스크 향을 더했습니다.",
+    "fw": "레이어링이 주인공인 봄·가을 에디션 — 자켓·가디건·셔츠에 시트러스·우디 향을 더했습니다.",
+    "summer": "가볍게 얹는 여름 에디션 — 린넨·반팔·쉘에 클린·아쿠아틱 향을 더했습니다."
+  },
+  "seasonKeywords": {
+    "winter": ["숏패딩", "롱패딩", "무스탕", "울 코트", "니트 가디건", "기모 맨투맨", "카고 팬츠", "첼시 부츠"],
+    "fw": ["트렌치 코트", "블루종 바머", "워크 자켓", "옥스퍼드 셔츠", "와이드 데님", "데저트 부츠", "가디건 레이어"],
+    "summer": ["린넨 셔츠 자켓", "린넨 팬츠", "반팔 셔츠", "쿨링 슬랙스", "메쉬 러너", "스포츠 샌들"]
+  },
+  "seasonShoes": {
+    "winter": { "label": "첼시 부츠", "shape": "boot", "color": "black", "f": 1.1, "query": "첼시 부츠" },
+    "fw": { "label": "데저트 부츠", "shape": "boot", "color": "taupe", "f": 1.1, "query": "데저트 부츠" },
+    "summer": { "label": "메쉬 러너", "shape": "runner", "color": "grey", "f": 1.05, "query": "메쉬 러너" }
+  },
+  "perfumes": [
+    {
+      "id": "granhand-suhyang", "brand": "그랑핸드", "name": "수향", "family": "앰버 우디", "notes": "따뜻한 앰버 · 부드러운 우디",
+      "seasons": ["winter", "fw"], "genders": ["m", "f", "u"], "ages": [10, 20, 30, 40, 50],
+      "styles": ["daily", "minimal", "street"], "tiers": ["value"], "price": [59000, 89000],
+      "query": "그랑핸드 수향 퍼퓸", "note": "한국적 우디의 잔향, 데일리로 부담 없는 가격"
+    },
+    {
+      "id": "granhand-namsan", "brand": "그랑핸드", "name": "남산", "family": "우디 머스크", "notes": "젖은 흙 · 차분한 우디",
+      "seasons": ["winter", "fw"], "genders": ["m", "f", "u"], "ages": [10, 20, 30, 40, 50],
+      "styles": ["daily", "minimal", "business"], "tiers": ["value"], "price": [59000, 89000],
+      "query": "그랑핸드 남산 퍼퓸", "note": "비 오는 날 같은 차분한 우디"
+    },
+    {
+      "id": "wdressroom-97", "brand": "더블유드레스룸", "name": "97 퍼퓸", "family": "클린 코튼", "notes": "갓 세탁한 면 · 가벼운 머스크",
+      "seasons": ["summer", "fw", "winter"], "genders": ["m", "f", "u"], "ages": [10, 20, 30, 40, 50],
+      "styles": ["daily", "street", "minimal"], "tiers": ["value"], "price": [15000, 39000],
+      "query": "더블유드레스룸 97 퍼퓸", "note": "가볍게 뿌리기 좋은 클린 코튼 향"
+    },
+    {
+      "id": "clean-warm-cotton", "brand": "클린", "name": "웜 코튼", "family": "클린 머스크", "notes": "포근한 면 · 화이트 머스크",
+      "seasons": ["winter", "fw"], "genders": ["m", "f", "u"], "ages": [10, 20, 30, 40],
+      "styles": ["daily", "street"], "tiers": ["value", "basic"], "price": [69000, 119000],
+      "query": "클린 웜 코튼", "note": "갓 세탁한 셔츠 같은 포근한 머스크"
+    },
+    {
+      "id": "clean-cool-cotton", "brand": "클린", "name": "쿨 코튼", "family": "프레시 머스크", "notes": "시원한 면 · 라이트 머스크",
+      "seasons": ["summer", "fw"], "genders": ["m", "f", "u"], "ages": [10, 20, 30, 40],
+      "styles": ["daily", "street"], "tiers": ["value", "basic"], "price": [69000, 119000],
+      "query": "클린 쿨 코튼", "note": "여름에 부담 없는 시원한 코튼 머스크"
+    },
+    {
+      "id": "nonfiction-forrest", "brand": "논픽션", "name": "포 레스트", "family": "우디 머스크", "notes": "숲 · 패출리 · 시더우드",
+      "seasons": ["winter", "fw"], "genders": ["m", "f", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["daily", "minimal", "business"], "tiers": ["basic", "premium"], "price": [128000, 188000],
+      "query": "논픽션 포 레스트", "note": "이름처럼 숲속에 있는 듯한 안정적인 우디"
+    },
+    {
+      "id": "nonfiction-santin", "brand": "논픽션", "name": "산틴", "family": "플로럴 시트러스", "notes": "산뜻한 꽃 · 시트러스",
+      "seasons": ["fw", "summer"], "genders": ["m", "f", "u"], "ages": [20, 30, 40],
+      "styles": ["daily", "minimal"], "tiers": ["basic", "premium"], "price": [128000, 168000],
+      "query": "논픽션 산틴", "note": "산뜻한 플로럴, 봄·가을 데일리"
+    },
+    {
+      "id": "tamburins-cherry", "brand": "탬버린즈", "name": "체리", "family": "프루티 플로럴", "notes": "달콤한 체리 · 머스크",
+      "seasons": ["winter", "fw"], "genders": ["f"], "ages": [20, 30],
+      "styles": ["daily", "street", "minimal"], "tiers": ["basic"], "price": [120000, 164000],
+      "query": "탬버린즈 체리 퍼퓸", "note": "달콤한 체리로 남기는 인상"
+    },
+    {
+      "id": "jomalone-wood-sage", "brand": "조 말론 런던", "name": "우드 세이지 앤 씨 솔트", "family": "우디 아쿠아틱", "notes": "우드 세이지 · 바다 소금",
+      "seasons": ["fw", "summer", "winter"], "genders": ["m", "f", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "business", "daily"], "tiers": ["premium"], "price": [180000, 260000],
+      "query": "조 말론 우드 세이지 앤 씨 솔트", "note": "어느 계절에도 어울리는 클린 우디"
+    },
+    {
+      "id": "diptyque-orpheon", "brand": "딥티크", "name": "오르페온", "family": "우디 스파이시", "notes": "시더 · 패출리 · 스파이시",
+      "seasons": ["winter", "fw"], "genders": ["m", "f", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "business", "daily"], "tiers": ["premium"], "price": [220000, 320000],
+      "query": "딥티크 오르페온", "note": "저녁 약속에 어울리는 깊은 우디"
+    },
+    {
+      "id": "lelabo-santal33", "brand": "르 라보", "name": "상탈 33", "family": "우디 레더", "notes": "샌달우드 · 스모키 레더",
+      "seasons": ["winter", "fw"], "genders": ["m", "f", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "street", "business"], "tiers": ["premium"], "price": [380000, 520000],
+      "query": "르 라보 상탈 33", "note": "한 번 뿌리면 오래 남는 시그니처 우디"
+    },
+    {
+      "id": "byredo-baudelaire", "brand": "바이레도", "name": "발 다프리크", "family": "앰버 우디", "notes": "스모키 우드 · 앰버",
+      "seasons": ["winter"], "genders": ["m", "f", "u"], "ages": [30, 40, 50],
+      "styles": ["minimal", "business", "daily"], "tiers": ["premium"], "price": [280000, 420000],
+      "query": "바이레도 발 다프리크", "note": "겨울 코트 위에 남는 묵직한 잔향"
+    },
+    {
+      "id": "byredo-blanche", "brand": "바이레도", "name": "블랑쉬", "family": "플로럴 알데하이드", "notes": "화이트 플로럴 · 머스크",
+      "seasons": ["fw", "summer"], "genders": ["f"], "ages": [20, 30, 40],
+      "styles": ["minimal", "daily"], "tiers": ["premium"], "price": [280000, 420000],
+      "query": "바이레도 블랑쉬", "note": "깨끗한 화이트 플로럴의 정석"
+    },
+    {
+      "id": "smn-melograno", "brand": "산타마리아노벨라", "name": "멜로그라노", "family": "우디 바닐라", "notes": "석류 · 바닐라 · 우디",
+      "seasons": ["winter"], "genders": ["m", "f", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["daily", "minimal"], "tiers": ["premium"], "price": [230000, 330000],
+      "query": "산타마리아노벨라 멜로그라노", "note": "겨울 산책에 어울리는 따뜻한 바닐라 우디"
+    },
+    {
+      "id": "margiela-lazy-sunday", "brand": "메종 마르지엘라", "name": "레이지 선데이 모닝", "family": "플로럴 머스크", "notes": "깨끗한 면 · 플로럴",
+      "seasons": ["fw", "summer"], "genders": ["f", "u"], "ages": [20, 30, 40],
+      "styles": ["daily", "minimal"], "tiers": ["basic", "premium"], "price": [150000, 230000],
+      "query": "마르지엘라 레이지 선데이 모닝", "note": "주말 아침처럼 포근한 클린 머스크"
+    },
+    {
+      "id": "margiela-jazz-club", "brand": "메종 마르지엘라", "name": "재즈 클럽", "family": "우디 스파이시", "notes": "담배 잎 · 바닐라 · 우디",
+      "seasons": ["winter", "fw"], "genders": ["m", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["business", "minimal"], "tiers": ["basic", "premium"], "price": [150000, 230000],
+      "query": "마르지엘라 재즈 클럽", "note": "재즈바에서 돌아온 듯한 스모키 우디"
+    },
+    {
+      "id": "poloralph-polo-blue", "brand": "랄프 로렌", "name": "폴로 블루 EDT", "family": "아로마틱 우디", "notes": "라벤더 · 우디",
+      "seasons": ["winter", "fw", "summer"], "genders": ["m", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["business", "daily"], "tiers": ["basic"], "price": [110000, 170000],
+      "query": "폴로 블루 EDT", "note": "출근부터 데이트까지 무난한 데일리"
+    },
+    {
+      "id": "dior-sauvage", "brand": "디올", "name": "소바쥬", "family": "아로마틱 앰버", "notes": "베르가못 · 앰브록산",
+      "seasons": ["winter", "fw", "summer"], "genders": ["m"], "ages": [20, 30, 40],
+      "styles": ["daily", "business", "street"], "tiers": ["premium"], "price": [180000, 260000],
+      "query": "디올 소바쥬", "note": "존재감 있는 데일리 시그니처"
+    },
+    {
+      "id": "chanel-bleu", "brand": "샤넬", "name": "블루 드 샤넬", "family": "우디 아로마틱", "notes": "시트러스 · 시더우드",
+      "seasons": ["winter", "fw", "summer"], "genders": ["m"], "ages": [30, 40, 50],
+      "styles": ["business", "minimal"], "tiers": ["premium"], "price": [190000, 290000],
+      "query": "블루 드 샤넬", "note": "비즈니스 자리에서 가장 안전한 선택"
+    },
+    {
+      "id": "chanel-gabrielle", "brand": "샤넬", "name": "가브리엘", "family": "화이트 플로럴", "notes": "자스민 · 그레이프프루트",
+      "seasons": ["winter", "fw", "summer"], "genders": ["f"], "ages": [30, 40, 50],
+      "styles": ["business", "minimal", "daily"], "tiers": ["premium"], "price": [200000, 310000],
+      "query": "샤넬 가브리엘", "note": "우아한 화이트 플로럴, 선물로도 좋은 픽"
+    },
+    {
+      "id": "aesop-tacit", "brand": "이솝", "name": "테싯", "family": "시트러스 아로마틱", "notes": "유자 · 바질 · 베티버",
+      "seasons": ["fw", "summer"], "genders": ["m", "f", "u"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "daily"], "tiers": ["premium"], "price": [220000, 300000],
+      "query": "이솝 테싯", "note": "여름과 초가을에 산뜻한 허브 시트러스"
+    }
+  ],
+  "highend": [
+    {
+      "id": "acne-scarf", "brand": "아크네 스튜디오", "item": "캐시미어 머플러", "category": "머플러",
+      "note": "무채색 코트 위에 얹는 겨울 한 끗", "price": "약 30~50만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "street", "business"], "query": "Acne Studios cashmere scarf",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "maxmara-coat", "brand": "막스마라", "item": "울 코트", "category": "아우터",
+      "note": "울 코트의 교과서, 10년 입는 실루엣", "price": "약 150만원~",
+      "genders": ["f", "u"], "seasons": ["winter", "fw"], "ages": [30, 40, 50],
+      "styles": ["minimal", "business"], "query": "Max Mara coat",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "moncler-down", "brand": "몽클레어", "item": "다운 자켓", "category": "아우터",
+      "note": "겨울 패딩의 끝판왕", "price": "약 150만원~",
+      "genders": ["m", "f", "u"], "seasons": ["winter"], "ages": [20, 30, 40, 50],
+      "styles": ["daily", "street", "outdoor"], "query": "Moncler down jacket",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "tods-crossbody", "brand": "토즈", "item": "가죽 크로스백", "category": "가방",
+      "note": "출근과 주말을 함께 커버하는 가죽", "price": "약 80~150만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw", "summer"], "ages": [30, 40, 50],
+      "styles": ["business", "minimal"], "query": "Tod's crossbody bag",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "jilsander-bag", "brand": "질샌더", "item": "미니 크로스백", "category": "가방",
+      "note": "미니멀 룩의 포인트가 되는 백", "price": "약 90~180만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw", "summer"], "ages": [20, 30, 40],
+      "styles": ["minimal"], "query": "Jil Sander bag",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "gucci-marmont", "brand": "구찌", "item": "GG 마몽 숄더백", "category": "가방",
+      "note": "오랜 시간 사랑받는 클래식 라인", "price": "약 200만원~",
+      "genders": ["f"], "seasons": ["winter", "fw", "summer"], "ages": [20, 30, 40],
+      "styles": ["daily", "minimal", "business"], "query": "Gucci GG Marmont bag",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "longines-master", "brand": "론진", "item": "마스터 컬렉션", "category": "시계",
+      "note": "정장 위에 자연스럽게 얹히는 드레스 워치", "price": "약 200~350만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw", "summer"], "ages": [30, 40, 50],
+      "styles": ["business", "minimal"], "query": "Longines Master Collection",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "cartier-tank", "brand": "까르띠에", "item": "탱크 머스트", "category": "시계",
+      "note": "손목 위 한 끗의 격", "price": "약 400만원~",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw", "summer"], "ages": [30, 40, 50],
+      "styles": ["minimal", "business"], "query": "Cartier Tank watch",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "balenciaga-sneakers", "brand": "발렌시아가", "item": "챙키 스니커즈", "category": "신발",
+      "note": "스트릿 룩의 볼륨을 완성하는 한 켤레", "price": "약 100~150만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw", "summer"], "ages": [10, 20, 30],
+      "styles": ["street"], "query": "Balenciaga sneakers",
+      "platforms": ["mytheresa", "yoox"]
+    },
+    {
+      "id": "lelabo-santal33", "brand": "르 라보", "item": "상탈 33", "category": "향수",
+      "note": "명품 향수의 대명사, 시그니처 우디", "price": "약 38~52만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "street", "business"], "query": "르 라보 상탈 33",
+      "platforms": ["oliveyoung"]
+    },
+    {
+      "id": "diptyque-orpheon", "brand": "딥티크", "item": "오르페온", "category": "향수",
+      "note": "겨울 저녁에 어울리는 니치 우디", "price": "약 22~32만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "business", "daily"], "query": "딥티크 오르페온",
+      "platforms": ["oliveyoung"]
+    },
+    {
+      "id": "jomalone-woodsage", "brand": "조 말론 런던", "item": "우드 세이지 앤 씨 솔트", "category": "향수",
+      "note": "사계절 무난한 클린 우디", "price": "약 18~26만원",
+      "genders": ["m", "f", "u"], "seasons": ["winter", "fw", "summer"], "ages": [20, 30, 40, 50],
+      "styles": ["minimal", "business", "daily"], "query": "조 말론 우드 세이지 앤 씨 솔트",
+      "platforms": ["oliveyoung"]
+    },
+    {
+      "id": "byredo-blanche", "brand": "바이레도", "item": "블랑쉬", "category": "향수",
+      "note": "깨끗한 화이트 플로럴의 대명사", "price": "약 28~42만원",
+      "genders": ["f"], "seasons": ["fw", "summer"], "ages": [20, 30, 40],
+      "styles": ["minimal", "daily"], "query": "바이레도 블랑쉬",
+      "platforms": ["oliveyoung"]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# -*- coding: utf-8 -*-
+"""로컬 검증용 정적 서버 — _headers 의 CSP/보안 헤더를 그대로 붙여서 서빙합니다.
+사용: python3 _serve.py [port]
+"""
+import http.server
+import os
+import socketserver
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+       "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'")
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=ROOT, **kw)
+
+    def end_headers(self):
+        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, fmt, *args):
+        sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+
+
+class Reuse(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+
+
+if __name__ == "__main__":
+    with Reuse(("127.0.0.1", PORT), Handler) as httpd:
+        print("serving %s on http://127.0.0.1:%d" % (ROOT, PORT), flush=True)
+        httpd.serve_forever()
