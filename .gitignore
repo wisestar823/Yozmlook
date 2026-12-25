@@ -1,3 +1,4 @@
 .DS_Store
 _shots/
 _verify_report.json
+__pycache__/

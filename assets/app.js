@@ -9,10 +9,9 @@
   const D = window.YOZM_DATA;
   const ART = window.YOZM_ART || null;
 
-  /* AI 에디토리얼 룩북 — 매핑은 assets/config.js 의 LOOKBOOK_IMAGES 하나만 바꾸면 반영됩니다. */
+  /* v3 룩북 카탈로그 — /assets/catalog_v3.json (경로·공지 설정은 assets/config.js) */
   const CFG = window.YOZM_CONFIG || {};
-  const LOOKBOOK = Array.isArray(CFG.LOOKBOOK_IMAGES) ? CFG.LOOKBOOK_IMAGES.filter(function (e) { return e && e.file; }) : [];
-  const LOOKBOOK_NOTICE = CFG.LOOKBOOK_NOTICE || '스타일 참고용 AI 생성 이미지 · 실제 판매 상품과 다를 수 있음';
+  const LOOKBOOK_NOTICE = CFG.LOOKBOOK_NOTICE || 'AI 스타일 참고 이미지 · 실제 판매 상품과 색상·디테일이 다를 수 있음';
 
   /* ─────────────────────────────────────────────
    * 제휴(어필리에이트) 전환 슬롯
@@ -23,6 +22,8 @@
    * ───────────────────────────────────────────── */
   const AFFILIATE_CONFIG = {
     enabled: false,
+    /* 정확 상품 딥링크(product_url) 제휴 래핑 스위치 — 승인 후 deepLink:true + AFFILIATE_MAP.deeplink[원본 URL] = '제휴 링크' */
+    deepLink: false,
     platforms: {
       coupang: { label: '쿠팡', on: false },
       musinsa: { label: '무신사', on: false },
@@ -51,7 +52,9 @@
     },
     yoox: {
       /* YOOX 어필리에이트 승인 후 발급 링크 */
-    }
+    },
+    /* v3 정확 상품 딥링크용: AFFILIATE_MAP.deeplink['https://www.musinsa.com/products/123'] = '발급받은 제휴 링크' */
+    deeplink: {}
   };
 
   const PLATFORM_LABELS = {
@@ -81,12 +84,23 @@
     return SEARCH_URL[platform](query, state);
   }
 
+  /* 정확 상품 딥링크 — 제휴 승인 전에는 catalog 의 product_url 그대로, 승인 후에는 deeplink 매핑으로 교체 */
+  function productUrlFor(item) {
+    const url = item && item.product_url;
+    if (!url) return null;
+    if (AFFILIATE_CONFIG.enabled && AFFILIATE_CONFIG.deepLink) {
+      const map = AFFILIATE_MAP.deeplink || {};
+      if (map[url]) return map[url];
+    }
+    return url;
+  }
+
   function affiliateNoticeText() {
     const on = Object.keys(AFFILIATE_CONFIG.platforms).filter(function (k) {
       return AFFILIATE_CONFIG.enabled && AFFILIATE_CONFIG.platforms[k].on;
     });
     if (!on.length) {
-      return '현재 모든 구매 링크는 제휴 수수료가 없는 일반 검색 링크입니다. (쿠팡 · 무신사 · 29CM · 올리브영 · Mytheresa · YOOX)';
+      return '현재 모든 구매 링크는 제휴 수수료가 없는 일반 상품 링크·검색 링크입니다. 제휴 승인 시 제휴 링크로 교체하고 대가성 문구를 표시합니다.';
     }
     const names = on.map(function (k) { return AFFILIATE_CONFIG.platforms[k].label; }).join(' · ');
     return '일부 구매 링크(' + names + ')는 제휴 프로그램 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.';
@@ -610,28 +624,69 @@
   }
 
   /* ─────────────────────────────────────────────
-   * v2 UI — 화이트 룩북 갤러리 · 인라인 내 정보 · 상세 스펙 드로어
-   *   · 모든 사진은 assets/lookbook/ (실착 AI 참고 이미지)
-   *   · 카드 클릭 → 상세 스펙 드로어 (추천 사이즈 · 구성 · 구매 링크)
-   *   · 개인 정보(성별·연령·키·몸무게·핏)는 상단 인라인 바 + 드로어에서 바로 수정
+   * v3 UI — 16컷 럭셔리 에디토리얼 룩북 · 성별/연령/컨셉 필터
+   *   · 룩북 사진: /assets/lookbook/ (AI 스타일 참고 이미지 16컷 · 4:5)
+   *   · 상품 데이터: /assets/catalog_v3.json (16룩 × 실제 상품 142개)
+   *   · 필터: 성별(전체·남성·여성) · 연령(전체·키즈·10대·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식)
+   *     - 상단 인라인 바의 성별·연령과 필터가 하나의 상태로 묶여 있어 항상 엄격하게 같은 결과를 보여 줍니다.
+   *   · 상세 드로어: 기본 4종(아우터·상의·하의·신발) + 선택 5종 체크박스(악세서리·안경/선글라스·가방·향수·벨트)
+   *     - 체크 상태는 localStorage 에 저장되어 모든 룩에서 유지되고, 체크한 아이템이 나타나며 예상 합계가 즉시 갱신됩니다.
+   *     - 각 아이템은 catalog 의 product_url 로 정확히 연결(새 탭), 없으면 exact_search_query 로 정확 검색.
+   *   · 개인 정보(성별·연령·키·몸무게·핏)는 브라우저에만 저장됩니다.
    * ───────────────────────────────────────────── */
-  const PROFILE_KEY = 'yozm.profile.v1';
-  const GENDER_LABEL = { m: '남성', f: '여성', u: '전체' };
-  const GENDER_FULL = { m: '남성', f: '여성', u: '유니섹스' };
-  const AGE_LABEL = { 10: '10대', 20: '20대', 30: '30대', 40: '40대', 50: '50대+' };
-  const FIT_LABEL = { fitted: '슬림 핏', regular: '스탠다드', relaxed: '여유', over: '오버핏' };
-  const SIZE_PLATFORMS = ['coupang', 'musinsa', '29cm'];
+  const PROFILE_KEY = 'yozm.profile.v3';
+  const OPTIONAL_KEY = 'yozm.optional.v3';
+  const CATALOG_URL = CFG.CATALOG_URL || '/assets/catalog_v3.json';
 
-  function defaultProfile() { return { g: 'm', a: 30, h: 172, w: 65, f: 'regular' }; }
+  const GENDER_LABEL = { m: '남성', f: '여성', u: '전체' };
+  const GENDER_FULL = { m: '남성', f: '여성', u: '전체' };
+  const AGE_LABEL = { all: '전체', kids: '키즈', '10': '10대', '20': '20대', '30': '30대', '40': '40대+' };
+  const AGE_KEYS = ['all', 'kids', '10', '20', '30', '40'];
+  const AGE_FROM_GROUP = { '키즈(10대 이하)': 'kids', '10대': '10', '20대': '20', '30대': '30', '40대+': '40' };
+  const AGE_NUM = { all: 30, kids: 10, '10': 10, '20': 20, '30': 30, '40': 40 };
+  const FIT_LABEL = { fitted: '슬림 핏', regular: '스탠다드 핏', relaxed: '여유 핏', over: '오버핏', wide: '와이드 핏', slim: '슬림 핏' };
+  const CONCEPT_LABEL = { daily: '데일리', minimal: '미니멀', business: '비즈니스', classic: '클래식' };
+  const CONCEPT_KEYS = ['all', 'daily', 'minimal', 'business', 'classic'];
+
+  const CORE_KEYS = ['outer', 'top', 'bottom', 'shoes'];
+  const CORE_LABELS = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발' };
+  const OPTIONAL_KEYS = Array.isArray(CFG.OPTIONAL_KEYS) && CFG.OPTIONAL_KEYS.length ? CFG.OPTIONAL_KEYS : ['accessory', 'sunglasses', 'bag', 'perfume', 'belt'];
+  const OPTIONAL_LABELS = { accessory: '악세서리', sunglasses: '안경/선글라스', bag: '가방', perfume: '향수', belt: '벨트' };
+  const OPTIONAL_SLOT = { accessory: '악세서리', sunglasses: '선글라스', bag: '가방', perfume: '향수', belt: '벨트' };
+  const OPTIONAL_DEFAULT = { accessory: false, sunglasses: false, bag: false, perfume: false, belt: false };
+
+  /* URL 호스트 → 판매처 이름 (정확 상품 링크 라벨) */
+  const STORE_BY_HOST = [
+    ['musinsa.com', '무신사'],
+    ['29cm.co.kr', '29CM'],
+    ['wconcept.co.kr', 'W컨셉'],
+    ['kream.co.kr', 'KREAM'],
+    ['oliveyoung.co.kr', '올리브영'],
+    ['ohou.se', '오늘의집']
+  ];
+
+  let LOOKS = [];
+  let CATALOG_META = null;
+  let profile = defaultProfile();
+  let conceptFilter = 'all';
+  let drawerId = null;
+  let optionalPrefs = sanitizeOptional(null);
+
+  function defaultProfile() { return { g: 'u', age: 'all', h: 172, w: 65, f: 'regular' }; }
   function sanitizeProfile(raw) {
     const p = defaultProfile();
     if (!raw) return p;
     if (VALID.g.indexOf(raw.g) !== -1) p.g = raw.g;
-    if (VALID.a.indexOf(parseInt(raw.a, 10)) !== -1) p.a = parseInt(raw.a, 10);
+    if (AGE_KEYS.indexOf(String(raw.age)) !== -1) p.age = String(raw.age);
     if (raw.h != null && !isNaN(parseInt(raw.h, 10))) p.h = clamp(parseInt(raw.h, 10), 140, 200);
     if (raw.w != null && !isNaN(parseInt(raw.w, 10))) p.w = clamp(parseInt(raw.w, 10), 35, 130);
     if (VALID.f.indexOf(raw.f) !== -1) p.f = raw.f;
     return p;
+  }
+  function sanitizeOptional(raw) {
+    const o = Object.assign({}, OPTIONAL_DEFAULT);
+    if (raw) OPTIONAL_KEYS.forEach(function (k) { if (raw[k] === true) o[k] = true; });
+    return o;
   }
   function readProfile() {
     try {
@@ -643,81 +698,101 @@
   function saveProfile() {
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) { /* ignore */ }
   }
-
-  let profile = defaultProfile();
-  let activeFilter = 'all';
-  let drawerId = null;
-
-  /* 현재 계절 (12·1·2 겨울) */
-  function seasonNow() { return detectSeason(); }
-  function lookSeason(e) {
-    if (e.season) return e.season;
-    const s = seasonNow();
-    if ((e.seasons || []).indexOf(s) !== -1) return s;
-    return (e.seasons && e.seasons[0]) || 'winter';
+  function readOptional() {
+    try {
+      const raw = localStorage.getItem(OPTIONAL_KEY);
+      return sanitizeOptional(raw ? JSON.parse(raw) : null);
+    } catch (e) { return sanitizeOptional(null); }
+  }
+  function saveOptional() {
+    try { localStorage.setItem(OPTIONAL_KEY, JSON.stringify(optionalPrefs)); } catch (e) { /* ignore */ }
   }
 
-  /* 룩북 컷 → 추천 엔진 상태 (컷의 성별·스타일·계절 + 내 키·몸무게·핏) */
-  function stateForLookbook(e) {
-    const eg = e.gender || ['u'];
-    const lg = eg.indexOf('u') !== -1 ? (profile.g === 'f' ? 'f' : profile.g === 'm' ? 'm' : 'u') : eg[0];
-    return sanitizeState({
-      g: lg, a: profile.a, h: profile.h, w: profile.w, f: profile.f,
-      st: (e.styles && e.styles[0]) || 'daily', s: lookSeason(e), b: 'basic'
-    });
+  /* ── 카탈로그 파생 값 ───────────────────────────── */
+  /* 컨셉은 룩 제목·id 에서 파생: 데일리 / 미니멀 / 비즈니스 / 클래식 (한 룩이 두 컨셉에 속할 수 있음) */
+  function deriveConcepts(raw) {
+    const hay = String(raw.id || '') + ' ' + String(raw.title || '');
+    const cs = [];
+    if (/daily|데일리|casual/i.test(hay)) cs.push('daily');
+    if (/minimal|미니멀/i.test(hay)) cs.push('minimal');
+    if (/business|비즈니스/i.test(hay)) cs.push('business');
+    if (/classic|클래식/i.test(hay)) cs.push('classic');
+    return cs;
   }
-  function profileState() {
-    return sanitizeState({ g: profile.g, a: profile.a, h: profile.h, w: profile.w, f: profile.f, st: 'daily', s: seasonNow(), b: 'basic' });
+  function deriveLook(raw) {
+    const l = Object.assign({}, raw);
+    l.ageKey = AGE_FROM_GROUP[l.age_group] || 'all';
+    l.concepts = deriveConcepts(raw);
+    const img = String(l.image || '');
+    l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
+    if (!l.items || typeof l.items !== 'object') l.items = {};
+    return l;
   }
-  /* 내 추천 사이즈는 내 성별·키·몸무게·핏 기준 (룩북 컷의 스타일·계절만 반영) */
-  function sizesForLook(e) {
-    const st = stateForLookbook(e);
-    return computeSizes(sanitizeState({
-      g: profile.g, a: profile.a, h: profile.h, w: profile.w, f: profile.f, st: st.st, s: st.s, b: 'basic'
-    }));
-  }
-  function findLookbook(id) {
-    for (let i = 0; i < LOOKBOOK.length; i++) if (LOOKBOOK[i].id === id) return LOOKBOOK[i];
+  function findLook(id) {
+    for (let i = 0; i < LOOKS.length; i++) if (LOOKS[i].id === id) return LOOKS[i];
     return null;
   }
 
-  /* 사진 속 아이템과 가장 비슷한 엔진 코디 세트(3개 중) — config.look_index 우선, 없으면 자동 매칭 */
-  function lookIndexFor(e, res) {
-    if (typeof e.look_index === 'number' && e.look_index >= 0 && e.look_index < res.looks.length) return e.look_index;
-    return matchLookIndex(e, res);
+  /* ── 표시 유틸 ───────────────────────────── */
+  function fmtKRW(n) {
+    const v = Math.max(0, Math.round(Number(n) || 0));
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
   }
-
-  /* 사진 속 아이템과 가장 비슷한 엔진 코디 세트(3개 중) 고르기 */
-  function matchLookIndex(e, res) {
-    const segs = [];
-    (e.items || []).forEach(function (x) {
-      String(x).split(/[^가-힣A-Za-z0-9]+/).forEach(function (s) { if (s.length >= 2) segs.push(s); });
-    });
-    function commonPrefix(a, b) {
-      let n = 0;
-      while (n < a.length && n < b.length && a[n] === b[n]) n++;
-      return n;
-    }
-    let best = 0, bestScore = -1;
-    res.looks.forEach(function (look, i) {
-      let sc = 0;
-      look.pieces.forEach(function (p) {
-        const name = String(p.item).replace(/\s+/g, '');
-        segs.forEach(function (it) {
-          if (it.indexOf(name) !== -1 || name.indexOf(it) !== -1) sc += 2;
-          else if (it.length >= 2 && name.length >= 2 && it.slice(-2) === name.slice(-2)) sc += 1;
-          else if (commonPrefix(it, name) >= 3) sc += 1;
-        });
-      });
-      if (sc > bestScore) { bestScore = sc; best = i; }
-    });
-    return best;
+  function storeLabel(url) {
+    try {
+      const h = new URL(url).hostname.toLowerCase();
+      for (let i = 0; i < STORE_BY_HOST.length; i++) {
+        const dom = STORE_BY_HOST[i][0];
+        if (h === dom || h.slice(-(dom.length + 1)) === '.' + dom) return STORE_BY_HOST[i][1];
+      }
+      return '공식몰 보기';
+    } catch (e) { return '상품 보기'; }
   }
-
+  function itemMeta(item) {
+    const parts = [];
+    if (item.color && item.color !== '—') parts.push(item.color);
+    const fit = FIT_LABEL[item.fit] || '';
+    if (fit) parts.push(fit);
+    return parts.join(' · ');
+  }
   function sizeLetter(label) { return String(label || '').split(' ')[0]; }
   function sizeCode(label) { const m = String(label || '').match(/\((\d+)\)/); return m ? m[1] : ''; }
   function sizeBadgeText(sz) {
     return '상의 ' + sizeLetter(sz.top.label) + ' · 하의 ' + sz.bottom.inch + ' · 신발 ' + sz.shoe.mm;
+  }
+
+  /* ── 사이즈 기준 상태 ───────────────────────────── */
+  function seasonNow() { return detectSeason(); }
+  function profileState() {
+    return sanitizeState({ g: profile.g, a: AGE_NUM[profile.age] || 30, h: profile.h, w: profile.w, f: profile.f, st: 'daily', s: seasonNow(), b: 'basic' });
+  }
+  /* 내 추천 사이즈는 내 성별·키·몸무게·핏 기준 (전체 선택 시 유니섹스 기준) */
+  function sizesForLook(l) {
+    return computeSizes(sanitizeState({
+      g: profile.g, a: AGE_NUM[profile.age] || 30, h: profile.h, w: profile.w, f: profile.f, st: 'daily', s: (l && l.season) || seasonNow(), b: 'basic'
+    }));
+  }
+
+  /* ── 필터 ───────────────────────────── */
+  function filterState() {
+    return { gender: profile.g === 'u' ? 'all' : profile.g, age: profile.age, concept: conceptFilter };
+  }
+  function filteredLooks() {
+    return LOOKS.filter(function (l) {
+      if (profile.g !== 'u' && l.gender !== profile.g) return false;
+      if (profile.age !== 'all' && l.ageKey !== profile.age) return false;
+      if (conceptFilter !== 'all' && l.concepts.indexOf(conceptFilter) === -1) return false;
+      return true;
+    });
+  }
+  function syncFilterPills() {
+    const fs = filterState();
+    document.querySelectorAll('.pill[data-fk]').forEach(function (b) {
+      const k = b.getAttribute('data-fk');
+      const on = String(b.getAttribute('data-fv')) === String(fs[k]);
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   /* ── 상단 인라인 내 정보 바 ───────────────────────────── */
@@ -725,7 +800,7 @@
     const root = document.getElementById('info-form');
     if (!root) return;
     root.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = (r.value === profile.g); });
-    const age = root.querySelector('[data-pf="a"]'); if (age) age.value = String(profile.a);
+    const age = root.querySelector('[data-pf="a"]'); if (age) age.value = String(profile.age);
     const h = root.querySelector('[data-pf="h"]'); if (h) h.value = profile.h;
     const w = root.querySelector('[data-pf="w"]'); if (w) w.value = profile.w;
     const f = root.querySelector('[data-pf="f"]'); if (f) f.value = profile.f;
@@ -735,7 +810,7 @@
     const el = document.getElementById('my-size-line');
     if (!el) return;
     const sz = computeSizes(profileState());
-    el.textContent = profile.h + 'cm · ' + profile.w + 'kg · ' + GENDER_LABEL[profile.g] + ' · 상의 ' +
+    el.textContent = profile.h + 'cm · ' + profile.w + 'kg · 상의 ' +
       sizeLetter(sz.top.label) + ' · 하의 ' + sz.bottom.inch + '인치 · 신발 ' + sz.shoe.mm + 'mm';
   }
   function readProfileFrom(root) {
@@ -749,7 +824,7 @@
     const w = wEl ? parseInt(wEl.value, 10) : profile.w;
     return sanitizeProfile({
       g: gEl ? gEl.value : profile.g,
-      a: ageEl ? ageEl.value : profile.a,
+      age: ageEl ? ageEl.value : profile.age,
       h: isNaN(h) ? profile.h : h,
       w: isNaN(w) ? profile.w : w,
       f: fEl ? fEl.value : profile.f
@@ -763,81 +838,77 @@
     if (root) {
       const active = document.activeElement;
       root.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = (r.value === profile.g); });
-      const age = root.querySelector('[data-pf="a"]'); if (age) age.value = String(profile.a);
-      const f = root.querySelector('[data-pf="f"]'); if (f) f.value = profile.f;
+      const age = root.querySelector('[data-pf="a"]'); if (age && active !== age) age.value = String(profile.age);
+      const f = root.querySelector('[data-pf="f"]'); if (f && active !== f) f.value = profile.f;
       const hField = root.querySelector('[data-pf="h"]');
       const wField = root.querySelector('[data-pf="w"]');
       /* 숫자를 입력 중인 필드는 건드리지 않고 나머지만 동기화 */
       if (hField && active !== hField) hField.value = profile.h;
       if (wField && active !== wField) wField.value = profile.w;
-      updateMySizeLine();
     }
+    updateMySizeLine();
     syncDrawerProfile();
+    syncFilterPills();
     renderGallery();
     refreshDrawerDynamic();
   }
 
-  /* ── 룩북 갤러리 ───────────────────────────── */
-  function sortedFilteredLookbook() {
-    const g = profile.g;
-    function rank(e) {
-      const eg = e.gender || [];
-      if (g === 'u') return eg.indexOf('u') !== -1 ? 0 : 1;
-      return eg.indexOf(g) !== -1 ? 0 : 1;
+  /* 필터 pill 클릭 — 성별·연령은 인라인 바와 같은 상태(profile)를 공유 */
+  function setFilter(kind, value) {
+    if (kind === 'gender') {
+      const v = String(value);
+      if (['all', 'm', 'f'].indexOf(v) === -1) return;
+      commitProfile(Object.assign({}, profile, { g: v === 'all' ? 'u' : v }));
+    } else if (kind === 'age') {
+      const v = String(value);
+      if (AGE_KEYS.indexOf(v) === -1) return;
+      commitProfile(Object.assign({}, profile, { age: v }));
+    } else if (kind === 'concept') {
+      const v = String(value);
+      if (CONCEPT_KEYS.indexOf(v) === -1) return;
+      conceptFilter = v;
+      syncFilterPills();
+      renderGallery();
     }
-    const list = LOOKBOOK.filter(function (e) {
-      return activeFilter === 'all' || (e.gender || []).indexOf(activeFilter) !== -1;
-    });
-    return list.map(function (e, i) { return { e: e, i: i, r: rank(e) }; })
-      .sort(function (a, b) { return a.r - b.r || a.i - b.i; })
-      .map(function (x) { return x.e; });
   }
 
+  /* ── 룩북 갤러리 ───────────────────────────── */
   function renderGallery() {
     const grid = document.getElementById('look-grid');
     if (!grid) return;
-    const list = sortedFilteredLookbook();
-    grid.innerHTML = list.map(function (e) {
-      const sz = sizesForLook(e);
-      const match = profile.g === 'u' ? (e.gender || []).indexOf('u') !== -1 : (e.gender || []).indexOf(profile.g) !== -1;
-      return '<article class="look-card' + (match ? ' is-match' : '') + '" data-id="' + esc(e.id) + '" data-gender="' + esc((e.gender || []).join(' ')) + '">' +
-        '<button class="look-btn" type="button" data-open="' + esc(e.id) + '" aria-label="' + esc(e.title + ' 상세 스펙 보기') + '">' +
-        '<div class="look-media">' +
-        '<img class="look-img" src="' + esc(e.file) + '" width="800" height="1000" alt="' + esc(e.alt || e.title) + '" loading="eager" decoding="async">' +
-        '<span class="look-tag">AI 참고 이미지</span>' +
-        '</div>' +
-        '<div class="look-cap">' +
-        '<h3 class="look-title">' + esc(e.title) + '</h3>' +
-        '<p class="look-sub">' + esc(e.subtitle || e.caption || '') + '</p>' +
-        '<p class="look-size">내 추천 ' + esc(sizeBadgeText(sz)) + '</p>' +
-        '</div>' +
-        '</button></article>';
-    }).join('');
+    const list = filteredLooks();
+    if (!list.length) {
+      grid.innerHTML = '<p class="look-empty" role="status">조건에 맞는 룩이 없어요.<br>성별 · 연령 · 컨셉 필터를 바꿔 보세요.</p>';
+    } else {
+      grid.innerHTML = list.map(function (l) {
+        const alt = l.title + ' — ' + (l.subtitle || '') + ' (AI 스타일 참고 이미지)';
+        return '<article class="look-card" data-id="' + esc(l.id) + '" data-gender="' + esc(l.gender) + '" data-age="' + esc(l.ageKey) + '" data-concepts="' + esc(l.concepts.join(' ')) + '">' +
+          '<button class="look-btn" type="button" data-open="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 상세 스펙 보기') + '">' +
+          '<div class="look-media">' +
+          '<img class="look-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(alt) + '" loading="eager" decoding="async">' +
+          '<span class="look-tag">AI 참고 이미지</span>' +
+          '</div>' +
+          '<div class="look-cap">' +
+          '<h3 class="look-title">' + esc(l.title) + '</h3>' +
+          '<p class="look-sub">' + esc(l.subtitle || '') + '</p>' +
+          '</div>' +
+          '</button></article>';
+      }).join('');
+    }
     const cnt = document.getElementById('look-count');
     if (cnt) cnt.textContent = list.length + ' LOOKS';
   }
 
-  function setFilter(f) {
-    if (['all', 'm', 'f', 'u'].indexOf(f) === -1) return;
-    activeFilter = f;
-    document.querySelectorAll('.pill[data-filter]').forEach(function (b) {
-      const on = b.getAttribute('data-filter') === f;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    renderGallery();
-  }
-
   /* ── 상세 스펙 드로어 ───────────────────────────── */
   function inlineProfileHTML(prefix) {
-    function seg(value) {
+    function seg() {
       return ['m', 'f', 'u'].map(function (v) {
         return '<label class="seg-opt"><input type="radio" name="' + prefix + 'g" value="' + v + '"' +
           (profile.g === v ? ' checked' : '') + '><span>' + GENDER_LABEL[v] + '</span></label>';
       }).join('');
     }
-    const ages = [10, 20, 30, 40, 50].map(function (a) {
-      return '<option value="' + a + '"' + (profile.a === a ? ' selected' : '') + '>' + AGE_LABEL[a] + '</option>';
+    const ages = AGE_KEYS.map(function (a) {
+      return '<option value="' + a + '"' + (profile.age === a ? ' selected' : '') + '>' + AGE_LABEL[a] + '</option>';
     }).join('');
     const fits = [['fitted', '슬림'], ['regular', '스탠다드'], ['relaxed', '여유'], ['over', '오버핏']].map(function (x) {
       return '<option value="' + x[0] + '"' + (profile.f === x[0] ? ' selected' : '') + '>' + x[1] + '</option>';
@@ -849,22 +920,50 @@
       '<label class="inline-field"><span>핏</span><select data-pf="f" aria-label="선호 핏">' + fits + '</select></label>';
   }
 
-  function drawerShell(e) {
+  function paletteHTML(l) {
+    if (!Array.isArray(l.palette) || !l.palette.length) return '';
+    return '<ul class="palette" aria-label="컬러 팔레트">' + l.palette.map(function (p) {
+      const hex = /^#[0-9a-fA-F]{3,8}$/.test(String(p[0])) ? String(p[0]) : '#cccccc';
+      return '<li class="palette-item">' +
+        '<svg class="swatch-dot" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">' +
+        '<circle cx="10" cy="10" r="8.5" fill="' + hex + '" stroke="#000000" stroke-opacity="0.14" stroke-width="1"/></svg>' +
+        '<span class="palette-name">' + esc(p[1]) + '</span><span class="palette-hex">' + esc(hex) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  function optionalChecksHTML(l) {
+    return OPTIONAL_KEYS.map(function (k) {
+      const it = l.items ? l.items[k] : null;
+      const missing = !it;
+      const id = 'opt-' + k;
+      return '<label class="opt-check' + (missing ? ' is-disabled' : '') + '" for="' + id + '">' +
+        '<input type="checkbox" id="' + id + '" data-opt="' + k + '"' + (missing ? ' disabled' : '') + '>' +
+        '<span class="opt-label">' + esc(OPTIONAL_LABELS[k]) + (missing ? ' <em>(해당 없음)</em>' : '') + '</span>' +
+        '</label>';
+    }).join('');
+  }
+
+  function drawerShell(l) {
+    const kicker = [GENDER_FULL[l.gender] || '', AGE_LABEL[l.ageKey] || '', (l.concepts || []).map(function (c) { return CONCEPT_LABEL[c]; }).join(' · ')].filter(Boolean).join(' · ');
+    const notice = (CATALOG_META && CATALOG_META.notice) || '모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다.';
     return '<div class="drawer-panel" role="document">' +
       '<button class="drawer-close" type="button" aria-label="상세 닫기">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="drawer-grid">' +
       '<div class="drawer-media">' +
-      '<div class="drawer-frame"><img class="drawer-img" src="' + esc(e.file) + '" width="800" height="1000" alt="' + esc(e.alt || e.title) + '" decoding="async"></div>' +
+      '<div class="drawer-frame"><img class="drawer-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(l.title + ' (AI 스타일 참고 이미지)') + '" decoding="async"></div>' +
       '<p class="drawer-note">' + esc(LOOKBOOK_NOTICE) + '</p>' +
       '</div>' +
-      '<div class="drawer-body" id="drawer-body">' +
+      '<div class="drawer-main">' +
       '<header class="drawer-head">' +
-      '<p class="drawer-kicker">LOOK · ' + esc(e.caption || '') + '</p>' +
-      '<h2 class="drawer-title" id="drawer-title">' + esc(e.title) + '</h2>' +
-      '<p class="drawer-sub">' + esc(e.subtitle || '') + '</p>' +
+      '<p class="drawer-kicker">LOOK · ' + esc(kicker) + '</p>' +
+      '<h2 class="drawer-title" id="drawer-title">' + esc(l.title) + '</h2>' +
+      '<p class="drawer-sub">' + esc(l.subtitle || '') + '</p>' +
+      paletteHTML(l) +
+      (l.style_note ? '<p class="style-note">' + esc(l.style_note) + '</p>' : '') +
       '<p class="drawer-note dm-note">' + esc(LOOKBOOK_NOTICE) + '</p>' +
       '</header>' +
+      '<div class="drawer-body" id="drawer-body">' +
       '<section class="dsec" aria-label="추천 사이즈">' +
       '<div class="dsec-head"><h3>추천 사이즈</h3><span class="dsec-meta" id="dyn-size-meta"></span></div>' +
       '<div class="size-row" id="dyn-size-row"></div>' +
@@ -873,20 +972,60 @@
       '<div class="inline-form" id="drawer-profile">' + inlineProfileHTML('d') + '</div>' +
       '</section>' +
       '<section class="dsec" aria-label="상세 구성 스펙">' +
-      '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">4피스 + 포인트 · 추정가</span></div>' +
+      '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">기본 4종 + 선택 5종 · 추정가</span></div>' +
       '<div id="dyn-spec"></div>' +
+      '<div class="opt-block">' +
+      '<p class="spec-group">더 보기 <span class="opt-hint">체크하면 해당 아이템과 가격이 합계에 더해져요</span></p>' +
+      '<div class="opt-checks" role="group" aria-label="선택 아이템 표시">' + optionalChecksHTML(l) + '</div>' +
+      '<ul class="spec-list spec-optional-list" id="dyn-optional" aria-live="polite"></ul>' +
+      '</div>' +
       '</section>' +
-      '<p class="drawer-disclaimer">일반 체형 기준 참고용 추정치이며 브랜드별 실측 차가 있습니다. 표시 가격은 일반 판매가 기준 추정 범위입니다. ' + esc(affiliateNoticeText()) + '</p>' +
-      '</div></div></div>';
+      '<div class="total-bar" id="dyn-total" aria-live="polite">' +
+      '<div class="total-label"><span>예상 합계</span><em id="total-scope"></em></div>' +
+      '<strong class="total-value" id="total-value"></strong>' +
+      '</div>' +
+      '<p class="drawer-disclaimer">' + esc(notice) + ' 가격은 확인 시점 기준 추정/정찰가이며 실제 판매가·재고는 판매처 기준입니다. ' + esc(affiliateNoticeText()) + '</p>' +
+      '</div></div></div></div>';
   }
 
-  function buyRowHTML(platforms, query, state, name) {
-    return '<div class="buy-row">' + platforms.map(function (pf) {
-      const url = marketplaceUrl(pf, query, state);
-      const lbl = PLATFORM_LABELS[pf] || pf;
-      return '<a class="buy" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' +
-        esc(name + ' ' + lbl + '에서 찾기') + '">' + esc(lbl) + '<span aria-hidden="true">↗</span></a>';
-    }).join('') + '</div>';
+  function specRowHTML(slot, slotLabel, item, sizeChip) {
+    const meta = itemMeta(item);
+    const note = item.note ? '<p class="spec-note">' + esc(item.note) + '</p>' : '';
+    return '<li class="spec-row" data-slot="' + esc(slot) + '">' +
+      '<span class="spec-slot">' + esc(slotLabel) + '</span>' +
+      '<div class="spec-main">' +
+      '<p class="spec-brand">' + esc(item.brand || '') + '</p>' +
+      '<p class="spec-name">' + esc(item.model_name || '') + '</p>' +
+      (meta ? '<p class="spec-fit">' + esc(meta) + '</p>' : '') + note +
+      '</div>' +
+      '<div class="spec-side">' +
+      (sizeChip ? '<span class="size-chip">' + esc(sizeChip) + '</span>' : '') +
+      '<span class="spec-price">' + esc(fmtKRW(item.est_price_krw)) + '</span>' +
+      buyRowHTML(item) +
+      '</div></li>';
+  }
+
+  /* 정확 상품 링크(product_url) + 대체용 정확 검색(exact_search_query) — 넓은 검색어·추측 URL 없음 */
+  function buyRowHTML(item) {
+    const name = (item.brand || '') + ' ' + (item.model_name || '');
+    const url = productUrlFor(item);
+    const q = item.exact_search_query || '';
+    let html = '<div class="buy-row">';
+    if (url) {
+      const lbl = storeLabel(url);
+      html += '<a class="buy buy-primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — ' + lbl + ' 상품 페이지') + '">' + esc(lbl) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+    } else if (q) {
+      html += '<a class="buy buy-primary" href="' + esc(marketplaceUrl('coupang', q, null)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — 정확 검색') + '">정확 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+    }
+    if (q) {
+      if (url) {
+        html += '<a class="buy buy-search" href="' + esc(marketplaceUrl('coupang', q, null)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — 쿠팡 검색') + '">쿠팡 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+      } else {
+        html += '<a class="buy buy-search" href="' + esc(marketplaceUrl('musinsa', q, null)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — 무신사 검색') + '">무신사 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+      }
+    }
+    html += '</div>';
+    return html;
   }
 
   function sizeStatHTML(sz) {
@@ -902,96 +1041,84 @@
     }).join('');
   }
 
-  function specRowHTML(slotLabel, brand, item, fitNote, sizeChip, priceText, buyHtml) {
-    return '<li class="spec-row">' +
-      '<span class="spec-slot">' + esc(slotLabel) + '</span>' +
-      '<div class="spec-main"><p class="spec-brand">' + esc(brand) + '</p><p class="spec-name">' + esc(item) + '</p>' +
-      (fitNote ? '<p class="spec-fit">' + esc(fitNote) + '</p>' : '') + '</div>' +
-      '<div class="spec-side">' +
-      (sizeChip ? '<span class="size-chip">' + esc(sizeChip) + '</span>' : '') +
-      '<span class="spec-price">' + esc(priceText) + '</span>' + buyHtml + '</div></li>';
-  }
-
-  function specHTML(res, lookIdx, state, sz) {
-    const look = res.looks[lookIdx];
-    const fitNotes = {
-      outer: '총장 ' + sz.outer.length + 'cm · 어깨 ' + sz.outer.shoulder + 'cm · 소매 ' + sz.outer.sleeve + 'cm',
-      top: '가슴둘레 ' + sz.top.chest + 'cm · 어깨 ' + sz.top.shoulder + 'cm · 총장 ' + sz.top.length + 'cm',
-      bottom: '허리 ' + sz.bottom.waistCm + 'cm · 권장 총장 ' + sz.bottom.pantsLen + 'cm',
-      shoes: sz.shoe.hint
-    };
-    const chip = {
-      outer: sz.outer.label, top: sz.top.label,
-      bottom: sz.bottom.inch + '인치', shoes: sz.shoe.label
-    };
-    let html = '<ul class="spec-list spec-main-list">';
-    look.pieces.forEach(function (p) {
-      html += specRowHTML(p.slotName, p.brand, p.item, p.colorName + ' · ' + fitNotes[p.slot], chip[p.slot],
-        fmtRange(p.price), buyRowHTML(SIZE_PLATFORMS, p.query, state, p.brand + ' ' + p.item));
+  function coreSpecHTML(l, sz) {
+    const chip = { outer: sizeLetter(sz.outer.label), top: sizeLetter(sz.top.label), bottom: sz.bottom.inch + '인치', shoes: sz.shoe.label };
+    let html = '<ul class="spec-list spec-core-list">';
+    CORE_KEYS.forEach(function (k) {
+      const it = l.items ? l.items[k] : null;
+      if (!it) return;
+      html += specRowHTML(k, CORE_LABELS[k], it, chip[k]);
     });
     html += '</ul>';
-
-    html += '<p class="spec-group">포인트 아이템</p><ul class="spec-list">';
-    look.accs.forEach(function (p) {
-      html += specRowHTML(p.slotName, p.brand, p.item, p.colorName + ' · 포인트', '', fmtRange(p.price),
-        buyRowHTML(SIZE_PLATFORMS, p.query, state, p.brand + ' ' + p.item));
-    });
-    html += '</ul>';
-
-    const perfumes = res.picks.filter(function (p) { return p.kind === 'perfume'; });
-    if (perfumes.length) {
-      html += '<p class="spec-group">향수</p><ul class="spec-list">';
-      perfumes.forEach(function (p) {
-        html += specRowHTML('향수', p.brand, p.item, p.meta, '', fmtRange(p.price),
-          buyRowHTML(p.platforms, p.query, state, p.brand + ' ' + p.item));
-      });
-      html += '</ul>';
-    }
-
-    if (res.highend && res.highend.length) {
-      html += '<details class="highend"><summary>하이엔드 한 끗 픽 <span>' + res.highend.length + '</span></summary><ul class="spec-list">';
-      res.highend.forEach(function (h) {
-        html += specRowHTML(h.category, h.brand, h.item, h.note, '', h.price,
-          buyRowHTML(h.platforms, h.query, state, h.brand + ' ' + h.item));
-      });
-      html += '</ul></details>';
-    }
     return html;
+  }
+  function checkedOptionalKeys(l) {
+    return OPTIONAL_KEYS.filter(function (k) { return optionalPrefs[k] && l.items && l.items[k]; });
+  }
+  function optionalSpecHTML(l) {
+    return checkedOptionalKeys(l).map(function (k) {
+      return specRowHTML(k, OPTIONAL_SLOT[k], l.items[k], '');
+    }).join('');
+  }
+  function updateTotal(l) {
+    let sum = 0;
+    CORE_KEYS.forEach(function (k) { if (l.items && l.items[k]) sum += Number(l.items[k].est_price_krw) || 0; });
+    const extras = checkedOptionalKeys(l);
+    extras.forEach(function (k) { sum += Number(l.items[k].est_price_krw) || 0; });
+    const val = document.getElementById('total-value');
+    if (val) val.textContent = fmtKRW(sum);
+    const scope = document.getElementById('total-scope');
+    if (scope) scope.textContent = extras.length ? '기본 4종 + 선택 ' + extras.length + '종' : '기본 4종';
   }
 
   function refreshDrawerDynamic() {
     if (!drawerId) return;
-    const e = findLookbook(drawerId);
-    if (!e) return;
-    const state = stateForLookbook(e);
-    const res = computeResult(state);
-    const sz = sizesForLook(e);
+    const l = findLook(drawerId);
+    if (!l) return;
+    const sz = sizesForLook(l);
     const row = document.getElementById('dyn-size-row');
     if (row) row.innerHTML = sizeStatHTML(sz);
     const meta = document.getElementById('dyn-size-meta');
     if (meta) meta.textContent = GENDER_FULL[profile.g] + ' · ' + profile.h + 'cm · ' + profile.w + 'kg · ' + FIT_LABEL[profile.f];
     const spec = document.getElementById('dyn-spec');
-    if (spec) spec.innerHTML = specHTML(res, lookIndexFor(e, res), state, sz);
+    if (spec) spec.innerHTML = coreSpecHTML(l, sz);
+    const opt = document.getElementById('dyn-optional');
+    if (opt) opt.innerHTML = optionalSpecHTML(l);
+    updateTotal(l);
   }
 
   function syncDrawerProfile() {
     const root = document.getElementById('drawer-profile');
     if (!root) return;
     root.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = (r.value === profile.g); });
-    const age = root.querySelector('[data-pf="a"]'); if (age) age.value = String(profile.a);
+    const age = root.querySelector('[data-pf="a"]'); if (age && document.activeElement !== age) age.value = String(profile.age);
     const h = root.querySelector('[data-pf="h"]'); if (h && document.activeElement !== h) h.value = profile.h;
     const w = root.querySelector('[data-pf="w"]'); if (w && document.activeElement !== w) w.value = profile.w;
-    const f = root.querySelector('[data-pf="f"]'); if (f) f.value = profile.f;
+    const f = root.querySelector('[data-pf="f"]'); if (f && document.activeElement !== f) f.value = profile.f;
+  }
+
+  /* 드로어 체크박스 상태 동기화 (체크 상태는 모든 룩에서 유지 · 해당 아이템이 없는 룩은 비활성) */
+  function syncOptionalChecks(l) {
+    const drawer = document.getElementById('drawer');
+    if (!drawer) return;
+    drawer.querySelectorAll('input[data-opt]').forEach(function (cb) {
+      const k = cb.getAttribute('data-opt');
+      const has = !!(l.items && l.items[k]);
+      if (!has) cb.disabled = true;
+      cb.checked = has && !!optionalPrefs[k];
+      const wrap = cb.closest ? cb.closest('.opt-check') : null;
+      if (wrap) wrap.classList.toggle('is-checked', cb.checked);
+    });
   }
 
   function openDrawer(id) {
-    const e = findLookbook(id);
-    if (!e) return;
+    const l = findLook(id);
+    if (!l) return;
     const drawer = document.getElementById('drawer');
     const bd = document.getElementById('drawer-backdrop');
     if (!drawer || !bd) return;
     drawerId = id;
-    drawer.innerHTML = drawerShell(e);
+    drawer.innerHTML = drawerShell(l);
     drawer.hidden = false;
     bd.hidden = false;
     document.body.classList.add('drawer-open');
@@ -999,6 +1126,7 @@
     void drawer.offsetWidth;
     drawer.classList.add('is-open');
     bd.classList.add('is-open');
+    syncOptionalChecks(l);
     refreshDrawerDynamic();
     bindDrawer(drawer);
     const closeBtn = drawer.querySelector('.drawer-close');
@@ -1037,18 +1165,33 @@
     if (prof) {
       prof.addEventListener('change', function () { commitProfile(readProfileFrom(prof)); });
     }
+    drawer.addEventListener('change', function (ev) {
+      const t = ev.target;
+      const k = t && t.getAttribute ? t.getAttribute('data-opt') : null;
+      if (!k || OPTIONAL_KEYS.indexOf(k) === -1) return;
+      optionalPrefs[k] = !!t.checked;
+      saveOptional();
+      const wrap = t.closest ? t.closest('.opt-check') : null;
+      if (wrap) wrap.classList.toggle('is-checked', !!t.checked);
+      const l = findLook(drawerId);
+      if (l) {
+        const opt = document.getElementById('dyn-optional');
+        if (opt) opt.innerHTML = optionalSpecHTML(l);
+        updateTotal(l);
+      }
+    });
     drawer.addEventListener('click', function (ev) {
       if (ev.target === drawer) closeDrawer();
     });
   }
 
-  function bindV2Events() {
-    /* 카테고리 필터 */
-    document.querySelectorAll('.pill[data-filter]').forEach(function (b) {
-      b.addEventListener('click', function () { setFilter(b.getAttribute('data-filter')); });
+  function bindV3Events() {
+    /* 성별 · 연령 · 컨셉 필터 pills */
+    document.querySelectorAll('.pill[data-fk]').forEach(function (b) {
+      b.addEventListener('click', function () { setFilter(b.getAttribute('data-fk'), b.getAttribute('data-fv')); });
     });
 
-    /* 인라인 내 정보 바 */
+    /* 인라인 내 정보 바 — 성별·연령 변경은 갤러리 필터와 즉시 동기화 */
     const info = document.getElementById('info-form');
     if (info) {
       info.addEventListener('change', function () { commitProfile(readProfileFrom(info)); });
@@ -1065,9 +1208,6 @@
       info.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') { ev.preventDefault(); commitProfile(readProfileFrom(info)); }
       });
-    }
-
-    if (info) {
       info.addEventListener('submit', function (ev) {
         ev.preventDefault();
         commitProfile(readProfileFrom(info));
@@ -1126,28 +1266,39 @@
     document.querySelectorAll('meta[name="twitter:url"]').forEach(function (m) { m.setAttribute('content', base + path); });
   }
 
-  function initV2() {
-    const params = new URLSearchParams(location.search);
-    const qg = params.get('g'), qh = params.get('h'), qw = params.get('w'), qf = params.get('f'), qa = params.get('a');
-    let initial = readProfile();
-    if (!initial || qg || qh || qw || qf || qa) {
-      initial = sanitizeProfile({
-        g: qg || (initial && initial.g) || 'm',
-        a: qa || (initial && initial.a) || 30,
-        h: qh || (initial && initial.h) || 172,
-        w: qw || (initial && initial.w) || 65,
-        f: qf || (initial && initial.f) || 'regular'
+  function loadCatalog() {
+    if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+    return fetch(CATALOG_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('catalog ' + r.status); return r.json(); })
+      .then(function (j) {
+        CATALOG_META = j.meta || null;
+        LOOKS = (Array.isArray(j.looks) ? j.looks : []).map(deriveLook);
       });
-    }
-    profile = initial;
+  }
+
+  function initV3() {
+    const params = new URLSearchParams(location.search);
+    const initial = readProfile() || defaultProfile();
+    const next = Object.assign({}, initial);
+    const qg = params.get('g'), qage = params.get('age'), qh = params.get('h'), qw = params.get('w'), qf = params.get('f');
+    if (qg) next.g = qg;
+    if (qage) next.age = qage;
+    if (qh) next.h = qh;
+    if (qw) next.w = qw;
+    if (qf) next.f = qf;
+    profile = sanitizeProfile(next);
+    optionalPrefs = readOptional();
+    const qc = params.get('c');
+    conceptFilter = CONCEPT_KEYS.indexOf(qc) !== -1 ? qc : 'all';
     saveProfile();
     syncInfoBar();
-    bindV2Events();
+    syncFilterPills();
+    bindV3Events();
     renderGallery();
     const notice = document.getElementById('affiliate-notice-foot');
     if (notice) notice.textContent = affiliateNoticeText();
     const look = params.get('look');
-    if (look && findLookbook(look)) openDrawer(look);
+    if (look && findLook(look)) openDrawer(look);
     if (location.hash === '#info' || location.hash === '#size') {
       const bar = document.getElementById('info');
       const hInput = document.querySelector('#info-form [data-pf="h"]');
@@ -1160,7 +1311,12 @@
     syncSiteUrl();
     if (!D) return; /* 부가 페이지 */
     if (!document.getElementById('look-grid')) return;
-    loadTrends().then(initV2);
+    loadTrends().then(loadCatalog).then(initV3).catch(function () {
+      const grid = document.getElementById('look-grid');
+      if (grid) grid.innerHTML = '<p class="look-empty" role="status">룩북을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';
+      const cnt = document.getElementById('look-count');
+      if (cnt) cnt.textContent = '0 LOOKS';
+    });
   });
 
   /* 검증·확장용 공개 핸들 */
@@ -1176,19 +1332,25 @@
     AFFILIATE_CONFIG: AFFILIATE_CONFIG,
     AFFILIATE_MAP: AFFILIATE_MAP,
     marketplaceUrl: marketplaceUrl,
+    productUrlFor: productUrlFor,
+    affiliateNoticeText: affiliateNoticeText,
     supportCount: { gender: 3, age: 5, style: 5, season: 3, budget: 3, fit: 4 },
-    /* v2 */
-    LOOKBOOK: LOOKBOOK,
-    stateForLookbook: stateForLookbook,
+    /* v3 */
+    getLooks: function () { return LOOKS; },
+    getCatalogMeta: function () { return CATALOG_META; },
+    getProfile: function () { return Object.assign({}, profile); },
+    setProfile: function (p) { commitProfile(Object.assign({}, profile, p)); },
+    getFilters: filterState,
+    setFilter: setFilter,
+    getOptionalPrefs: function () { return Object.assign({}, optionalPrefs); },
+    setOptional: function (k, on) { if (OPTIONAL_KEYS.indexOf(k) !== -1) { optionalPrefs[k] = !!on; saveOptional(); } },
     sizesForLook: sizesForLook,
     sizeBadgeText: sizeBadgeText,
+    storeLabel: storeLabel,
+    fmtKRW: fmtKRW,
     renderGallery: renderGallery,
-    setFilter: setFilter,
     openDetail: openDrawer,
     closeDetail: closeDrawer,
-    setProfile: function (p) { commitProfile(p); },
-    getProfile: function () { return Object.assign({}, profile); },
-    getActiveFilter: function () { return activeFilter; },
     getOpenDetail: function () { return drawerId; }
   };
 })();
