@@ -6,5 +6,99 @@ window.YOZM_CONFIG = {
   SITE_URL_CANDIDATE: 'https://yozmlook.com',
   BRAND_KO: '요즘룩',
   BRAND_EN: 'YOZM LOOK',
-  BRAND_TAGLINE: '키와 몸무게로 요즘 코디와 사이즈를 찾는 에디토리얼 패션 가이드'
+  BRAND_TAGLINE: '키와 몸무게로 요즘 코디와 사이즈를 찾는 에디토리얼 패션 가이드',
+
+  /* ── AI 에디토리얼 룩북 ─────────────────────────────────────
+   * 모든 이미지는 스타일 참고용 AI 생성 이미지이며 실제 판매 상품이 아닙니다.
+   * 브랜드 로고·상표·실존 인물은 사용하지 않았습니다.
+   * 시즌이 바뀌면 assets/lookbook/ 에 파일을 추가하고 이 배열만 갈아끼우면 자동 반영됩니다.
+   *   gender  : 어느 성별 선택에 보여 줄지 ('m' | 'f' | 'u')
+   *   styles  : 이 컷이 정확히 대표하는 스타일 코드 ('daily' | 'minimal' | 'street' | 'business' | 'outdoor')
+   *   near    : 정확한 컷이 없을 때 '가장 가까운 대표 컷'으로 대신 보여 줄 스타일 코드 (선택 시 안내 문구 표시)
+   *            — 그 밖의 스타일은 같은 성별·계절 컷 중 첫 항목으로 대체됩니다.
+   *   seasons : 보여 줄 계절 코드 ('winter' | 'fw' | 'summer')
+   */
+  LOOKBOOK_NOTICE: '스타일 참고용 AI 생성 이미지 · 실제 판매 상품과 다를 수 있음',
+  LOOKBOOK_IMAGES: [
+    {
+      id: 'm_minimal_winter',
+      file: '/assets/lookbook/m_minimal_winter.jpg',
+      gender: ['m'], styles: ['minimal'], seasons: ['winter'],
+      title: '차콜 울 코트의 미니멀 윈터',
+      caption: '남성 · 미니멀 · 겨울 대표 룩',
+      items: ['차콜 오버핏 울 코트', '아이보리 터틀넥', '와이드 슬랙스', '블랙 더비'],
+      palette: [['#3a3a3d', '차콜'], ['#ece4d2', '아이보리'], ['#2a2a2e', '다크 그레이'], ['#141414', '블랙']],
+      alt: 'AI 생성 이미지: 차콜 오버핏 울 코트와 아이보리 터틀넥, 와이드 슬랙스를 입고 밝은 스튜디오 벽 앞에 선 남성'
+    },
+    {
+      id: 'm_daily_winter',
+      file: '/assets/lookbook/m_daily_winter.jpg',
+      gender: ['m'], styles: ['daily'], seasons: ['winter'],
+      title: '매트 블랙 숏패딩 꾸안꾸 데일리',
+      caption: '남성 · 꾸안꾸 데일리 · 겨울 대표 룩',
+      items: ['매트 블랙 숏패딩', '그레이 후드·니트', '중청 스트레이트 데님', '러닝화'],
+      palette: [['#1b1b1d', '매트 블랙'], ['#9a9a9c', '그레이'], ['#4b6c94', '중청'], ['#efefec', '화이트']],
+      alt: 'AI 생성 이미지: 매트 블랙 숏패딩과 그레이 후드, 중청 데님, 러닝화를 입고 골목에 선 남성'
+    },
+    {
+      id: 'm_business_winter',
+      file: '/assets/lookbook/m_business_winter.jpg',
+      gender: ['m'], styles: ['business'], seasons: ['winter'],
+      title: '네이비 발마칸의 비즈니스 캐주얼',
+      caption: '남성 · 비즈니스 캐주얼 · 겨울 대표 룩',
+      items: ['네이비 발마칸 코트', '베이지 하프집업 니트', '그레이 울 슬랙스', '가죽 로퍼 · 브리프케이스'],
+      palette: [['#1f2a44', '네이비'], ['#c9b290', '베이지'], ['#77787c', '그레이'], ['#6b4a33', '브라운']],
+      alt: 'AI 생성 이미지: 네이비 발마칸 코트와 베이지 하프집업 니트, 그레이 슬랙스, 가죽 로퍼 차림으로 서류가방을 든 남성'
+    },
+    {
+      id: 'm_street_winter',
+      file: '/assets/lookbook/m_street_winter.jpg',
+      gender: ['m'], styles: ['street'], near: ['outdoor'], seasons: ['winter'],
+      title: '올리브 테크 쉘 스트릿·고프코어',
+      caption: '남성 · 스트릿·고프코어 · 겨울 대표 룩',
+      items: ['올리브 테크 쉘 재킷', '블랙 플리스·후드', '와이드 카고 팬츠', '트레일 스니커즈'],
+      palette: [['#4f5541', '올리브'], ['#2b2c2e', '차콜'], ['#161617', '블랙'], ['#8d9092', '스톤 그레이']],
+      alt: 'AI 생성 이미지: 올리브 테크 쉘 재킷과 블랙 카고 팬츠, 트레일 스니커즈를 입고 콘크리트 계단에 선 남성'
+    },
+    {
+      id: 'f_minimal_winter',
+      file: '/assets/lookbook/f_minimal_winter.jpg',
+      gender: ['f'], styles: ['minimal'], seasons: ['winter'],
+      title: '오트밀 롱 코트의 미니멀 윈터',
+      caption: '여성 · 미니멀 · 겨울 대표 룩',
+      items: ['오트밀 롱 울 코트', '블랙 니트', '와이드 핏 슬랙스', '레더 앵클부츠 · 토트백'],
+      palette: [['#c2ac91', '오트밀'], ['#1b1a19', '블랙'], ['#ebe4d3', '크림'], ['#5c3f2c', '브라운']],
+      alt: 'AI 생성 이미지: 오트밀 롱 울 코트와 블랙 니트, 크림 슬랙스를 입고 토트백을 든 여성'
+    },
+    {
+      id: 'f_daily_winter',
+      file: '/assets/lookbook/f_daily_winter.jpg',
+      gender: ['f'], styles: ['daily'], near: ['street', 'outdoor'], seasons: ['winter'],
+      title: '아이보리 크롭 패딩 꾸안꾸 데일리',
+      caption: '여성 · 꾸안꾸 데일리 · 겨울 대표 룩',
+      items: ['아이보리 크롭 숏패딩', '스트라이프 니트', '생지 와이드 데님', '화이트 스니커즈 · 크로스백'],
+      palette: [['#e7dfcd', '아이보리'], ['#a6a29a', '그레이'], ['#27395a', '생지'], ['#f1efe9', '화이트']],
+      alt: 'AI 생성 이미지: 아이보리 크롭 숏패딩과 스트라이프 니트, 와이드 데님을 입고 크로스백을 멘 여성'
+    },
+    {
+      id: 'f_business_winter',
+      file: '/assets/lookbook/f_business_winter.jpg',
+      gender: ['f'], styles: ['business'], seasons: ['winter'],
+      title: '다크 브라운 트위드의 출근룩',
+      caption: '여성 · 비즈니스 캐주얼 · 겨울 대표 룩',
+      items: ['다크 브라운 트위드 코트', '아이보리 블라우스·니트', '스트레이트 슬랙스', '가죽 로퍼'],
+      palette: [['#4a3b33', '다크 브라운'], ['#ece4d6', '아이보리'], ['#3b3c40', '차콜'], ['#2a1f18', '에스프레소']],
+      alt: 'AI 생성 이미지: 다크 브라운 트위드 코트와 아이보리 니트, 스트레이트 슬랙스를 입고 핸드백을 든 여성'
+    },
+    {
+      id: 'u_casual_all',
+      file: '/assets/lookbook/u_casual_all.jpg',
+      gender: ['u'], styles: ['daily', 'minimal', 'street', 'business', 'outdoor'], seasons: ['winter', 'fw', 'summer'],
+      title: '베이지 트렌치의 유니섹스 캐주얼',
+      caption: '유니섹스 · 캐주얼 · 사계절 대표 룩',
+      items: ['베이지 트렌치·해링턴 재킷', '화이트 티셔츠', '베이지 치노', '화이트 스니커즈'],
+      palette: [['#c9ad8b', '베이지'], ['#222b40', '네이비'], ['#f0eee8', '화이트'], ['#6d7a55', '올리브']],
+      alt: 'AI 생성 이미지: 베이지 트렌치 재킷과 화이트 티셔츠, 베이지 치노, 화이트 스니커즈를 입은 유니섹스 캐주얼 차림'
+    }
+  ]
 };

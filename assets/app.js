@@ -9,6 +9,11 @@
   const D = window.YOZM_DATA;
   const ART = window.YOZM_ART;
 
+  /* AI 에디토리얼 룩북 — 매핑은 assets/config.js 의 LOOKBOOK_IMAGES 하나만 바꾸면 반영됩니다. */
+  const CFG = window.YOZM_CONFIG || {};
+  const LOOKBOOK = Array.isArray(CFG.LOOKBOOK_IMAGES) ? CFG.LOOKBOOK_IMAGES.filter(function (e) { return e && e.file; }) : [];
+  const LOOKBOOK_NOTICE = CFG.LOOKBOOK_NOTICE || '스타일 참고용 AI 생성 이미지 · 실제 판매 상품과 다를 수 있음';
+
   /* ─────────────────────────────────────────────
    * 제휴(어필리에이트) 전환 슬롯
    *  - 지금은 모든 버튼이 "일반 검색 링크"입니다. (가짜 제휴 코드·태그 0건)
@@ -748,6 +753,57 @@
       '</div>';
   }
 
+  /* 선택한 성별·스타일·계절에 가장 맞는 룩북 1컷 선택 */
+  function pickLookbook(state) {
+    if (!LOOKBOOK.length || !state) return null;
+    const bySeason = LOOKBOOK.filter(function (e) { return (e.seasons || []).indexOf(state.s) !== -1; });
+    let pool = bySeason.filter(function (e) { return (e.gender || []).indexOf(state.g) !== -1; });
+    if (!pool.length) pool = bySeason.filter(function (e) { return (e.gender || []).indexOf('u') !== -1; });
+    if (!pool.length) pool = bySeason.slice();
+    if (!pool.length) pool = LOOKBOOK.slice();
+    function covers(e) { return (e.styles || []).concat(e.near || []).indexOf(state.st) !== -1; }
+    const hit = pool.filter(covers)[0] || pool[0];
+    const exact = (hit.gender || []).indexOf(state.g) !== -1 &&
+      (hit.styles || []).indexOf(state.st) !== -1 &&
+      (hit.seasons || []).indexOf(state.s) !== -1;
+    return { item: hit, exact: exact, index: LOOKBOOK.indexOf(hit) + 1, total: LOOKBOOK.length };
+  }
+
+  function lookbookHTML(state, seasonName) {
+    const lb = pickLookbook(state);
+    if (!lb) return '';
+    const e = lb.item;
+    const num = (lb.index < 10 ? '0' : '') + lb.index;
+    const dots = (e.palette || []).map(function (p) {
+      return '<svg class="lb-dot" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="6" fill="' + esc(p[0]) +
+        '" stroke="rgba(0,0,0,.18)" stroke-width="1"><title>' + esc(p[1] || '') + '</title></circle></svg>';
+    }).join('');
+    const pieces = (e.items || []).map(function (it, i) {
+      return '<li><span class="lb-no">' + ('0' + (i + 1)) + '</span><span>' + esc(it) + '</span></li>';
+    }).join('');
+    const sel = [D.GENDERS[state.g].name, D.STYLES[state.st].name, seasonName].join(' · ');
+    const fitNote = lb.exact
+      ? ''
+      : '<p class="lookbook-fitnote">지금 선택(' + esc(sel) + ')과 정확히 같은 룩북 컷이 아직 없어, 가장 가까운 대표 컷을 보여 드려요. 시즌·스타일별 룩북은 계속 추가됩니다.</p>';
+    return '<figure class="lookbook-block" data-lookbook="' + esc(e.id) + '">' +
+      '<div class="lookbook-media">' +
+      '<div class="lookbook-frame">' +
+      '<img class="lookbook-img" src="' + esc(e.file) + '" width="800" height="1000" alt="' + esc(e.alt || e.title) + '" decoding="async">' +
+      '<span class="lookbook-badge">AI 생성 이미지 · ' + num + ' / ' + ('0' + lb.total).slice(-2) + '</span>' +
+      '</div>' +
+      '<figcaption class="lookbook-notice">' + esc(LOOKBOOK_NOTICE) + '</figcaption>' +
+      '</div>' +
+      '<div class="lookbook-body">' +
+      '<p class="overline">LOOKBOOK — AI EDITORIAL</p>' +
+      '<h3 class="lookbook-title">' + esc(e.title) + '</h3>' +
+      '<p class="lookbook-cap">' + esc(e.caption) + '</p>' +
+      '<ul class="lookbook-pieces" aria-label="대표 룩 구성">' + pieces + '</ul>' +
+      (dots ? '<p class="lookbook-palette"><span class="overline">PALETTE</span>' + dots + '</p>' : '') +
+      fitNote +
+      '</div>' +
+      '</figure>';
+  }
+
   function renderResult(res) {
     const el = document.getElementById('result');
     if (!el) return;
@@ -768,6 +824,7 @@
       '<a class="btn-ghost" href="#form">입력 다시 하기</a>' +
       '</div>' +
       '</div>' +
+      lookbookHTML(st, seasonName) +
       sizeCardHTML(res) +
       '<section class="looks-block" aria-labelledby="looks-title">' +
       '<header class="block-head"><span class="mast-no">02</span><div>' +
@@ -799,6 +856,15 @@
         img.remove();
       });
     });
+
+    /* 룩북 이미지 로드 실패 시 블록째 숨김 (깨진 이미지 노출 방지) */
+    const lbImg = el.querySelector('img.lookbook-img');
+    if (lbImg) {
+      lbImg.addEventListener('error', function () {
+        const block = el.querySelector('.lookbook-block');
+        if (block) block.remove();
+      });
+    }
 
     /* 링크 복사 */
     ['copy-link', 'copy-link-bottom'].forEach(function (id) {
@@ -1037,6 +1103,7 @@
   window.YOZM_APP = {
     computeResult: computeResult,
     renderResult: renderResult,
+    pickLookbook: pickLookbook,
     computeSizes: computeSizes,
     sanitizeState: sanitizeState,
     buildQuery: buildQuery,

@@ -75,6 +75,18 @@ def result_probe(page):
         pickCats: q('.pick-cat').map(e => e.textContent.trim()),
         perks: q('.pick-name').map(e => e.textContent.trim()),
         highend: q('.highend-item').length,
+        lookbook: (function () {
+          const b = r.querySelector('.lookbook-block'); if (!b) return null;
+          const i = b.querySelector('img.lookbook-img'), f = b.querySelector('.lookbook-frame').getBoundingClientRect();
+          return {
+            id: b.getAttribute('data-lookbook'), src: i && i.getAttribute('src'),
+            natural: i ? [i.naturalWidth, i.naturalHeight] : null, complete: i ? i.complete : null,
+            ratio: +(f.width / f.height).toFixed(3),
+            badge: (b.querySelector('.lookbook-badge') || {}).textContent || '',
+            notice: (b.querySelector('.lookbook-notice') || {}).textContent || '',
+            fitNote: !!b.querySelector('.lookbook-fitnote')
+          };
+        })(),
         buyCount: links.length,
         linkHosts: Array.from(new Set(links.map(h => { try { return new URL(h).host; } catch(e) { return 'BAD:'+h; } }))),
         badLinks: links.filter(h => !/^https:\\/\\/(www\\.)?(coupang\\.com\\/np\\/search\\?q=|musinsa\\.com\\/search\\/goods\\?keyword=|29cm\\.co\\.kr\\/store\\/search\\?keyword=|oliveyoung\\.co\\.kr\\/store\\/search\\/getSearchMain\\.do\\?query=|mytheresa\\.com\\/kr\\/ko\\/search\\?q=|yoox\\.com\\/kr\\/)/.test(h)).length,
@@ -265,6 +277,46 @@ def main():
         report["image_slot"] = {"initial": img_initial, "settled": img_settled}
         ctx.close()
 
+        # ── 4c) AI 에디토리얼 룩북 8컷 매핑·로딩·고지 검증 ──
+        LOOKBOOK_CASES = [
+            ("m|minimal|winter", "?g=m&a=30&h=178&w=74&st=minimal&s=winter&f=regular&b=basic", "m_minimal_winter", False),
+            ("m|daily|winter", "?g=m&a=20&h=175&w=68&st=daily&s=winter&f=regular&b=basic", "m_daily_winter", False),
+            ("m|business|winter", "?g=m&a=40&h=172&w=82&st=business&s=winter&f=regular&b=upgrade", "m_business_winter", False),
+            ("m|street|winter", "?g=m&a=20&h=178&w=70&st=street&s=winter&f=over&b=basic", "m_street_winter", False),
+            ("f|minimal|winter", "?g=f&a=30&h=165&w=55&st=minimal&s=winter&f=regular&b=basic", "f_minimal_winter", False),
+            ("f|daily|winter", "?g=f&a=20&h=162&w=50&st=daily&s=winter&f=regular&b=basic", "f_daily_winter", False),
+            ("f|business|winter", "?g=f&a=40&h=163&w=56&st=business&s=winter&f=regular&b=basic", "f_business_winter", False),
+            ("u|outdoor|fw", "?g=u&a=20&h=175&w=68&st=outdoor&s=fw&f=relaxed&b=upgrade", "u_casual_all", False),
+            ("f|street|winter", "?g=f&a=20&h=163&w=50&st=street&s=winter&f=regular&b=basic", "f_daily_winter", True),
+            ("m|minimal|fw", "?g=m&a=50&h=168&w=70&st=minimal&s=fw&f=fitted&b=value", "u_casual_all", True),
+            ("f|street|summer", "?g=f&a=30&h=165&w=55&st=street&s=summer&f=over&b=value", "u_casual_all", True),
+        ]
+        lb_report = {}
+        for vp_name, vp in VIEWPORTS.items():
+            ctx = browser.new_context(viewport=vp, device_scale_factor=1)
+            page = ctx.new_page()
+            errs = []
+            attach(page, errs)
+            for name, query, exp_id, exp_note in LOOKBOOK_CASES:
+                errs.clear()
+                page.goto(BASE + "/" + query, wait_until="load")
+                page.wait_for_timeout(300)
+                page.wait_for_function("() => { const i = document.querySelector('#result img.lookbook-img'); return i && i.complete && i.naturalWidth > 0; }", timeout=6000)
+                lb = (result_probe(page) or {}).get("lookbook") or {}
+                lb["ok"] = bool(
+                    lb.get("id") == exp_id and lb.get("natural") == [800, 1000] and lb.get("ratio") == 0.8
+                    and lb.get("notice", "").strip() == "스타일 참고용 AI 생성 이미지 · 실제 판매 상품과 다를 수 있음"
+                    and lb.get("fitNote") == exp_note and not errs
+                )
+                lb["errors"] = list(errs)
+                lb_report["%s | %s" % (vp_name, name)] = lb
+            ctx.close()
+        report["lookbook"] = {
+            "cases": lb_report,
+            "files": sorted(os.listdir(os.path.join(ROOT, "assets", "lookbook"))) if os.path.isdir(os.path.join(ROOT, "assets", "lookbook")) else [],
+            "all_ok": all(v["ok"] for v in lb_report.values()),
+        }
+
         # ── 5) 스크린샷 ──
         # 5-1. 요구 산출물: 모바일 홈
         ctx = browser.new_context(viewport=VIEWPORTS["mob"], device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -273,6 +325,26 @@ def main():
         page.wait_for_timeout(900)
         page.screenshot(path=os.path.join(DL, "yojeum_fashion_home_mob_1225.png"))
         page.screenshot(path=os.path.join(SHOTS, "home_mob_full.png"), full_page=True)
+        ctx.close()
+
+        # 5-1b. AI 룩북 쇼케이스 산출물: 데스크톱 (남성 30대 178/74 미니멀 겨울) / 모바일 (여성 20대 162/50 데일리 겨울)
+        ctx = browser.new_context(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+        page = ctx.new_page()
+        page.goto(BASE + "/?g=m&a=30&h=178&w=74&st=minimal&s=winter&f=regular&b=basic", wait_until="load")
+        page.wait_for_function("() => { const i = document.querySelector('#result img.lookbook-img'); return i && i.complete && i.naturalWidth > 0; }")
+        page.wait_for_timeout(900)
+        page.evaluate("() => { const r = document.getElementById('result'); window.scrollTo(0, r.getBoundingClientRect().top + window.scrollY - 80); }")
+        page.wait_for_timeout(700)
+        page.screenshot(path=os.path.join(DL, "yozmlook_lookbook_desk_1225.png"))
+        ctx.close()
+        ctx = browser.new_context(viewport={"width": 390, "height": 1000}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        page.goto(BASE + "/?g=f&a=20&h=162&w=50&st=daily&s=winter&f=regular&b=basic", wait_until="load")
+        page.wait_for_function("() => { const i = document.querySelector('#result img.lookbook-img'); return i && i.complete && i.naturalWidth > 0; }")
+        page.wait_for_timeout(900)
+        page.evaluate("() => { const l = document.querySelector('.lookbook-block'); window.scrollTo(0, l.getBoundingClientRect().top + window.scrollY - 64); }")
+        page.wait_for_timeout(700)
+        page.screenshot(path=os.path.join(DL, "yozmlook_lookbook_mob_1225.png"))
         ctx.close()
 
         # 5-2. 요구 산출물: 데스크톱 결과 (남성 30대 178/74 미니멀 겨울)
@@ -397,9 +469,14 @@ def main():
     print("samples:", s.get("samples"))
     print("=== IMAGE SLOT ===")
     print(report.get("image_slot"))
+    print("=== LOOKBOOK ===")
+    lb = report.get("lookbook") or {}
+    for k, v in (lb.get("cases") or {}).items():
+        print(("OK  " if v.get("ok") else "FAIL"), k, "| id:", v.get("id"), "| natural:", v.get("natural"), "| ratio:", v.get("ratio"), "| fitNote:", v.get("fitNote"), "| badge:", v.get("badge"), "| err:", (v.get("errors") or [])[:2])
+    print("files:", lb.get("files"), "| all_ok:", lb.get("all_ok"))
     print("=== STATIC ===")
     print({k: (v if not isinstance(v, list) else v[:8]) for k, v in static.items()})
-    print("bad_pages=", bad_pages, "bad_combos=", bad_combos)
+    print("bad_pages=", bad_pages, "bad_combos=", bad_combos, "lookbook_ok=", bool(lb.get("all_ok")))
 
 
 if __name__ == "__main__":

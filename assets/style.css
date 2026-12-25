@@ -358,6 +358,50 @@ ul, ol { padding: 0; }
 .result-summary { font-size: 13px; color: var(--ink-3); }
 .result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* ───────── AI editorial lookbook ───────── */
+.lookbook-block {
+  margin-top: 26px; display: grid;
+  grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 42px); align-items: start;
+  background: var(--card); border: 1px solid var(--line);
+  padding: clamp(16px, 2.4vw, 30px);
+}
+.lookbook-media { min-width: 0; }
+.lookbook-frame {
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
+  background: var(--paper-2); border: 1px solid var(--line);
+}
+.lookbook-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .8s var(--ease);
+}
+.lookbook-frame:hover .lookbook-img { transform: scale(1.035); }
+.lookbook-badge {
+  position: absolute; left: 10px; top: 10px; z-index: 1;
+  font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
+  color: #1a1815; background: rgba(251, 248, 241, .9); border: 1px solid rgba(26, 24, 21, .18);
+  padding: 3px 7px;
+}
+.lookbook-notice { margin-top: 9px; font-size: 10.5px; color: var(--ink-3); line-height: 1.55; letter-spacing: .01em; }
+.lookbook-body { min-width: 0; padding-top: 2px; }
+.lookbook-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(23px, 2.9vw, 36px); letter-spacing: -.02em; line-height: 1.25;
+  margin: 8px 0 8px; word-break: keep-all;
+}
+.lookbook-cap { font-size: 12.5px; color: var(--ink-3); }
+.lookbook-pieces { list-style: none; margin-top: 20px; border-top: 1px solid var(--line); }
+.lookbook-pieces li {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: baseline;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+  font-size: 13.5px; color: var(--ink-2); line-height: 1.55; word-break: keep-all;
+}
+.lookbook-pieces .lb-no { font-family: var(--font-latin); font-size: 11px; color: var(--accent); letter-spacing: .06em; }
+.lookbook-palette { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.lookbook-palette .overline { margin-right: 6px; }
+.lb-dot { width: 14px; height: 14px; }
+.lookbook-fitnote { margin-top: 14px; font-size: 11.5px; color: var(--ink-3); line-height: 1.7; word-break: keep-all; }
+
 .size-card {
   margin-top: 26px; background: var(--card); border: 1px solid var(--line);
   padding: clamp(20px, 3vw, 36px);
@@ -546,8 +590,9 @@ ul, ol { padding: 0; }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .result:not([hidden]) .result-mast, .result:not([hidden]) .size-card { animation: rise .6s var(--ease) both; }
-  .result:not([hidden]) .size-card { animation-delay: .08s; }
+  .result:not([hidden]) .result-mast, .result:not([hidden]) .size-card, .result:not([hidden]) .lookbook-block { animation: rise .6s var(--ease) both; }
+  .result:not([hidden]) .lookbook-block { animation-delay: .06s; }
+  .result:not([hidden]) .size-card { animation-delay: .1s; }
   .stagger > * { animation: rise .6s var(--ease) both; }
   .stagger > *:nth-child(1) { animation-delay: .05s; }
   .stagger > *:nth-child(2) { animation-delay: .11s; }
@@ -555,7 +600,7 @@ ul, ol { padding: 0; }
   .stagger > *:nth-child(4) { animation-delay: .23s; }
   .stagger > *:nth-child(5) { animation-delay: .29s; }
   .stagger > *:nth-child(6) { animation-delay: .35s; }
-  .result[data-live="1"] .stagger > *, .result[data-live="1"] .result-mast, .result[data-live="1"] .size-card { animation: none; }
+  .result[data-live="1"] .stagger > *, .result[data-live="1"] .result-mast, .result[data-live="1"] .size-card, .result[data-live="1"] .lookbook-block { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -652,6 +697,8 @@ table.data td:first-child { font-family: var(--font-sans); color: var(--ink); fo
   .form-actions { flex-direction: column; align-items: stretch; }
   .btn-primary { width: 100%; }
   .form-note { max-width: none; text-align: center; }
+  .lookbook-block { grid-template-columns: 1fr; gap: 16px; }
+  .lookbook-media { max-width: 440px; }
   .size-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .size-cell { border-left: 0; padding: 16px 12px 14px; border-top: 1px solid var(--line); }
   .size-cell:nth-child(1), .size-cell:nth-child(2) { border-top: 0; }

@@ -21,6 +21,7 @@
 | `assets/config.js` | **단일 `SITE_URL`·브랜드 상수** |
 | `assets/data.js` | 브랜드 카탈로그(의류·신발 26개, 액세서리 26개), 코디 룩 45개 템플릿, 컬러 팔레트, 사이즈 표 |
 | `assets/art.js` | 자체 제작 SVG 일러스트 생성기 (의류·신발·가방·시계·모자·머플러·주얼리·향수병) |
+| `assets/lookbook/` | **AI 생성 에디토리얼 룩북 8컷** (800×1000 JPG, 품질 84, EXIF 제거, 80~150KB) — 매핑은 `assets/config.js`의 `LOOKBOOK_IMAGES` |
 | `assets/app.js` | 추천 엔진(사이즈·브랜드 매칭·가격·URL 공유) + UI + 제휴 전환 슬롯 |
 | `data/trends.json` | **트렌드 데이터 (주간·월간 업데이트 시 이 파일만 교체)** — 에디션 배지, 시즌 키워드, 시즌 추천 신발, 향수 21종, 하이엔드 픽 13종 |
 | `size-guide/` | 브랜드별 실측·오버핏 사이즈 가이드 |
@@ -96,6 +97,19 @@
 - `assets/data.js`의 `P(...)` / `A(...)` 또는 `data/trends.json` 항목에 `image_url: 'https://…/photo.jpg'`를 넣으면 사진이 자동으로 표시되고, 로드 실패 시 SVG로 폴백합니다.
 - 외부 사진 도메인을 쓰려면 `_headers`의 CSP `img-src`에 해당 도메인을 추가하세요. (예: `img-src 'self' data: blob: https://img.example.com`)
 - 브랜드 공식몰 사진·로고를 무단으로 쓰지 말고, **허용된 제휴 API가 제공하는 이미지**만 사용하세요.
+
+---
+
+## 5-1. AI 에디토리얼 룩북 (결과 상단 4:5 쇼케이스)
+
+결과 상단(결과 헤더 바로 아래, 사이즈 카드 위)에 선택한 **성별·스타일·계절**에 가장 맞는 룩북 1컷을 크게 보여 줍니다. 기존 4피스 개별 SVG 카드와 구매 버튼은 그대로 유지됩니다.
+
+- 매핑: `assets/config.js` → `LOOKBOOK_IMAGES` 배열 (`gender` · `styles` · `near` · `seasons` · `title` · `caption` · `items` · `palette` · `alt`)
+- 선택 로직: `assets/app.js` → `pickLookbook(state)` — 같은 계절 → 같은 성별(없으면 유니섹스 컷) → 스타일 일치(`styles`), 없으면 `near`(가까운 대표 컷), 그래도 없으면 같은 성별·계절 첫 컷. 정확히 같은 컷이 아니면 안내 문구(`fitNote`)를 함께 표시합니다.
+- 시즌 교체: `assets/lookbook/`에 새 JPG(4:5, 800×1000 권장)를 넣고 `LOOKBOOK_IMAGES` 항목만 바꾸면 자동 반영됩니다.
+- **고지**: 모든 룩북 이미지 프레임에 `AI 생성 이미지` 배지, 이미지 하단 캡션에 `스타일 참고용 AI 생성 이미지 · 실제 판매 상품과 다를 수 있음`을 표시합니다(`LOOKBOOK_NOTICE`).
+- 로드 실패 시 룩북 블록은 통째로 숨겨집니다 (깨진 이미지·빈 프레임 노출 방지).
+- 브랜드 로고·상표·실존 인물 닮은꼴 0% — 무지 의류, 자체 제작 AI 이미지만 사용합니다.
 
 ---
 
