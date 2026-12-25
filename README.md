@@ -54,7 +54,7 @@
 | `index.html` | 홈 — 헤더(바구니), 인라인 내 정보 바, 필터 바(성별·연령·컨셉), 룩북 갤러리, 드로어·바구니 컨테이너, JSON-LD |
 | `assets/style.css` | 화이트 시스템 (pure white `#FFFFFF`, ink `#111`, hairline `#E5E5E5`, muted `#767676`) + Phase 2 스타일(태그 칩, 모델 기준 행, 핏 노트, 강조 체크박스, 바구니 드로어) |
 | `assets/config.js` | 단일 `SITE_URL`·브랜드 상수 + `CATALOG_URL` · `LOOKBOOK_NOTICE` · `OPTIONAL_KEYS` |
-| `assets/catalog_v3.json` | **Phase 3 카탈로그** — 룩 48 × 상품 428개(성인 46룩 9종 + 키즈 2룩 7종[선글라스·벨트 null]) · `model_spec` · `fit_notes` · `tags` · `palette` · `style_note` · `meta` |
+| `assets/catalog_v3.json` | **Phase 3 카탈로그** — 룩 48 × 상품 428개(키즈 외 46룩 9종 + 키즈 2룩 7종[선글라스·벨트 null]) · `model_spec` · `fit_notes` · `tags` · `palette` · `style_note` · `meta` |
 | `assets/lookbook/` | AI 생성 룩북 48컷 (800×1000 progressive JPEG, EXIF 0, ≤150KB, 파일명 = 룩 id) — 키즈 2컷은 v4.1 스튜디오 버전 복원 |
 | `assets/data.js` | 추천 사이즈 엔진용 사이즈 표·브랜드 데이터 |
 | `assets/app.js` | 추천 사이즈 엔진 + UI(필터·갤러리·드로어·선택 5종·모델 기준·핏 노트·후기 링크·내 코디 바구니·합계) + 제휴 전환 슬롯 |
@@ -76,7 +76,7 @@
 
 1. `assets/catalog_v3.json` 수정 (또는 `_build_p2_catalog.py`로 재생성)
    - 룩 필드: `id` · `title` · `subtitle` · `age_group`(`키즈`/`10대`/`20대`/`30대`/`40대+`) · `gender`(`m`/`f`) · `palette` · `tags` · `model_spec` · `fit_notes`(`pros`/`cons`) · `style_note` · `items`
-   - `items` 키: `outer` `top` `bottom` `shoes` + `accessory` `sunglasses` `bag` `perfume` `belt` (성인 46룩 전부 9종, 키즈 2룩은 `sunglasses`·`belt` null)
+   - `items` 키: `outer` `top` `bottom` `shoes` + `accessory` `sunglasses` `bag` `perfume` `belt` (키즈 외 46룩 전부 9종, 키즈 2룩은 `sunglasses`·`belt` null)
    - 상품 필드: `brand` · `model_name` · `color` · `fit` · `est_price_krw` · `product_url`(없으면 `null`) · `exact_search_query` · `note` · `http_status` · `link_verified` · `link_note`
 2. `assets/lookbook/<id>.jpg` 4:5(800×1000) 추가
 3. 컨셉 필터는 룩 id·제목의 키워드(`daily`/`데일리`/`casual`, `minimal`/`미니멀`, `business`/`비즈니스`, `classic`/`클래식`, `gf_`/`여친룩`, `bf_`/`남친룩`)에서 파생됩니다.
