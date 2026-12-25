@@ -82,10 +82,10 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active=""):
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css">
-<script src="/assets/config.js" defer></script>
-<script src="/assets/app.js" defer></script>{ld}
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=2">
+<script src="/assets/config.js?v=2" defer></script>
+<script src="/assets/app.js?v=2" defer></script>{ld}
 </head>
 <body>
 {header(active)}
