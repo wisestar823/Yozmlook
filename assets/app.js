@@ -984,7 +984,7 @@
       '<div class="total-label"><span>예상 합계</span><em id="total-scope"></em></div>' +
       '<strong class="total-value" id="total-value"></strong>' +
       '</div>' +
-      '<p class="drawer-disclaimer">' + esc(notice) + ' 가격은 확인 시점 기준 추정/정찰가이며 실제 판매가·재고는 판매처 기준입니다. ' + esc(affiliateNoticeText()) + '</p>' +
+      '<p class="drawer-disclaimer">' + esc(notice) + ' 실제 판매가·재고는 판매처 기준입니다. ' + esc(affiliateNoticeText()) + '</p>' +
       '</div></div></div></div>';
   }
 
