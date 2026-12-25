@@ -10,9 +10,9 @@
   5) 드로어 기본: 기본 4종만 표시(선택 0) · 정확 상품 링크(product_url 원문) · 예상 합계 = 기본 4종 합
   6) 체크박스: 가방+향수+안경 토글 → 3행 추가 · 정확 링크 · 합계 증가 · localStorage 유지 · 다른 룩에서도 유지
   7) 벨트 null 룩: '벨트 (해당 없음)' 비활성 · 합계 제외
-  8) 16룩 × 138개 상품 전수: 표시 링크 = catalog product_url 원문 / null 은 정확 검색(exact_search_query)
+  8) 16룩 × 138개 상품 전수: 표시 링크 = catalog product_url 원문 / null 은 무신사 검색 + 쿠팡 검색 · 쿠팡 버튼은 모든 행에서 항상 맨 뒤(오른쪽 끝)
   9) 모바일 드로어 · 닫기 3종 · 사이즈 재계산 · 엔진 전수
- 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 16컷 800×1000 · ?v=5
+ 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 16컷 800×1000 · ?v=6
 """
 import json
 import os
@@ -158,7 +158,8 @@ DRAWER_PROBE = """() => {
       chip: ((r.querySelector('.size-chip') || {}).textContent || '').trim(),
       note: ((r.querySelector('.spec-note') || {}).textContent || '').trim(),
       primary: a1 ? { href: a1.getAttribute('href'), label: a1.textContent.trim(), target: a1.getAttribute('target'), rel: a1.getAttribute('rel') } : null,
-      secondary: a2 ? { href: a2.getAttribute('href'), label: a2.textContent.trim(), target: a2.getAttribute('target'), rel: a2.getAttribute('rel') } : null
+      secondary: a2 ? { href: a2.getAttribute('href'), label: a2.textContent.trim(), target: a2.getAttribute('target'), rel: a2.getAttribute('rel') } : null,
+      buttons: Array.from(r.querySelectorAll('.buy-row a.buy')).map(a => ({ href: a.getAttribute('href'), label: a.textContent.trim(), cls: a.className, target: a.getAttribute('target'), rel: a.getAttribute('rel'), aria: a.getAttribute('aria-label') }))
     };
   });
   const checks = Array.from(d.querySelectorAll('input[data-opt]')).map(c => {
@@ -213,7 +214,7 @@ def reset_filters(page):
 
 
 def main():
-    report = {"pages": {}, "fold": {}, "filters": {}, "infobar": {}, "drawer": {}, "checkboxes": {}, "belt_null": {}, "all_looks": {}, "mobile_drawer": {}, "support": {}, "static": {}, "failures": []}
+    report = {"pages": {}, "fold": {}, "filters": {}, "infobar": {}, "drawer": {}, "checkboxes": {}, "belt_null": {}, "all_looks": {}, "buy_order": {}, "mobile_drawer": {}, "support": {}, "static": {}, "failures": []}
     fails = report["failures"]
 
     with sync_playwright() as p:
@@ -416,6 +417,14 @@ def main():
         page.wait_for_timeout(700)
         d0 = page.evaluate(DRAWER_PROBE)
 
+        order_stats = {"rows": 0, "order_ok": 0, "null_rows": [], "bad": []}
+
+        def is_coupang_href(h):
+            return "coupang.com" in (h or "").lower()
+
+        def btn_text(b):
+            return (b or {}).get("label", "").replace("↗", "").strip()
+
         def check_rows(rows, look, expect_slots, with_chips):
             out = []
             for r in rows:
@@ -424,20 +433,41 @@ def main():
                     out.append({"slot": r["slot"], "ok": False, "why": "no catalog item"})
                     continue
                 exp_url = it.get("product_url")
+                cq = "https://www.coupang.com/np/search?q=" + enc_js(it["exact_search_query"])
+                mq = "https://www.musinsa.com/search/goods?keyword=" + enc_js(it["exact_search_query"])
+                btns = r.get("buttons") or []
                 if exp_url:
                     p_ok = r["primary"] and r["primary"]["href"] == exp_url and r["primary"]["label"].startswith(("무신사", "29CM", "W컨셉", "KREAM", "올리브영", "오늘의집", "공식몰 보기"))
-                    s_ok = r["secondary"] and r["secondary"]["href"] == "https://www.coupang.com/np/search?q=" + enc_js(it["exact_search_query"]) and r["secondary"]["label"].startswith("쿠팡 검색")
+                    s_ok = r["secondary"] and r["secondary"]["href"] == cq and r["secondary"]["label"].startswith("쿠팡 검색")
+                    exp_first = exp_url
                 else:
-                    p_ok = r["primary"] and r["primary"]["label"].startswith("정확 검색") and r["primary"]["href"] == "https://www.coupang.com/np/search?q=" + enc_js(it["exact_search_query"])
-                    s_ok = r["secondary"] and r["secondary"]["label"].startswith("무신사 검색") and r["secondary"]["href"] == "https://www.musinsa.com/search/goods?keyword=" + enc_js(it["exact_search_query"])
-                tg_ok = all((x or {}).get("target") == "_blank" and "noopener" in ((x or {}).get("rel") or "") for x in (r["primary"], r["secondary"]) if x)
+                    p_ok = r["primary"] and r["primary"]["label"].startswith("무신사 검색") and r["primary"]["href"] == mq
+                    s_ok = r["secondary"] and r["secondary"]["label"].startswith("쿠팡 검색") and r["secondary"]["href"] == cq
+                    exp_first = mq
+                    order_stats["null_rows"].append({"look": look["id"], "slot": r["slot"], "buttons": [btn_text(b) for b in btns]})
+                # [버튼 순서] 비(非)쿠팡 버튼이 먼저 · 쿠팡 버튼('쿠팡'/'쿠팡 검색')은 항상 맨 뒤(오른쪽 끝)
+                order_ok = bool(
+                    len(btns) == 2
+                    and btns[0]["href"] == exp_first and not is_coupang_href(btns[0]["href"])
+                    and "buy-primary" in (btns[0]["cls"] or "")
+                    and btns[-1]["href"] == cq and is_coupang_href(btns[-1]["href"]) and btn_text(btns[-1]) == "쿠팡 검색"
+                    and "buy-search" in (btns[-1]["cls"] or "") and "buy-primary" not in (btns[-1]["cls"] or "")
+                    and not any(is_coupang_href(b["href"]) for b in btns[:-1])
+                )
+                order_stats["rows"] += 1
+                if order_ok:
+                    order_stats["order_ok"] += 1
+                else:
+                    order_stats["bad"].append({"look": look["id"], "slot": r["slot"], "buttons": [{"label": btn_text(b), "href": b["href"], "cls": b["cls"]} for b in btns]})
+                tg_ok = all((x or {}).get("target") == "_blank" and "noopener" in ((x or {}).get("rel") or "") for x in btns)
                 price_ok = r["price"] == fmt_krw(it["est_price_krw"])
                 brand_ok = r["brand"] == it["brand"] and r["name"] == it["model_name"]
                 chip_ok = (not with_chips) or bool(r["chip"])
                 out.append({
                     "slot": r["slot"], "brand_ok": brand_ok, "price_ok": price_ok, "primary_ok": bool(p_ok), "secondary_ok": bool(s_ok),
-                    "target_ok": tg_ok, "chip_ok": chip_ok, "primary": r["primary"], "secondary": r["secondary"],
-                    "ok": bool(brand_ok and price_ok and p_ok and s_ok and tg_ok and chip_ok),
+                    "order_ok": order_ok, "target_ok": tg_ok, "chip_ok": chip_ok, "primary": r["primary"], "secondary": r["secondary"],
+                    "buttons": [{"label": btn_text(b), "href": b["href"], "cls": b["cls"]} for b in btns],
+                    "ok": bool(brand_ok and price_ok and p_ok and s_ok and order_ok and tg_ok and chip_ok),
                 })
             slots = [r["slot"] for r in rows]
             return {"ok": slots == expect_slots and all(x["ok"] for x in out), "slots": slots, "rows": out}
@@ -558,6 +588,8 @@ def main():
         all_detail = []
         # 모든 선택 아이템 ON 으로 모든 상품 링크 검증
         page.evaluate("() => { ['accessory','sunglasses','bag','perfume','belt'].forEach(k => window.YOZM_APP.setOptional(k, true)); }")
+        # 버튼 순서 통계는 16룩 × 138개 전수 구간만 따로 집계
+        order_stats.update({"rows": 0, "order_ok": 0, "null_rows": [], "bad": []})
         for lid in CATALOG_ORDER:
             look = LOOKS[lid]
             page.evaluate("(id) => window.YOZM_APP.openDetail(id)", lid)
@@ -574,6 +606,10 @@ def main():
             page.evaluate("() => window.YOZM_APP.closeDetail()")
             page.wait_for_timeout(260)
         report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == 16 and sum(x["items"] for x in all_detail) == 138), "looks": all_detail, "errors": list(errs)}
+        report["buy_order"] = {
+            "ok": bool(order_stats["rows"] == 138 and order_stats["order_ok"] == 138 and len(order_stats["null_rows"]) == 5 and not order_stats["bad"]),
+            "rows": order_stats["rows"], "order_ok": order_stats["order_ok"], "null_rows": order_stats["null_rows"], "bad": order_stats["bad"],
+        }
         ctx.close()
 
         # ── 6) 모바일 드로어 ──
@@ -707,8 +743,8 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v5_all_html": all(all("?v=5" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any("?v=3" in v for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=5" in index_html,
+        "v6_all_html": all(all("?v=6" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any("?v=3" in v or "?v=5" in v for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=6" in index_html,
     }
     static["catalog"] = {
         "looks": len(CATALOG["looks"]), "items_total": sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v),
@@ -750,6 +786,8 @@ def main():
         fails.append("belt null " + json.dumps(report["belt_null"], ensure_ascii=False))
     if not report["all_looks"].get("ok") or report["all_looks"].get("errors"):
         fails.append("all looks " + str([x for x in report["all_looks"]["looks"] if not x["ok"]])[:500])
+    if not report["buy_order"].get("ok"):
+        fails.append("buy order " + json.dumps(report["buy_order"], ensure_ascii=False)[:600])
     if not report["mobile_drawer"].get("ok") or report["mobile_drawer"].get("errors"):
         fails.append("mobile drawer " + str(report["mobile_drawer"].get("errors")))
     if report["support"].get("failed"):
@@ -795,6 +833,8 @@ def main():
     print(report["belt_null"])
     print("=== ALL LOOKS (138 items) ===")
     print(" ok=", report["all_looks"]["ok"], "looks=", len(report["all_looks"]["looks"]), "rows=", sum(x["rows"] for x in report["all_looks"]["looks"]), "bad=", [x for x in report["all_looks"]["looks"] if not x["ok"]], "errors=", report["all_looks"]["errors"])
+    print("=== BUY ORDER (쿠팡 맨 뒤) ===")
+    print(" ok=", report["buy_order"]["ok"], "rows=", report["buy_order"]["rows"], "order_ok=", report["buy_order"]["order_ok"], "null_rows=", report["buy_order"]["null_rows"], "bad=", report["buy_order"]["bad"][:3])
     print("=== MOBILE DRAWER ===")
     print(report["mobile_drawer"])
     print("=== SUPPORT ===")

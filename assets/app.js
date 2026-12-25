@@ -662,7 +662,8 @@
     ['wconcept.co.kr', 'W컨셉'],
     ['kream.co.kr', 'KREAM'],
     ['oliveyoung.co.kr', '올리브영'],
-    ['ohou.se', '오늘의집']
+    ['ohou.se', '오늘의집'],
+    ['coupang.com', '쿠팡']
   ];
 
   let LOOKS = [];
@@ -1006,25 +1007,36 @@
       '</div></li>';
   }
 
-  /* 정확 상품 링크(product_url) + 대체용 정확 검색(exact_search_query) — 넓은 검색어·추측 URL 없음 */
+  /* 정확 상품 링크(product_url) + 대체용 정확 검색(exact_search_query) — 넓은 검색어·추측 URL 없음
+     버튼 순서: 비(非)쿠팡 판매처/검색 버튼이 먼저, 쿠팡 버튼('쿠팡' · '쿠팡 검색')은 항상 맨 뒤(오른쪽 끝). */
+  function isCoupangHref(url) {
+    try {
+      const h = new URL(url).hostname.toLowerCase();
+      return h === 'coupang.com' || h.slice(-12) === '.coupang.com';
+    } catch (e) { return false; }
+  }
   function buyRowHTML(item) {
     const name = (item.brand || '') + ' ' + (item.model_name || '');
     const url = productUrlFor(item);
     const q = item.exact_search_query || '';
-    let html = '<div class="buy-row">';
+    const btns = [];
     if (url) {
       const lbl = storeLabel(url);
-      html += '<a class="buy buy-primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — ' + lbl + ' 상품 페이지') + '">' + esc(lbl) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
-    } else if (q) {
-      html += '<a class="buy buy-primary" href="' + esc(marketplaceUrl('coupang', q, null)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — 정확 검색') + '">정확 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+      btns.push({ href: url, label: lbl, aria: name + ' — ' + lbl + ' 상품 페이지', coupang: isCoupangHref(url) });
     }
     if (q) {
-      if (url) {
-        html += '<a class="buy buy-search" href="' + esc(marketplaceUrl('coupang', q, null)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — 쿠팡 검색') + '">쿠팡 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
-      } else {
-        html += '<a class="buy buy-search" href="' + esc(marketplaceUrl('musinsa', q, null)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + ' — 무신사 검색') + '">무신사 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+      if (!url) {
+        btns.push({ href: marketplaceUrl('musinsa', q, null), label: '무신사 검색', aria: name + ' — 무신사 검색', coupang: false });
       }
+      btns.push({ href: marketplaceUrl('coupang', q, null), label: '쿠팡 검색', aria: name + ' — 쿠팡 검색', coupang: true });
     }
+    /* 쿠팡 버튼은 product_url 자체가 쿠팡이어도 항상 맨 뒤로 — 나머지는 원래 순서 유지 */
+    const ordered = btns.filter(function (b) { return !b.coupang; }).concat(btns.filter(function (b) { return b.coupang; }));
+    let html = '<div class="buy-row">';
+    ordered.forEach(function (b, i) {
+      const cls = i === 0 ? 'buy buy-primary' : 'buy buy-search';
+      html += '<a class="' + cls + '" href="' + esc(b.href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(b.aria) + '">' + esc(b.label) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+    });
     html += '</div>';
     return html;
   }
