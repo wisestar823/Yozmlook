@@ -83,11 +83,11 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active=""):
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=4">
-<script src="/assets/config.js?v=4" defer></script>
-<script src="/assets/app.js?v=4" defer></script>
-<script src="/assets/counter.js?v=4" defer></script>{ld}
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=5">
+<script src="/assets/config.js?v=5" defer></script>
+<script src="/assets/app.js?v=5" defer></script>
+<script src="/assets/counter.js?v=5" defer></script>{ld}
 </head>
 <body>
 {header(active)}

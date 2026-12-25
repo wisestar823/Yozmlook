@@ -10,9 +10,9 @@
   5) 드로어 기본: 기본 4종만 표시(선택 0) · 정확 상품 링크(product_url 원문) · 예상 합계 = 기본 4종 합
   6) 체크박스: 가방+향수+안경 토글 → 3행 추가 · 정확 링크 · 합계 증가 · localStorage 유지 · 다른 룩에서도 유지
   7) 벨트 null 룩: '벨트 (해당 없음)' 비활성 · 합계 제외
-  8) 16룩 × 142개 상품 전수: 표시 링크 = catalog product_url 원문 / null 은 정확 검색(exact_search_query)
+  8) 16룩 × 138개 상품 전수: 표시 링크 = catalog product_url 원문 / null 은 정확 검색(exact_search_query)
   9) 모바일 드로어 · 닫기 3종 · 사이즈 재계산 · 엔진 전수
- 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 16컷 800×1000 · ?v=4
+ 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 16컷 800×1000 · ?v=5
 """
 import json
 import os
@@ -515,15 +515,17 @@ def main():
         page.wait_for_timeout(600)
         dk = page.evaluate(DRAWER_PROBE)
         belt_check = [c for c in dk["checks"] if c["key"] == "belt"][0]
+        sg_check = [c for c in dk["checks"] if c["key"] == "sunglasses"][0]
         kids_opt = sorted(c["key"] for c in dk["checks"] if c["checked"])
-        dk_rows = check_rows(dk["rows"], Lk, ["outer", "top", "bottom", "shoes"] + [s for s in ["sunglasses", "bag", "perfume"]], False)
+        dk_rows = check_rows(dk["rows"], Lk, ["outer", "top", "bottom", "shoes"] + [s for s in ["bag", "perfume"]], False)
         dk_ok = bool(
             belt_check["disabled"] and (not belt_check["checked"]) and "해당 없음" in belt_check["label"]
-            and kids_opt == ["bag", "perfume", "sunglasses"]
-            and dk["total"] == fmt_krw(core_sum(Lk) + sum_for(Lk, ["sunglasses", "bag", "perfume"]))
-            and dk_rows["ok"] and dk["scope"] == "기본 4종 + 선택 3종"
+            and sg_check["disabled"] and (not sg_check["checked"]) and "해당 없음" in sg_check["label"]
+            and kids_opt == ["bag", "perfume"]
+            and dk["total"] == fmt_krw(core_sum(Lk) + sum_for(Lk, ["bag", "perfume"]))
+            and dk_rows["ok"] and dk["scope"] == "기본 4종 + 선택 2종"
         )
-        report["belt_null"] = {"belt": belt_check, "checked": kids_opt, "total": dk["total"], "expected": fmt_krw(core_sum(Lk) + sum_for(Lk, ["sunglasses", "bag", "perfume"])), "ok": dk_ok}
+        report["belt_null"] = {"belt": belt_check, "sunglasses": sg_check, "checked": kids_opt, "total": dk["total"], "expected": fmt_krw(core_sum(Lk) + sum_for(Lk, ["bag", "perfume"])), "ok": dk_ok}
         # 닫기 ③ ESC
         page.keyboard.press("Escape")
         page.wait_for_timeout(420)
@@ -545,7 +547,7 @@ def main():
         report["drawer"]["errors"] = list(errs)
         ctx.close()
 
-        # ── 5) 16룩 × 전체 상품 142개 전수 검증 ──
+        # ── 5) 16룩 × 전체 상품 138개 전수 검증 ──
         ctx = browser.new_context(viewport=VIEWPORTS["desk"], device_scale_factor=1)
         page = ctx.new_page()
         errs = []
@@ -571,7 +573,7 @@ def main():
             all_detail.append({"id": lid, "rows": len(dd["rows"]), "items": len(exp_items), "total": dd["total"], "expected_total": exp_total, "ok": ok, "bad_rows": [r["slot"] for r in rows_check["rows"] if not r["ok"]]})
             page.evaluate("() => window.YOZM_APP.closeDetail()")
             page.wait_for_timeout(260)
-        report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == 16 and sum(x["items"] for x in all_detail) == 142), "looks": all_detail, "errors": list(errs)}
+        report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == 16 and sum(x["items"] for x in all_detail) == 138), "looks": all_detail, "errors": list(errs)}
         ctx.close()
 
         # ── 6) 모바일 드로어 ──
@@ -705,8 +707,8 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v4_all_html": all(all("?v=4" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any("?v=3" in v for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=4" in index_html,
+        "v5_all_html": all(all("?v=5" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any("?v=3" in v for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=5" in index_html,
     }
     static["catalog"] = {
         "looks": len(CATALOG["looks"]), "items_total": sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v),
@@ -761,7 +763,7 @@ def main():
         fails.append("csp " + str(st["csp"]))
     if not all(st["integrations"].values()):
         fails.append("integrations " + str(st["integrations"]))
-    if not (st["catalog"]["looks"] == 16 and st["catalog"]["items_total"] == 142 and st["catalog"]["with_url"] == 137 and st["catalog"]["urls_https"] and st["catalog"]["images_exist"] and st["catalog"]["image_paths_assets"] and not st["catalog"]["forbidden_in_catalog"]):
+    if not (st["catalog"]["looks"] == 16 and st["catalog"]["items_total"] == 138 and st["catalog"]["with_url"] == 133 and st["catalog"]["urls_https"] and st["catalog"]["images_exist"] and st["catalog"]["image_paths_assets"] and not st["catalog"]["forbidden_in_catalog"]):
         fails.append("catalog " + str(st["catalog"]))
 
     out_path = os.path.join(ROOT, "_verify_report.json")
@@ -791,7 +793,7 @@ def main():
     print(" ok=", cb["ok"], "core=", cb["core_sum"], "added=", cb["added"], "expected_total=", cb["expected_total"], "stored=", cb["stored"], "after_reload=", cb.get("after_reload"), "other_look=", cb.get("other_look", {}).get("ok"), cb.get("other_look", {}).get("probe"))
     print("=== BELT NULL ===")
     print(report["belt_null"])
-    print("=== ALL LOOKS (142 items) ===")
+    print("=== ALL LOOKS (138 items) ===")
     print(" ok=", report["all_looks"]["ok"], "looks=", len(report["all_looks"]["looks"]), "rows=", sum(x["rows"] for x in report["all_looks"]["looks"]), "bad=", [x for x in report["all_looks"]["looks"] if not x["ok"]], "errors=", report["all_looks"]["errors"])
     print("=== MOBILE DRAWER ===")
     print(report["mobile_drawer"])

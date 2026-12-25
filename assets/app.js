@@ -725,6 +725,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
+    if (l.image.indexOf('?') === -1) l.image += '?v=5'; /* v4.1 룩북 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     return l;
   }

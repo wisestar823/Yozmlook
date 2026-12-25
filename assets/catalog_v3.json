@@ -39,12 +39,13 @@
    "40대+"
   ],
   "stats": {
-   "items_total": 142,
-   "items_with_url": 137,
-   "links_verified_http200_or_content": 51,
-   "links_pdp_but_botblocked": 86,
+   "items_total": 138,
+   "items_with_url": 133,
+   "links_verified_http200_or_content": 50,
+   "links_pdp_but_botblocked": 83,
    "links_no_deeplink": 5
-  }
+  },
+  "lookbook_style": "v4.1 editorial studio (2026-12-26)"
  },
  "looks": [
   {
@@ -69,7 +70,7 @@
      "크림"
     ]
    ],
-   "style_note": "8세 전후 남아. 짧은 더플 퀼팅 코트에 케이블 니트, 코듀로이 팬츠로 클래식한 주말 나들이 룩. 네이비·카멜·크림 3색과 네이비 스니커즈·백팩으로 균형을 맞췄고, 어른 향수 대신 저자극 키즈 헤어 퍼퓸 미스트를 매칭했습니다.",
+   "style_note": "8세 전후 남아. 짧은 더플 퀼팅 코트에 케이블 니트, 코듀로이 팬츠로 클래식한 주말 나들이 룩. 네이비·카멜·크림 3색과 그레이·실버 키즈 스니커즈·네이비 백팩으로 균형을 맞췄고, 어른 향수 대신 저자극 키즈 헤어 퍼퓸 미스트를 매칭했습니다.",
    "items": {
     "outer": {
      "brand": "TOPTEN KIDS (탑텐키즈)",
@@ -136,19 +137,7 @@
      "link_verified": true,
      "link_note": "HTTP 200 · 페이지 본문에서 모델명 'BGA-10-7A1DR' 확인"
     },
-    "sunglasses": {
-     "brand": "BLUE ELEPHANT (블루엘리펀트)",
-     "model_name": "BEBE-S black",
-     "color": "블랙",
-     "fit": "regular",
-     "est_price_krw": 69900,
-     "product_url": "https://www.wconcept.co.kr/Product/307630525",
-     "exact_search_query": "블루엘리펀트 BEBE-S black 선글라스",
-     "note": "키즈 라인 선글라스",
-     "http_status": 200,
-     "link_verified": true,
-     "link_note": "HTTP 200 · 페이지 본문에서 모델명 'BEBE-S' 확인"
-    },
+    "sunglasses": null,
     "bag": {
      "brand": "THE NORTH FACE (노스페이스)",
      "model_name": "K'S BERKELEY PACK MINI NM2DS11T",
@@ -177,9 +166,9 @@
     },
     "belt": null
    },
-   "notes": "belt: 사진에 벨트를 착용하지 않아 벨트 항목은 null로 둠(키즈 룩은 벨트 생략). 향수 항목은 어린이 안전을 위해 저자극 키즈 헤어 퍼퓸 미스트로 대체.",
-   "item_count": 8,
-   "verified_count": 5
+   "notes": "belt: 사진에 벨트를 착용하지 않아 벨트 항목은 null로 둠(키즈 룩은 벨트 생략). 향수 항목은 어린이 안전을 위해 저자극 키즈 헤어 퍼퓸 미스트로 대체. 선글라스는 10대 이하(키즈·10대) 착용 규칙(선글라스 미착용·운동화만)에 따라 null(해당 없음)로 둠.",
+   "item_count": 7,
+   "verified_count": 4
   },
   {
    "id": "f_kids_daily_fw",
@@ -203,7 +192,7 @@
      "데님"
     ]
    ],
-   "style_note": "8세 전후 여아. 오트밀 코트에 아이보리 니트, 데님, 버건디 앵클부츠·미니 크로스백으로 단정하게. 키즈 헤어핀과 저자극 헤어 미스트로 마무리했습니다.",
+   "style_note": "8세 전후 여아. 오트밀 코트에 아이보리 니트, 데님, 크림·버건디 키즈 스니커즈·버건디 미니 크로스백으로 단정하게. 키즈 헤어핀과 저자극 헤어 미스트로 마무리했습니다.",
    "items": {
     "outer": {
      "brand": "BEBE DE PINO (베베드피노)",
@@ -245,17 +234,17 @@
      "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
     },
     "shoes": {
-     "brand": "JIKTEM",
-     "model_name": "여아 스웨이드 앵클부츠 겨울 방한화 WW3121114",
-     "color": "블랙(스웨이드)",
+     "brand": "BEBE DE PINO (베베드피노)",
+     "model_name": "SUEDE XXL V BEBE DE PINO BP41AS702 (베베드피노 X 푸마 키즈 스니커즈)",
+     "color": "Frosted Ivory(아이보리) / Ignite Blue",
      "fit": "regular",
-     "est_price_krw": 40840,
-     "product_url": "https://jiktem.com/products/jiktem-%EC%97%AC%EC%95%84-%EB%A1%B1%EB%B6%80%EC%B8%A0-%EC%95%B5%ED%81%B4-%EB%B6%80%EC%B8%A0-%ED%82%A4%EC%A6%88-%EA%B2%A8%EC%9A%B8-%EC%8A%A4%EC%9B%A8%EC%9D%B4%EB%93%9C-%EC%8B%A0%EB%B0%9C-%EB%B0%A9%ED%95%9C%ED%99%94-%EC%95%84%EB%8F%99-ww3121114",
-     "exact_search_query": "JIKTEM 여아 스웨이드 앵클부츠 WW3121114",
-     "note": "옵션은 블랙 계열 — 사진 속 버건디는 컬러 옵션 확인 필요",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "HTTP 403 (직접 확인 실패) — web_search에서 상품명·가격 확인"
+     "est_price_krw": 79000,
+     "product_url": "https://www.bebedepino.com/product/suede-xxl-v-bebe-de-pinobp41as702/8594/category/641/display/1/",
+     "exact_search_query": "베베드피노 SUEDE XXL V BEBE DE PINO BP41AS702",
+     "note": "크림 스웨이드 키즈 스니커즈(체리 오브제 롤프린팅·벨크로) — 정가 79,000원 / 세일가 47,400원 · 키즈 170~210mm",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 공식몰 페이지에서 상품명 'SUEDE XXL V BEBE DE PINO BP41AS702'·가격 ₩79,000 확인"
     },
     "accessory": {
      "brand": "BABYBLEE (베이비블리)",
@@ -270,19 +259,7 @@
      "link_verified": true,
      "link_note": "HTTP 200 · 페이지 제목 확인: 베이비블리(BABYBLEE) B20307 쉬폰폼 헤어핀 세트 (4COLOR / FREE) - 모든 취향 곁에, 29CM"
     },
-    "sunglasses": {
-     "brand": "BLUE ELEPHANT (블루엘리펀트)",
-     "model_name": "BEBE-S black",
-     "color": "블랙",
-     "fit": "regular",
-     "est_price_krw": 69900,
-     "product_url": "https://www.wconcept.co.kr/Product/307630525",
-     "exact_search_query": "블루엘리펀트 BEBE-S black 선글라스",
-     "note": "키즈 라인 선글라스",
-     "http_status": 200,
-     "link_verified": false,
-     "link_note": "HTTP 200 · 페이지 본문에서 모델명 미확인"
-    },
+    "sunglasses": null,
     "bag": {
      "brand": "BEBE DE PINO (베베드피노)",
      "model_name": "[키즈] 올오버헬로우리본하트크로스백_BP51AB352",
@@ -311,9 +288,9 @@
     },
     "belt": null
    },
-   "notes": "belt: 사진에 벨트를 착용하지 않아 벨트 항목은 null로 둠(키즈 룩은 벨트 생략). 향수 항목은 어린이 안전을 위해 저자극 키즈 헤어 퍼퓸 미스트로 대체.",
-   "item_count": 8,
-   "verified_count": 2
+   "notes": "belt: 사진에 벨트를 착용하지 않아 벨트 항목은 null로 둠(키즈 룩은 벨트 생략). 향수 항목은 어린이 안전을 위해 저자극 키즈 헤어 퍼퓸 미스트로 대체. 선글라스는 10대 이하(키즈·10대) 착용 규칙(선글라스 미착용·운동화만)에 따라 null(해당 없음)로 둠.",
+   "item_count": 7,
+   "verified_count": 3
   },
   {
    "id": "m_10_daily_fw",
@@ -404,19 +381,7 @@
      "link_verified": true,
      "link_note": "HTTP 200 · 페이지 본문에서 모델명 'DW-5600E' 확인"
     },
-    "sunglasses": {
-     "brand": "BLUE ELEPHANT (블루엘리펀트)",
-     "model_name": "YUKI-S black",
-     "color": "블랙",
-     "fit": "regular",
-     "est_price_krw": 69900,
-     "product_url": "https://www.wconcept.co.kr/Product/306313252",
-     "exact_search_query": "블루엘리펀트 YUKI-S black 선글라스",
-     "note": "",
-     "http_status": 200,
-     "link_verified": true,
-     "link_note": "HTTP 200 · 페이지 본문에서 모델명 'YUKI-S' 확인"
-    },
+    "sunglasses": null,
     "bag": {
      "brand": "EASTPAK (이스트팩)",
      "model_name": "Padded Pak'r 패디드 파커 백팩 EK0006200081",
@@ -457,8 +422,9 @@
      "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
     }
    },
-   "item_count": 9,
-   "verified_count": 3
+   "item_count": 8,
+   "verified_count": 2,
+   "notes": "선글라스는 10대 이하(키즈·10대) 착용 규칙(선글라스 미착용·운동화만)에 따라 null(해당 없음)로 둠."
   },
   {
    "id": "f_10_daily_fw",
@@ -549,19 +515,7 @@
      "link_verified": true,
      "link_note": "HTTP 200 · 페이지 제목 확인: 로즈필드(ROSEFIELD) Dual Hoops Earings - 모든 취향 곁에, 29CM"
     },
-    "sunglasses": {
-     "brand": "BLUE ELEPHANT (블루엘리펀트)",
-     "model_name": "CARA black",
-     "color": "블랙",
-     "fit": "regular",
-     "est_price_krw": 49900,
-     "product_url": "https://www.musinsa.com/products/4996206",
-     "exact_search_query": "블루엘리펀트 CARA black 선글라스",
-     "note": "20대 f_20_daily_fw와 동일 모델 재사용",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
-    },
+    "sunglasses": null,
     "bag": {
      "brand": "EASTPAK (이스트팩)",
      "model_name": "SPARKLY 숄더백 솜마르 EPCBW06 N98",
@@ -602,8 +556,9 @@
      "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
     }
    },
-   "item_count": 9,
-   "verified_count": 2
+   "item_count": 8,
+   "verified_count": 2,
+   "notes": "선글라스는 10대 이하(키즈·10대) 착용 규칙(선글라스 미착용·운동화만)에 따라 null(해당 없음)로 둠."
   },
   {
    "id": "m_20_daily_fw",
