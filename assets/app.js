@@ -7,7 +7,7 @@
   'use strict';
 
   const D = window.YOZM_DATA;
-  const ART = window.YOZM_ART;
+  const ART = window.YOZM_ART || null;
 
   /* AI 에디토리얼 룩북 — 매핑은 assets/config.js 의 LOOKBOOK_IMAGES 하나만 바꾸면 반영됩니다. */
   const CFG = window.YOZM_CONFIG || {};
@@ -610,378 +610,510 @@
   }
 
   /* ─────────────────────────────────────────────
-   * 렌더링
+   * v2 UI — 화이트 룩북 갤러리 · 인라인 내 정보 · 상세 스펙 드로어
+   *   · 모든 사진은 assets/lookbook/ (실착 AI 참고 이미지)
+   *   · 카드 클릭 → 상세 스펙 드로어 (추천 사이즈 · 구성 · 구매 링크)
+   *   · 개인 정보(성별·연령·키·몸무게·핏)는 상단 인라인 바 + 드로어에서 바로 수정
    * ───────────────────────────────────────────── */
-  function artBlock(imageUrl, slot, shape, hex, alt) {
-    const ph = imageUrl ? ' has-photo' : '';
-    const img = imageUrl
-      ? '<img class="art-img" src="' + esc(imageUrl) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async">'
-      : '';
-    return '<div class="item-art' + ph + '">' + img + ART.artSVG(slot, shape, hex) + '</div>';
+  const PROFILE_KEY = 'yozm.profile.v1';
+  const GENDER_LABEL = { m: '남성', f: '여성', u: '전체' };
+  const GENDER_FULL = { m: '남성', f: '여성', u: '유니섹스' };
+  const AGE_LABEL = { 10: '10대', 20: '20대', 30: '30대', 40: '40대', 50: '50대+' };
+  const FIT_LABEL = { fitted: '슬림 핏', regular: '스탠다드', relaxed: '여유', over: '오버핏' };
+  const SIZE_PLATFORMS = ['coupang', 'musinsa', '29cm'];
+
+  function defaultProfile() { return { g: 'm', a: 30, h: 172, w: 65, f: 'regular' }; }
+  function sanitizeProfile(raw) {
+    const p = defaultProfile();
+    if (!raw) return p;
+    if (VALID.g.indexOf(raw.g) !== -1) p.g = raw.g;
+    if (VALID.a.indexOf(parseInt(raw.a, 10)) !== -1) p.a = parseInt(raw.a, 10);
+    if (raw.h != null && !isNaN(parseInt(raw.h, 10))) p.h = clamp(parseInt(raw.h, 10), 140, 200);
+    if (raw.w != null && !isNaN(parseInt(raw.w, 10))) p.w = clamp(parseInt(raw.w, 10), 35, 130);
+    if (VALID.f.indexOf(raw.f) !== -1) p.f = raw.f;
+    return p;
+  }
+  function readProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return null;
+      return sanitizeProfile(JSON.parse(raw));
+    } catch (e) { return null; }
+  }
+  function saveProfile() {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) { /* ignore */ }
   }
 
-  function marketLinks(platforms, query, state, name, compact) {
-    return '<div class="buy-row">' + platforms.map(function (pf, i) {
+  let profile = defaultProfile();
+  let activeFilter = 'all';
+  let drawerId = null;
+
+  /* 현재 계절 (12·1·2 겨울) */
+  function seasonNow() { return detectSeason(); }
+  function lookSeason(e) {
+    if (e.season) return e.season;
+    const s = seasonNow();
+    if ((e.seasons || []).indexOf(s) !== -1) return s;
+    return (e.seasons && e.seasons[0]) || 'winter';
+  }
+
+  /* 룩북 컷 → 추천 엔진 상태 (컷의 성별·스타일·계절 + 내 키·몸무게·핏) */
+  function stateForLookbook(e) {
+    const eg = e.gender || ['u'];
+    const lg = eg.indexOf('u') !== -1 ? (profile.g === 'f' ? 'f' : profile.g === 'm' ? 'm' : 'u') : eg[0];
+    return sanitizeState({
+      g: lg, a: profile.a, h: profile.h, w: profile.w, f: profile.f,
+      st: (e.styles && e.styles[0]) || 'daily', s: lookSeason(e), b: 'basic'
+    });
+  }
+  function profileState() {
+    return sanitizeState({ g: profile.g, a: profile.a, h: profile.h, w: profile.w, f: profile.f, st: 'daily', s: seasonNow(), b: 'basic' });
+  }
+  /* 내 추천 사이즈는 내 성별·키·몸무게·핏 기준 (룩북 컷의 스타일·계절만 반영) */
+  function sizesForLook(e) {
+    const st = stateForLookbook(e);
+    return computeSizes(sanitizeState({
+      g: profile.g, a: profile.a, h: profile.h, w: profile.w, f: profile.f, st: st.st, s: st.s, b: 'basic'
+    }));
+  }
+  function findLookbook(id) {
+    for (let i = 0; i < LOOKBOOK.length; i++) if (LOOKBOOK[i].id === id) return LOOKBOOK[i];
+    return null;
+  }
+
+  /* 사진 속 아이템과 가장 비슷한 엔진 코디 세트(3개 중) — config.look_index 우선, 없으면 자동 매칭 */
+  function lookIndexFor(e, res) {
+    if (typeof e.look_index === 'number' && e.look_index >= 0 && e.look_index < res.looks.length) return e.look_index;
+    return matchLookIndex(e, res);
+  }
+
+  /* 사진 속 아이템과 가장 비슷한 엔진 코디 세트(3개 중) 고르기 */
+  function matchLookIndex(e, res) {
+    const segs = [];
+    (e.items || []).forEach(function (x) {
+      String(x).split(/[^가-힣A-Za-z0-9]+/).forEach(function (s) { if (s.length >= 2) segs.push(s); });
+    });
+    function commonPrefix(a, b) {
+      let n = 0;
+      while (n < a.length && n < b.length && a[n] === b[n]) n++;
+      return n;
+    }
+    let best = 0, bestScore = -1;
+    res.looks.forEach(function (look, i) {
+      let sc = 0;
+      look.pieces.forEach(function (p) {
+        const name = String(p.item).replace(/\s+/g, '');
+        segs.forEach(function (it) {
+          if (it.indexOf(name) !== -1 || name.indexOf(it) !== -1) sc += 2;
+          else if (it.length >= 2 && name.length >= 2 && it.slice(-2) === name.slice(-2)) sc += 1;
+          else if (commonPrefix(it, name) >= 3) sc += 1;
+        });
+      });
+      if (sc > bestScore) { bestScore = sc; best = i; }
+    });
+    return best;
+  }
+
+  function sizeLetter(label) { return String(label || '').split(' ')[0]; }
+  function sizeCode(label) { const m = String(label || '').match(/\((\d+)\)/); return m ? m[1] : ''; }
+  function sizeBadgeText(sz) {
+    return '상의 ' + sizeLetter(sz.top.label) + ' · 하의 ' + sz.bottom.inch + ' · 신발 ' + sz.shoe.mm;
+  }
+
+  /* ── 상단 인라인 내 정보 바 ───────────────────────────── */
+  function syncInfoBar() {
+    const root = document.getElementById('info-form');
+    if (!root) return;
+    root.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = (r.value === profile.g); });
+    const age = root.querySelector('[data-pf="a"]'); if (age) age.value = String(profile.a);
+    const h = root.querySelector('[data-pf="h"]'); if (h) h.value = profile.h;
+    const w = root.querySelector('[data-pf="w"]'); if (w) w.value = profile.w;
+    const f = root.querySelector('[data-pf="f"]'); if (f) f.value = profile.f;
+    updateMySizeLine();
+  }
+  function updateMySizeLine() {
+    const el = document.getElementById('my-size-line');
+    if (!el) return;
+    const sz = computeSizes(profileState());
+    el.textContent = profile.h + 'cm · ' + profile.w + 'kg · ' + GENDER_LABEL[profile.g] + ' · 상의 ' +
+      sizeLetter(sz.top.label) + ' · 하의 ' + sz.bottom.inch + '인치 · 신발 ' + sz.shoe.mm + 'mm';
+  }
+  function readProfileFrom(root) {
+    if (!root) return profile;
+    const gEl = root.querySelector('input[type="radio"]:checked');
+    const ageEl = root.querySelector('[data-pf="a"]');
+    const hEl = root.querySelector('[data-pf="h"]');
+    const wEl = root.querySelector('[data-pf="w"]');
+    const fEl = root.querySelector('[data-pf="f"]');
+    const h = hEl ? parseInt(hEl.value, 10) : profile.h;
+    const w = wEl ? parseInt(wEl.value, 10) : profile.w;
+    return sanitizeProfile({
+      g: gEl ? gEl.value : profile.g,
+      a: ageEl ? ageEl.value : profile.a,
+      h: isNaN(h) ? profile.h : h,
+      w: isNaN(w) ? profile.w : w,
+      f: fEl ? fEl.value : profile.f
+    });
+  }
+
+  function commitProfile(next) {
+    profile = sanitizeProfile(next);
+    saveProfile();
+    const root = document.getElementById('info-form');
+    if (root) {
+      const active = document.activeElement;
+      root.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = (r.value === profile.g); });
+      const age = root.querySelector('[data-pf="a"]'); if (age) age.value = String(profile.a);
+      const f = root.querySelector('[data-pf="f"]'); if (f) f.value = profile.f;
+      const hField = root.querySelector('[data-pf="h"]');
+      const wField = root.querySelector('[data-pf="w"]');
+      /* 숫자를 입력 중인 필드는 건드리지 않고 나머지만 동기화 */
+      if (hField && active !== hField) hField.value = profile.h;
+      if (wField && active !== wField) wField.value = profile.w;
+      updateMySizeLine();
+    }
+    syncDrawerProfile();
+    renderGallery();
+    refreshDrawerDynamic();
+  }
+
+  /* ── 룩북 갤러리 ───────────────────────────── */
+  function sortedFilteredLookbook() {
+    const g = profile.g;
+    function rank(e) {
+      const eg = e.gender || [];
+      if (g === 'u') return eg.indexOf('u') !== -1 ? 0 : 1;
+      return eg.indexOf(g) !== -1 ? 0 : 1;
+    }
+    const list = LOOKBOOK.filter(function (e) {
+      return activeFilter === 'all' || (e.gender || []).indexOf(activeFilter) !== -1;
+    });
+    return list.map(function (e, i) { return { e: e, i: i, r: rank(e) }; })
+      .sort(function (a, b) { return a.r - b.r || a.i - b.i; })
+      .map(function (x) { return x.e; });
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('look-grid');
+    if (!grid) return;
+    const list = sortedFilteredLookbook();
+    grid.innerHTML = list.map(function (e) {
+      const sz = sizesForLook(e);
+      const match = profile.g === 'u' ? (e.gender || []).indexOf('u') !== -1 : (e.gender || []).indexOf(profile.g) !== -1;
+      return '<article class="look-card' + (match ? ' is-match' : '') + '" data-id="' + esc(e.id) + '" data-gender="' + esc((e.gender || []).join(' ')) + '">' +
+        '<button class="look-btn" type="button" data-open="' + esc(e.id) + '" aria-label="' + esc(e.title + ' 상세 스펙 보기') + '">' +
+        '<div class="look-media">' +
+        '<img class="look-img" src="' + esc(e.file) + '" width="800" height="1000" alt="' + esc(e.alt || e.title) + '" loading="eager" decoding="async">' +
+        '<span class="look-tag">AI 참고 이미지</span>' +
+        '</div>' +
+        '<div class="look-cap">' +
+        '<h3 class="look-title">' + esc(e.title) + '</h3>' +
+        '<p class="look-sub">' + esc(e.subtitle || e.caption || '') + '</p>' +
+        '<p class="look-size">내 추천 ' + esc(sizeBadgeText(sz)) + '</p>' +
+        '</div>' +
+        '</button></article>';
+    }).join('');
+    const cnt = document.getElementById('look-count');
+    if (cnt) cnt.textContent = list.length + ' LOOKS';
+  }
+
+  function setFilter(f) {
+    if (['all', 'm', 'f', 'u'].indexOf(f) === -1) return;
+    activeFilter = f;
+    document.querySelectorAll('.pill[data-filter]').forEach(function (b) {
+      const on = b.getAttribute('data-filter') === f;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderGallery();
+  }
+
+  /* ── 상세 스펙 드로어 ───────────────────────────── */
+  function inlineProfileHTML(prefix) {
+    function seg(value) {
+      return ['m', 'f', 'u'].map(function (v) {
+        return '<label class="seg-opt"><input type="radio" name="' + prefix + 'g" value="' + v + '"' +
+          (profile.g === v ? ' checked' : '') + '><span>' + GENDER_LABEL[v] + '</span></label>';
+      }).join('');
+    }
+    const ages = [10, 20, 30, 40, 50].map(function (a) {
+      return '<option value="' + a + '"' + (profile.a === a ? ' selected' : '') + '>' + AGE_LABEL[a] + '</option>';
+    }).join('');
+    const fits = [['fitted', '슬림'], ['regular', '스탠다드'], ['relaxed', '여유'], ['over', '오버핏']].map(function (x) {
+      return '<option value="' + x[0] + '"' + (profile.f === x[0] ? ' selected' : '') + '>' + x[1] + '</option>';
+    }).join('');
+    return '<div class="seg seg-compact" role="radiogroup" aria-label="성별">' + seg() + '</div>' +
+      '<label class="inline-field"><span>연령</span><select data-pf="a" aria-label="연령대">' + ages + '</select></label>' +
+      '<label class="inline-field"><span>키</span><span class="num-wrap"><input data-pf="h" type="number" inputmode="numeric" min="140" max="200" step="1" value="' + profile.h + '" aria-label="키(센티미터)"><i>cm</i></span></label>' +
+      '<label class="inline-field"><span>몸무게</span><span class="num-wrap"><input data-pf="w" type="number" inputmode="numeric" min="35" max="130" step="1" value="' + profile.w + '" aria-label="몸무게(킬로그램)"><i>kg</i></span></label>' +
+      '<label class="inline-field"><span>핏</span><select data-pf="f" aria-label="선호 핏">' + fits + '</select></label>';
+  }
+
+  function drawerShell(e) {
+    return '<div class="drawer-panel" role="document">' +
+      '<button class="drawer-close" type="button" aria-label="상세 닫기">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="drawer-grid">' +
+      '<div class="drawer-media">' +
+      '<div class="drawer-frame"><img class="drawer-img" src="' + esc(e.file) + '" width="800" height="1000" alt="' + esc(e.alt || e.title) + '" decoding="async"></div>' +
+      '<p class="drawer-note">' + esc(LOOKBOOK_NOTICE) + '</p>' +
+      '</div>' +
+      '<div class="drawer-body" id="drawer-body">' +
+      '<header class="drawer-head">' +
+      '<p class="drawer-kicker">LOOK · ' + esc(e.caption || '') + '</p>' +
+      '<h2 class="drawer-title" id="drawer-title">' + esc(e.title) + '</h2>' +
+      '<p class="drawer-sub">' + esc(e.subtitle || '') + '</p>' +
+      '<p class="drawer-note dm-note">' + esc(LOOKBOOK_NOTICE) + '</p>' +
+      '</header>' +
+      '<section class="dsec" aria-label="추천 사이즈">' +
+      '<div class="dsec-head"><h3>추천 사이즈</h3><span class="dsec-meta" id="dyn-size-meta"></span></div>' +
+      '<div class="size-row" id="dyn-size-row"></div>' +
+      '</section>' +
+      '<section class="dsec dsec-inline" aria-label="내 정보 입력">' +
+      '<div class="inline-form" id="drawer-profile">' + inlineProfileHTML('d') + '</div>' +
+      '</section>' +
+      '<section class="dsec" aria-label="상세 구성 스펙">' +
+      '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">4피스 + 포인트 · 추정가</span></div>' +
+      '<div id="dyn-spec"></div>' +
+      '</section>' +
+      '<p class="drawer-disclaimer">일반 체형 기준 참고용 추정치이며 브랜드별 실측 차가 있습니다. 표시 가격은 일반 판매가 기준 추정 범위입니다. ' + esc(affiliateNoticeText()) + '</p>' +
+      '</div></div></div>';
+  }
+
+  function buyRowHTML(platforms, query, state, name) {
+    return '<div class="buy-row">' + platforms.map(function (pf) {
       const url = marketplaceUrl(pf, query, state);
-      const lbl = PLATFORM_LABELS[pf];
-      let text;
-      if (compact) text = lbl;
-      else text = i === 0 ? lbl + '에서 찾기' : lbl;
-      const cls = i === 0 ? 'buy buy-main' : 'buy';
-      return '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' +
-        esc(name + ' ' + lbl + '에서 찾기') + '">' + esc(text) + ' <span aria-hidden="true">↗</span></a>';
+      const lbl = PLATFORM_LABELS[pf] || pf;
+      return '<a class="buy" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' +
+        esc(name + ' ' + lbl + '에서 찾기') + '">' + esc(lbl) + '<span aria-hidden="true">↗</span></a>';
     }).join('') + '</div>';
   }
 
-  function swatchHTML(hex) {
-    return '<svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="' +
-      esc(hex) + '" stroke="rgba(0,0,0,.2)" stroke-width="1"/></svg>';
-  }
-
-  function itemCardHTML(p, state, small) {
-    const alt = p.brand + ' ' + p.item;
-    const metaBits = [];
-    metaBits.push(swatchHTML(p.colorHex) + '<span>' + esc(p.colorName) + '</span>');
-    if (p.size) metaBits.push('<span class="dot-sep" aria-hidden="true">·</span><span>' + esc(p.size) + '</span>');
-    return '<article class="item-card' + (small ? ' is-acc' : '') + '">' +
-      '<div class="item-frame">' + artBlock(p.image_url, p.slot, p.shape, p.colorHex, alt) +
-      '<span class="item-slot">' + esc(p.slotName) + '</span></div>' +
-      '<div class="item-body">' +
-      '<p class="item-brand">' + esc(p.brand) + '</p>' +
-      '<h4 class="item-name">' + esc(p.item) + '</h4>' +
-      '<p class="item-meta">' + metaBits.join('') + '</p>' +
-      '<p class="item-price">' + esc(fmtRange(p.price)) + '</p>' +
-      marketLinks(['coupang', 'musinsa', '29cm'], p.query, state, alt, false) +
-      '</div></article>';
-  }
-
-  function lookHTML(look, state) {
-    const pal = [];
-    look.pieces.concat(look.accs).forEach(function (p) { if (pal.indexOf(p.colorHex) === -1) pal.push(p.colorHex); });
-    const dots = pal.slice(0, 6).map(function (hx) {
-      return '<svg class="palette-dot" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" fill="' + esc(hx) + '" stroke="rgba(0,0,0,.18)" stroke-width="1"/></svg>';
+  function sizeStatHTML(sz) {
+    const cells = [
+      ['아우터', sizeLetter(sz.outer.label), sizeCode(sz.outer.label)],
+      ['상의', sizeLetter(sz.top.label), sizeCode(sz.top.label)],
+      ['하의', String(sz.bottom.inch), '인치'],
+      ['신발', String(sz.shoe.mm), 'mm']
+    ];
+    return cells.map(function (c) {
+      return '<div class="size-stat"><span class="ss-k">' + esc(c[0]) + '</span><strong class="ss-v">' + esc(c[1]) +
+        '</strong><span class="ss-s">' + esc(c[2]) + '</span></div>';
     }).join('');
-    return '<article class="look-card">' +
-      '<header class="look-head">' +
-      '<div class="look-title"><span class="look-no">' + ('0' + (look.index + 1)) + '</span>' +
-      '<div><h4 class="look-name">' + esc(look.title) + '</h4><p class="look-mood">' + esc(look.mood) + '</p></div></div>' +
-      '<div class="look-meta"><span class="look-total">4피스 총 예상 <strong>' + esc(fmtRange(look.total)) + '</strong></span>' +
-      '<span class="look-palette" aria-hidden="true">' + dots + '</span></div>' +
-      '</header>' +
-      '<div class="pieces">' + look.pieces.map(function (p) { return itemCardHTML(p, state, false); }).join('') + '</div>' +
-      '<div class="acc-block"><div class="acc-title"><p><span class="acc-en">POINT ITEMS</span>포인트 액세서리</p>' +
-      '<span class="acc-note">2개 · 별도 합계 ' + esc(fmtRange(look.accTotal)) + '</span></div>' +
-      '<div class="acc-grid">' + look.accs.map(function (p) { return itemCardHTML(p, state, true); }).join('') + '</div></div>' +
-      '</article>';
   }
 
-  function pickCardHTML(p, state) {
-    const alt = p.brand + ' ' + p.item;
-    let art;
-    if (p.kind === 'perfume') art = ART.perfumeArt(p.shape);
-    else art = ART.artSVG(p.slot, p.shape, p.colorHex);
-    return '<article class="pick-card">' +
-      '<div class="item-frame pick-frame"><div class="item-art' + (p.image_url ? ' has-photo' : '') + '">' +
-      (p.image_url ? '<img class="art-img" src="' + esc(p.image_url) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async">' : '') +
-      art + '</div><span class="item-slot">' + esc(p.catEn) + '</span></div>' +
-      '<div class="pick-body">' +
-      '<p class="pick-cat">' + esc(p.category) + ' · ' + esc(p.brand) + '</p>' +
-      '<h4 class="pick-name">' + esc(p.item) + '</h4>' +
-      '<p class="pick-meta">' + esc(p.meta) + '</p>' +
-      '<p class="pick-note">' + esc(p.note) + '</p>' +
-      '<p class="item-price">' + esc(fmtRange(p.price)) + '</p>' +
-      marketLinks(p.platforms, p.query, state, alt, false) +
-      '</div></article>';
+  function specRowHTML(slotLabel, brand, item, fitNote, sizeChip, priceText, buyHtml) {
+    return '<li class="spec-row">' +
+      '<span class="spec-slot">' + esc(slotLabel) + '</span>' +
+      '<div class="spec-main"><p class="spec-brand">' + esc(brand) + '</p><p class="spec-name">' + esc(item) + '</p>' +
+      (fitNote ? '<p class="spec-fit">' + esc(fitNote) + '</p>' : '') + '</div>' +
+      '<div class="spec-side">' +
+      (sizeChip ? '<span class="size-chip">' + esc(sizeChip) + '</span>' : '') +
+      '<span class="spec-price">' + esc(priceText) + '</span>' + buyHtml + '</div></li>';
   }
 
-  function highEndHTML(list, state) {
-    if (!list || !list.length) return '';
-    const items = list.map(function (h, i) {
-      return '<li class="highend-item">' +
-        '<span class="highend-no">' + ('0' + (i + 1)) + '</span>' +
-        '<div class="highend-info">' +
-        '<p class="highend-brand">' + esc(h.brand) + ' <span>· ' + esc(h.category) + '</span></p>' +
-        '<h4 class="highend-name">' + esc(h.item) + '</h4>' +
-        '<p class="highend-note">' + esc(h.note) + ' <span class="highend-price">' + esc(h.price) + '</span></p>' +
-        '</div>' +
-        '<div class="highend-links">' + marketLinks(h.platforms, h.query, state, h.brand + ' ' + h.item, true) + '</div>' +
-        '</li>';
-    }).join('');
-    return '<aside class="highend-card" aria-label="명품 하이엔드 한 끗 픽">' +
-      '<div class="highend-head">' +
-      '<p class="overline overline-light">HIGH-END EDIT</p>' +
-      '<h3>명품·하이엔드 한 끗 픽</h3>' +
-      '<p>' + (state.b === 'upgrade'
-        ? '업그레이드 예산에 맞춰 한 벌에 한두 개만 더해도 룩의 격이 달라지는 아이템을 골랐어요.'
-        : '업그레이드 예산(30만원+)을 고른 날엔 이런 한 끗도 어울려요. 지금은 가볍게 미리 보기.') +
-      '</p></div>' +
-      '<ul class="highend-list">' + items + '</ul>' +
-      '<p class="highend-foot">명품 셀렉트숍의 일반 검색 링크입니다. 현재는 제휴 수수료가 없으며, 제휴 승인 시 발급 링크로 교체됩니다.</p>' +
-      '</aside>';
-  }
-
-  function sizeCardHTML(res) {
-    const sz = res.sizes;
-    return '<div class="size-card">' +
-      '<div class="size-head">' +
-      '<p class="overline">SIZE FIT — 참고용 추정치</p>' +
-      '<h3>추천 사이즈 <span class="fit-badge">' + esc(sz.badge) + '</span></h3>' +
-      '<p class="size-summary">' + esc(D.GENDERS[sz.g].name) + ' · ' + esc(D.AGES[sz.age].name) + ' · ' + sz.h + 'cm / ' + sz.w + 'kg · 일반 체형 기준</p>' +
-      '</div>' +
-      '<div class="size-grid">' +
-      '<div class="size-cell"><span class="size-no">01</span><span class="slot-tag">아우터</span>' +
-      '<strong class="size-big">' + esc(sz.outer.label) + '</strong>' +
-      '<p class="size-spec">가슴둘레 ' + sz.outer.chest + 'cm · 어깨 ' + sz.outer.shoulder + 'cm · 총장 ' + sz.outer.length + 'cm</p>' +
-      '<p class="size-hint">이너 레이어 여유 포함 · 소매 ' + sz.outer.sleeve + 'cm</p></div>' +
-      '<div class="size-cell"><span class="size-no">02</span><span class="slot-tag">상의</span>' +
-      '<strong class="size-big">' + esc(sz.top.label) + '</strong>' +
-      '<p class="size-spec">가슴둘레 ' + sz.top.chest + 'cm · 어깨 ' + sz.top.shoulder + 'cm · 총장 ' + sz.top.length + 'cm</p>' +
-      '<p class="size-hint">소매 ' + sz.top.sleeve + 'cm 기준</p></div>' +
-      '<div class="size-cell"><span class="size-no">03</span><span class="slot-tag">하의</span>' +
-      '<strong class="size-big">' + esc(sz.bottom.label) + '</strong>' +
-      '<p class="size-spec">허리 ' + sz.bottom.waistCm + 'cm · 권장 총장 ' + sz.bottom.pantsLen + 'cm</p>' +
-      '<p class="size-hint">' + esc(sz.bottom.hint) + '</p></div>' +
-      '<div class="size-cell"><span class="size-no">04</span><span class="slot-tag">신발</span>' +
-      '<strong class="size-big">' + esc(sz.shoe.label) + '</strong>' +
-      '<p class="size-spec">' + sz.h + 'cm 기준 일반 신발 사이즈</p>' +
-      '<p class="size-hint">' + esc(sz.shoe.hint) + '</p></div>' +
-      '</div>' +
-      '<ol class="tips-list">' + res.tips.map(function (t) {
-        return '<li class="tip"><span class="tip-k">' + esc(t.k) + '</span><p>' + esc(t.t) + '</p></li>';
-      }).join('') + '</ol>' +
-      '<p class="disclaimer">일반 체형 기준 참고용 추정치이며 브랜드별 실측 차가 있습니다. 정확한 사이즈는 브랜드 상세페이지의 실측표를 확인하세요.</p>' +
-      '</div>';
-  }
-
-  /* 선택한 성별·스타일·계절에 가장 맞는 룩북 1컷 선택 */
-  function pickLookbook(state) {
-    if (!LOOKBOOK.length || !state) return null;
-    const bySeason = LOOKBOOK.filter(function (e) { return (e.seasons || []).indexOf(state.s) !== -1; });
-    let pool = bySeason.filter(function (e) { return (e.gender || []).indexOf(state.g) !== -1; });
-    if (!pool.length) pool = bySeason.filter(function (e) { return (e.gender || []).indexOf('u') !== -1; });
-    if (!pool.length) pool = bySeason.slice();
-    if (!pool.length) pool = LOOKBOOK.slice();
-    function covers(e) { return (e.styles || []).concat(e.near || []).indexOf(state.st) !== -1; }
-    const hit = pool.filter(covers)[0] || pool[0];
-    const exact = (hit.gender || []).indexOf(state.g) !== -1 &&
-      (hit.styles || []).indexOf(state.st) !== -1 &&
-      (hit.seasons || []).indexOf(state.s) !== -1;
-    return { item: hit, exact: exact, index: LOOKBOOK.indexOf(hit) + 1, total: LOOKBOOK.length };
-  }
-
-  function lookbookHTML(state, seasonName) {
-    const lb = pickLookbook(state);
-    if (!lb) return '';
-    const e = lb.item;
-    const num = (lb.index < 10 ? '0' : '') + lb.index;
-    const dots = (e.palette || []).map(function (p) {
-      return '<svg class="lb-dot" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="6" fill="' + esc(p[0]) +
-        '" stroke="rgba(0,0,0,.18)" stroke-width="1"><title>' + esc(p[1] || '') + '</title></circle></svg>';
-    }).join('');
-    const pieces = (e.items || []).map(function (it, i) {
-      return '<li><span class="lb-no">' + ('0' + (i + 1)) + '</span><span>' + esc(it) + '</span></li>';
-    }).join('');
-    const sel = [D.GENDERS[state.g].name, D.STYLES[state.st].name, seasonName].join(' · ');
-    const fitNote = lb.exact
-      ? ''
-      : '<p class="lookbook-fitnote">지금 선택(' + esc(sel) + ')과 정확히 같은 룩북 컷이 아직 없어, 가장 가까운 대표 컷을 보여 드려요. 시즌·스타일별 룩북은 계속 추가됩니다.</p>';
-    return '<figure class="lookbook-block" data-lookbook="' + esc(e.id) + '">' +
-      '<div class="lookbook-media">' +
-      '<div class="lookbook-frame">' +
-      '<img class="lookbook-img" src="' + esc(e.file) + '" width="800" height="1000" alt="' + esc(e.alt || e.title) + '" decoding="async">' +
-      '<span class="lookbook-badge">AI 생성 이미지 · ' + num + ' / ' + ('0' + lb.total).slice(-2) + '</span>' +
-      '</div>' +
-      '<figcaption class="lookbook-notice">' + esc(LOOKBOOK_NOTICE) + '</figcaption>' +
-      '</div>' +
-      '<div class="lookbook-body">' +
-      '<p class="overline">LOOKBOOK — AI EDITORIAL</p>' +
-      '<h3 class="lookbook-title">' + esc(e.title) + '</h3>' +
-      '<p class="lookbook-cap">' + esc(e.caption) + '</p>' +
-      '<ul class="lookbook-pieces" aria-label="대표 룩 구성">' + pieces + '</ul>' +
-      (dots ? '<p class="lookbook-palette"><span class="overline">PALETTE</span>' + dots + '</p>' : '') +
-      fitNote +
-      '</div>' +
-      '</figure>';
-  }
-
-  function renderResult(res) {
-    const el = document.getElementById('result');
-    if (!el) return;
-    const st = res.state;
-    const seasonName = (TRENDS.seasonLabels && TRENDS.seasonLabels[st.s]) || D.SEASONS[st.s].name;
-    const seasonNote = (TRENDS.seasonNotes && TRENDS.seasonNotes[st.s]) || '';
-    const edition = (TRENDS.meta && TRENDS.meta.editionBySeason && TRENDS.meta.editionBySeason[st.s]) || '';
-
-    el.innerHTML =
-      '<div class="result-mast">' +
-      '<div class="result-mast-copy">' +
-      '<p class="overline">THE EDIT — ' + esc(edition) + '</p>' +
-      '<h2>' + esc(D.GENDERS[st.g].name + ' ' + D.AGES[st.a].name + ' · ' + D.STYLES[st.st].name + ' · ' + seasonName) + '</h2>' +
-      '<p class="result-summary">' + st.h + 'cm · ' + st.w + 'kg · ' + esc(D.FITS[st.f].name) + ' 선호 · ' + esc(D.BUDGETS[st.b].name) + ' 예산(' + esc(D.BUDGETS[st.b].range) + ')</p>' +
-      '</div>' +
-      '<div class="result-actions">' +
-      '<button type="button" class="btn-ghost" id="copy-link">내 코디 결과 링크 복사</button>' +
-      '<a class="btn-ghost" href="#form">입력 다시 하기</a>' +
-      '</div>' +
-      '</div>' +
-      lookbookHTML(st, seasonName) +
-      sizeCardHTML(res) +
-      '<section class="looks-block" aria-labelledby="looks-title">' +
-      '<header class="block-head"><span class="mast-no">02</span><div>' +
-      '<p class="overline">STYLE RECIPE</p><h3 id="looks-title">요즘 유행 브랜드 코디 3세트</h3>' +
-      '<p class="block-desc">아우터·상의·하의·신발 4피스에 포인트 액세서리 2개까지. 예상 가격은 일반 판매가 기준 추정치입니다.</p>' +
-      '</div></header>' +
-      '<div class="looks stagger">' + res.looks.map(function (l) { return lookHTML(l, st); }).join('') + '</div>' +
-      '</section>' +
-      '<section class="picks-block" aria-labelledby="picks-title">' +
-      '<header class="block-head"><span class="mast-no">03</span><div>' +
-      '<p class="overline">THE FINISHING TOUCH</p><h3 id="picks-title">이 착장을 완성하는 추천템</h3>' +
-      '<p class="block-desc">' + esc(seasonNote) + ' 신발 · 시계 · 가방 · 액세서리 · 향수까지 계절·성별·연령·스타일에 맞춰 골랐습니다.</p>' +
-      '</div></header>' +
-      '<div class="picks-grid stagger">' + res.picks.map(function (p) { return pickCardHTML(p, st); }).join('') + '</div>' +
-      highEndHTML(res.highend, st) +
-      '</section>' +
-      '<div class="result-foot">' +
-      '<p class="notice-inline" id="affiliate-notice">' + esc(affiliateNoticeText()) + '</p>' +
-      '<button type="button" class="btn-ghost" id="copy-link-bottom">내 코디 결과 링크 복사</button>' +
-      '</div>';
-
-    el.hidden = false;
-
-    /* 사진 로드 실패 시 자체 SVG 일러스트로 폴백 */
-    el.querySelectorAll('img.art-img').forEach(function (img) {
-      img.addEventListener('error', function () {
-        const holder = img.parentElement;
-        if (holder) holder.classList.remove('has-photo');
-        img.remove();
-      });
+  function specHTML(res, lookIdx, state, sz) {
+    const look = res.looks[lookIdx];
+    const fitNotes = {
+      outer: '총장 ' + sz.outer.length + 'cm · 어깨 ' + sz.outer.shoulder + 'cm · 소매 ' + sz.outer.sleeve + 'cm',
+      top: '가슴둘레 ' + sz.top.chest + 'cm · 어깨 ' + sz.top.shoulder + 'cm · 총장 ' + sz.top.length + 'cm',
+      bottom: '허리 ' + sz.bottom.waistCm + 'cm · 권장 총장 ' + sz.bottom.pantsLen + 'cm',
+      shoes: sz.shoe.hint
+    };
+    const chip = {
+      outer: sz.outer.label, top: sz.top.label,
+      bottom: sz.bottom.inch + '인치', shoes: sz.shoe.label
+    };
+    let html = '<ul class="spec-list spec-main-list">';
+    look.pieces.forEach(function (p) {
+      html += specRowHTML(p.slotName, p.brand, p.item, p.colorName + ' · ' + fitNotes[p.slot], chip[p.slot],
+        fmtRange(p.price), buyRowHTML(SIZE_PLATFORMS, p.query, state, p.brand + ' ' + p.item));
     });
+    html += '</ul>';
 
-    /* 룩북 이미지 로드 실패 시 블록째 숨김 (깨진 이미지 노출 방지) */
-    const lbImg = el.querySelector('img.lookbook-img');
-    if (lbImg) {
-      lbImg.addEventListener('error', function () {
-        const block = el.querySelector('.lookbook-block');
-        if (block) block.remove();
-      });
-    }
-
-    /* 링크 복사 */
-    ['copy-link', 'copy-link-bottom'].forEach(function (id) {
-      const b = document.getElementById(id);
-      if (b) b.addEventListener('click', copyShareLink);
+    html += '<p class="spec-group">포인트 아이템</p><ul class="spec-list">';
+    look.accs.forEach(function (p) {
+      html += specRowHTML(p.slotName, p.brand, p.item, p.colorName + ' · 포인트', '', fmtRange(p.price),
+        buyRowHTML(SIZE_PLATFORMS, p.query, state, p.brand + ' ' + p.item));
     });
+    html += '</ul>';
+
+    const perfumes = res.picks.filter(function (p) { return p.kind === 'perfume'; });
+    if (perfumes.length) {
+      html += '<p class="spec-group">향수</p><ul class="spec-list">';
+      perfumes.forEach(function (p) {
+        html += specRowHTML('향수', p.brand, p.item, p.meta, '', fmtRange(p.price),
+          buyRowHTML(p.platforms, p.query, state, p.brand + ' ' + p.item));
+      });
+      html += '</ul>';
+    }
+
+    if (res.highend && res.highend.length) {
+      html += '<details class="highend"><summary>하이엔드 한 끗 픽 <span>' + res.highend.length + '</span></summary><ul class="spec-list">';
+      res.highend.forEach(function (h) {
+        html += specRowHTML(h.category, h.brand, h.item, h.note, '', h.price,
+          buyRowHTML(h.platforms, h.query, state, h.brand + ' ' + h.item));
+      });
+      html += '</ul></details>';
+    }
+    return html;
   }
 
-  function copyShareLink() {
-    if (!currentState) return;
-    const url = location.origin + location.pathname + buildQuery(currentState) + '#result';
-    function done(ok) {
-      showToast(ok ? '코디 결과 링크를 복사했어요. 카톡·인스타·스레드에 붙여 넣어 공유하세요.' : '주소창의 링크를 복사해 주세요.');
-    }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { legacyCopy(url, done); });
-    } else {
-      legacyCopy(url, done);
-    }
+  function refreshDrawerDynamic() {
+    if (!drawerId) return;
+    const e = findLookbook(drawerId);
+    if (!e) return;
+    const state = stateForLookbook(e);
+    const res = computeResult(state);
+    const sz = sizesForLook(e);
+    const row = document.getElementById('dyn-size-row');
+    if (row) row.innerHTML = sizeStatHTML(sz);
+    const meta = document.getElementById('dyn-size-meta');
+    if (meta) meta.textContent = GENDER_FULL[profile.g] + ' · ' + profile.h + 'cm · ' + profile.w + 'kg · ' + FIT_LABEL[profile.f];
+    const spec = document.getElementById('dyn-spec');
+    if (spec) spec.innerHTML = specHTML(res, lookIndexFor(e, res), state, sz);
   }
-  function legacyCopy(text, done) {
+
+  function syncDrawerProfile() {
+    const root = document.getElementById('drawer-profile');
+    if (!root) return;
+    root.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = (r.value === profile.g); });
+    const age = root.querySelector('[data-pf="a"]'); if (age) age.value = String(profile.a);
+    const h = root.querySelector('[data-pf="h"]'); if (h && document.activeElement !== h) h.value = profile.h;
+    const w = root.querySelector('[data-pf="w"]'); if (w && document.activeElement !== w) w.value = profile.w;
+    const f = root.querySelector('[data-pf="f"]'); if (f) f.value = profile.f;
+  }
+
+  function openDrawer(id) {
+    const e = findLookbook(id);
+    if (!e) return;
+    const drawer = document.getElementById('drawer');
+    const bd = document.getElementById('drawer-backdrop');
+    if (!drawer || !bd) return;
+    drawerId = id;
+    drawer.innerHTML = drawerShell(e);
+    drawer.hidden = false;
+    bd.hidden = false;
+    document.body.classList.add('drawer-open');
+    /* 강제 리플로우 후 슬라이드 인 */
+    void drawer.offsetWidth;
+    drawer.classList.add('is-open');
+    bd.classList.add('is-open');
+    refreshDrawerDynamic();
+    bindDrawer(drawer);
+    const closeBtn = drawer.querySelector('.drawer-close');
+    if (closeBtn) closeBtn.focus();
     try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.className = 'visually-hidden';
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      done(!!ok);
-    } catch (e) { done(false); }
-  }
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+      const u = new URL(location.href);
+      u.searchParams.set('look', id);
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch (err) { /* ignore */ }
   }
 
-  /* ─────────────────────────────────────────────
-   * 폼·탭·테마 바인딩
-   * ───────────────────────────────────────────── */
-  function applyState(state) {
-    currentState = state;
-    ['g', 'a', 'f', 'st', 's', 'b'].forEach(function (name) {
-      const el = document.querySelector('input[name="' + name + '"][value="' + state[name] + '"]');
-      if (el) el.checked = true;
-    });
-    const hNum = document.getElementById('h-num'), hRange = document.getElementById('h-range');
-    const wNum = document.getElementById('w-num'), wRange = document.getElementById('w-range');
-    if (hNum) hNum.value = state.h;
-    if (hRange) hRange.value = state.h;
-    if (wNum) wNum.value = state.w;
-    if (wRange) wRange.value = state.w;
+  function closeDrawer() {
+    const drawer = document.getElementById('drawer');
+    const bd = document.getElementById('drawer-backdrop');
+    if (!drawer || drawer.hidden) return;
+    drawer.classList.remove('is-open');
+    if (bd) bd.classList.remove('is-open');
+    document.body.classList.remove('drawer-open');
+    drawerId = null;
+    setTimeout(function () {
+      drawer.hidden = true;
+      drawer.innerHTML = '';
+      if (bd) bd.hidden = true;
+    }, 220);
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('look');
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch (err) { /* ignore */ }
   }
 
-  function readStateFromInputs() {
-    function radioVal(name, fallback) {
-      const el = document.querySelector('input[name="' + name + '"]:checked');
-      return el ? el.value : fallback;
+  function bindDrawer(drawer) {
+    const closeBtn = drawer.querySelector('.drawer-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    const prof = drawer.querySelector('#drawer-profile');
+    if (prof) {
+      prof.addEventListener('change', function () { commitProfile(readProfileFrom(prof)); });
     }
-    const hRaw = parseInt((document.getElementById('h-num') || {}).value, 10);
-    const wRaw = parseInt((document.getElementById('w-num') || {}).value, 10);
-    return sanitizeState({
-      g: radioVal('g', 'm'),
-      a: radioVal('a', '30'),
-      h: isNaN(hRaw) ? 172 : hRaw,
-      w: isNaN(wRaw) ? 65 : wRaw,
-      f: radioVal('f', 'regular'),
-      st: radioVal('st', 'daily'),
-      s: radioVal('s', detectSeason()),
-      b: radioVal('b', 'basic')
+    drawer.addEventListener('click', function (ev) {
+      if (ev.target === drawer) closeDrawer();
     });
   }
 
-  function syncSeasonUI() {
-    const s = currentState ? currentState.s : detectSeason();
-    const ed = (TRENDS.meta && TRENDS.meta.editionBySeason && TRENDS.meta.editionBySeason[s]) || '';
-    const edText = document.getElementById('edition-text');
-    const strip = document.getElementById('edition-strip-text');
-    if (edText) edText.textContent = ed;
-    if (strip) strip.textContent = ed;
-    const hint = document.getElementById('season-hint');
-    if (hint) {
-      const auto = detectSeason();
-      const month = new Date().getMonth() + 1;
-      hint.textContent = s === auto
-        ? '현재 계절(' + month + '월) 자동 선택됨'
-        : ((TRENDS.seasonLabels && TRENDS.seasonLabels[s]) || '') + ' 시즌 미리보기';
+  function bindV2Events() {
+    /* 카테고리 필터 */
+    document.querySelectorAll('.pill[data-filter]').forEach(function (b) {
+      b.addEventListener('click', function () { setFilter(b.getAttribute('data-filter')); });
+    });
+
+    /* 인라인 내 정보 바 */
+    const info = document.getElementById('info-form');
+    if (info) {
+      info.addEventListener('change', function () { commitProfile(readProfileFrom(info)); });
+      let t = null;
+      info.addEventListener('input', function (ev) {
+        const el = ev.target;
+        if (!el || el.tagName !== 'INPUT' || el.type === 'radio') return;
+        const v = parseInt(el.value, 10);
+        const min = parseInt(el.min, 10), max = parseInt(el.max, 10);
+        if (isNaN(v) || v < min || v > max) return; /* 입력 중 범위 밖 값은 change에서 보정 */
+        clearTimeout(t);
+        t = setTimeout(function () { commitProfile(readProfileFrom(info)); }, 180);
+      });
+      info.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); commitProfile(readProfileFrom(info)); }
+      });
     }
-    const kw = document.getElementById('keyword-row');
-    if (kw) {
-      const list = (TRENDS.seasonKeywords && TRENDS.seasonKeywords[s]) || [];
-      kw.innerHTML = list.map(function (k) { return '<li>#' + esc(k) + '</li>'; }).join('');
+
+    if (info) {
+      info.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        commitProfile(readProfileFrom(info));
+        const lb = document.getElementById('lookbook');
+        if (lb) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
+
+    const apply = document.getElementById('info-apply');
+    if (apply) {
+      apply.addEventListener('click', function () {
+        const root = document.getElementById('info-form');
+        if (root) commitProfile(readProfileFrom(root));
+      });
+    }
+
+    /* 헤더 내 사이즈 → 인라인 바 포커스 */
+    const focusBtn = document.getElementById('size-focus-btn');
+    if (focusBtn) {
+      focusBtn.addEventListener('click', function () {
+        const bar = document.getElementById('info');
+        const hInput = document.querySelector('#info-form [data-pf="h"]');
+        if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (hInput) setTimeout(function () { hInput.focus(); hInput.select && hInput.select(); }, 260);
+      });
+    }
+
+    /* 갤러리 카드 클릭 → 상세 드로어 */
+    const grid = document.getElementById('look-grid');
+    if (grid) {
+      grid.addEventListener('click', function (ev) {
+        const btn = ev.target.closest ? ev.target.closest('[data-open]') : null;
+        if (!btn) return;
+        openDrawer(btn.getAttribute('data-open'));
+      });
+    }
+
+    /* 드로어 닫기: 배경 클릭 · ESC */
+    const bd = document.getElementById('drawer-backdrop');
+    if (bd) bd.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && drawerId) { ev.preventDefault(); closeDrawer(); }
+    });
   }
 
-  let liveTimer = null;
-  function liveUpdate() {
-    const resultEl = document.getElementById('result');
-    if (!resultEl || resultEl.hidden) return;
-    clearTimeout(liveTimer);
-    liveTimer = setTimeout(function () {
-      currentState = readStateFromInputs();
-      resultEl.setAttribute('data-live', '1');
-      renderResult(computeResult(currentState));
-      saveState(currentState);
-      history.replaceState(null, '', buildQuery(currentState));
-      syncSeasonUI();
-    }, 70);
-  }
-
-  /* 단일 SITE_URL 설정으로 canonical·og:url 동기화 (도메인 연결 시 config.js만 교체) */
+  /* 단일 SITE_URL 설정으로 canonical·og:url 동기화 */
   function syncSiteUrl() {
     const cfg = window.YOZM_CONFIG;
     if (!cfg || !cfg.SITE_URL) return;
@@ -994,118 +1126,49 @@
     document.querySelectorAll('meta[name="twitter:url"]').forEach(function (m) { m.setAttribute('content', base + path); });
   }
 
-  function initTheme() {
-    const btn = document.getElementById('theme-toggle');
-    function apply(t) {
-      document.documentElement.setAttribute('data-theme', t);
-      if (btn) {
-        btn.setAttribute('aria-label', t === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
-        btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
-      }
-    }
-    let saved = null;
-    try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    apply(saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
-    if (btn) {
-      btn.addEventListener('click', function () {
-        const now = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        apply(now);
-        try { localStorage.setItem(THEME_KEY, now); } catch (e) { /* ignore */ }
+  function initV2() {
+    const params = new URLSearchParams(location.search);
+    const qg = params.get('g'), qh = params.get('h'), qw = params.get('w'), qf = params.get('f'), qa = params.get('a');
+    let initial = readProfile();
+    if (!initial || qg || qh || qw || qf || qa) {
+      initial = sanitizeProfile({
+        g: qg || (initial && initial.g) || 'm',
+        a: qa || (initial && initial.a) || 30,
+        h: qh || (initial && initial.h) || 172,
+        w: qw || (initial && initial.w) || 65,
+        f: qf || (initial && initial.f) || 'regular'
       });
     }
-  }
-
-  function bindEvents() {
-    const form = document.getElementById('pref-form');
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      currentState = readStateFromInputs();
-      const el0 = document.getElementById('result');
-      if (el0) el0.removeAttribute('data-live');
-      renderResult(computeResult(currentState));
-      saveState(currentState);
-      history.replaceState(null, '', buildQuery(currentState));
-      syncSeasonUI();
-      const el = document.getElementById('result');
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    });
-
-    /* 라디오 변경 → 시즌 UI 동기화 + 결과가 열려 있으면 즉시 재계산 */
-    document.querySelectorAll('input[type="radio"][name="g"], input[type="radio"][name="a"], input[type="radio"][name="f"], input[type="radio"][name="st"], input[type="radio"][name="s"], input[type="radio"][name="b"]').forEach(function (r) {
-      r.addEventListener('change', function () {
-        currentState = readStateFromInputs();
-        syncSeasonUI();
-        liveUpdate();
-      });
-    });
-
-    /* 키·몸무게: 슬라이더 ↔ 숫자 입력 동기화 */
-    function bindMeasure(key) {
-      const num = document.getElementById(key + '-num');
-      const range = document.getElementById(key + '-range');
-      const min = parseInt(range.min, 10), max = parseInt(range.max, 10);
-      if (!num || !range) return;
-      range.addEventListener('input', function () {
-        num.value = range.value;
-        liveUpdate();
-      });
-      num.addEventListener('input', function () {
-        const v = parseInt(num.value, 10);
-        if (!isNaN(v) && v >= min && v <= max) range.value = v;
-        liveUpdate();
-      });
-      num.addEventListener('change', function () {
-        let v = parseInt(num.value, 10);
-        if (isNaN(v)) v = key === 'h' ? 172 : 65;
-        v = clamp(v, min, max);
-        num.value = v;
-        range.value = v;
-        liveUpdate();
-      });
-    }
-    bindMeasure('h');
-    bindMeasure('w');
-  }
-
-  /* ─────────────────────────────────────────────
-   * 시작
-   * ───────────────────────────────────────────── */
-  function initApp() {
-    const saved = readSaved();
-    const fromQuery = parseQuery();
-    const initial = fromQuery || saved || Object.assign({}, DEFAULT_STATE, { s: detectSeason() });
-    applyState(initial);
-    bindEvents();
-    syncSeasonUI();
+    profile = initial;
+    saveProfile();
+    syncInfoBar();
+    bindV2Events();
+    renderGallery();
     const notice = document.getElementById('affiliate-notice-foot');
     if (notice) notice.textContent = affiliateNoticeText();
-    if (fromQuery) {
-      currentState = fromQuery;
-      renderResult(computeResult(fromQuery));
-      if (location.hash === '#result') {
-        const el = document.getElementById('result');
-        setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 60);
-      }
+    const look = params.get('look');
+    if (look && findLookbook(look)) openDrawer(look);
+    if (location.hash === '#info' || location.hash === '#size') {
+      const bar = document.getElementById('info');
+      const hInput = document.querySelector('#info-form [data-pf="h"]');
+      if (bar) bar.scrollIntoView({ block: 'center' });
+      if (hInput) hInput.focus();
     }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    initTheme();
     syncSiteUrl();
-    if (!D || !ART) return; // 부가 페이지: 테마 토글만 동작
-    if (!document.getElementById('pref-form')) return;
-    loadTrends().then(initApp);
+    if (!D) return; /* 부가 페이지 */
+    if (!document.getElementById('look-grid')) return;
+    loadTrends().then(initV2);
   });
 
-  /* 검증·확장용 공개 핸들 (테스트 스크립트에서 전체 조합 점검) */
+  /* 검증·확장용 공개 핸들 */
   window.YOZM_APP = {
     computeResult: computeResult,
-    renderResult: renderResult,
-    pickLookbook: pickLookbook,
     computeSizes: computeSizes,
     sanitizeState: sanitizeState,
+    sanitizeProfile: sanitizeProfile,
     buildQuery: buildQuery,
     detectSeason: detectSeason,
     setTrendsForTest: function (t) { TRENDS = t; },
@@ -1113,6 +1176,19 @@
     AFFILIATE_CONFIG: AFFILIATE_CONFIG,
     AFFILIATE_MAP: AFFILIATE_MAP,
     marketplaceUrl: marketplaceUrl,
-    supportCount: { gender: 3, age: 5, style: 5, season: 3, budget: 3, fit: 4 }
+    supportCount: { gender: 3, age: 5, style: 5, season: 3, budget: 3, fit: 4 },
+    /* v2 */
+    LOOKBOOK: LOOKBOOK,
+    stateForLookbook: stateForLookbook,
+    sizesForLook: sizesForLook,
+    sizeBadgeText: sizeBadgeText,
+    renderGallery: renderGallery,
+    setFilter: setFilter,
+    openDetail: openDrawer,
+    closeDetail: closeDrawer,
+    setProfile: function (p) { commitProfile(p); },
+    getProfile: function () { return Object.assign({}, profile); },
+    getActiveFilter: function () { return activeFilter; },
+    getOpenDetail: function () { return drawerId; }
   };
 })();

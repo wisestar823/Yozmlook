@@ -1,17 +1,12 @@
 # -*- coding: utf-8 -*-
 """요즘룩 (YOZM LOOK) — 부가 페이지(정적 HTML) 생성 스크립트 (1회성 빌드 도구).
-실제 배포 산출물은 같은 폴더의 size-guide/, about/, privacy/, terms/, 404.html 입니다."""
+실제 배포 산출물은 같은 폴더의 size-guide/, about/, privacy/, terms/, 404.html 입니다.
+v2 화이트 룩북형 리뉴얼 — 헤더/푸터/서브페이지 톤 통일.
+"""
 import io, os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE = "https://yozmlook.pages.dev"
-
-MARK = '<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="3" fill="#1a1815"/><path d="M12 5.2a1.6 1.6 0 1 1 1.55 1.7L12 7v1.6L4.8 14c-.8.5-.5 1.8.5 1.8h13.4c1 0 1.3-1.3.5-1.8L12 8.6" fill="none" stroke="#e07a55" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-
-THEME_BTN = '''<button class="theme-btn" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
-      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
-      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>
-    </button>'''
+SITE = "https://yozmlook.com"
 
 
 def header(active):
@@ -19,22 +14,18 @@ def header(active):
         return ' aria-current="page"' if active == key else ''
     return f'''<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
-<div class="edition-strip" role="note" aria-label="트렌드 업데이트">
-  <span class="dot" aria-hidden="true"></span><span>2026 겨울 트렌드 업데이트 · 2026.12</span>
-</div>
-
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="요즘룩 홈">
-      {MARK}
-      <span class="brand-word">요즘룩</span>
-      <span class="brand-latin">YOZM LOOK</span>
+      <span class="brand-word">YOZM LOOK</span>
+      <span class="brand-ko">요즘룩</span>
     </a>
     <nav class="site-nav" aria-label="주요 메뉴">
-      <a href="/size-guide/"{cur("size-guide")}>사이즈 가이드</a>
-      <a href="/about/"{cur("about")}>소개</a>
+      <a href="/#lookbook">LOOK</a>
+      <a href="/size-guide/"{cur("size-guide")}>SIZE</a>
+      <a href="/about/"{cur("about")}>INFO</a>
     </nav>
-    {THEME_BTN}
+    <a class="size-pill" href="/#info">내 사이즈</a>
   </div>
 </header>'''
 
@@ -42,33 +33,22 @@ def header(active):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <div class="footer-grid">
+    <div class="footer-top">
       <div class="footer-brand">
-        <a class="brand" href="/" aria-label="요즘룩 홈">
-          {MARK}
-          <span class="brand-word">요즘룩</span>
-          <span class="brand-latin">YOZM LOOK</span>
-        </a>
-        <p>요즘룩(YOZM LOOK)은 키·몸무게·성별·연령·스타일을 바탕으로 체형에 맞는 사이즈와 요즘 유행 브랜드 코디, 추천템(신발·시계·가방·액세서리·향수)을 제안하는 독립 추천 가이드입니다. 각 브랜드의 공식 앱이 아닙니다.</p>
+        <a class="brand" href="/" aria-label="요즘룩 홈"><span class="brand-word">YOZM LOOK</span><span class="brand-ko">요즘룩</span></a>
+        <p>실착 룩북으로 요즘 코디를 먼저 보고, 선택하면 내 사이즈와 구성 스펙을 보여 주는 독립 패션 가이드입니다. 각 브랜드의 공식 앱이 아닙니다.</p>
       </div>
-      <div class="footer-col">
-        <h4>Explore</h4>
-        <ul>
-          <li><a href="/">코디·사이즈 추천</a></li>
-          <li><a href="/size-guide/">사이즈 가이드</a></li>
-          <li><a href="/about/">소개</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Notice</h4>
-        <p id="affiliate-notice-foot">현재 모든 구매 링크는 제휴 수수료가 없는 일반 검색 링크입니다. (쿠팡 · 무신사 · 29CM · 올리브영 · Mytheresa · YOOX)</p>
-        <p>브랜드명·상표는 각 소유자의 자산이며, 브랜드 공식 사진은 사용하지 않고 자체 SVG 일러스트와 컬러 팔레트로 표현합니다.</p>
-      </div>
+      <nav class="footer-nav" aria-label="바닥 메뉴">
+        <a href="/">룩북</a>
+        <a href="/size-guide/">사이즈 가이드</a>
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보 처리방침</a>
+        <a href="/terms/">이용약관</a>
+      </nav>
     </div>
-    <div class="footer-legal">
-      <span>© 2026 요즘룩 (YOZM LOOK). All rights reserved.</span>
-      <span><a href="/privacy/">개인정보 처리방침</a> · <a href="/terms/">이용약관</a></span>
-    </div>
+    <p class="footer-note" id="affiliate-notice-foot">현재 모든 구매 링크는 제휴 수수료가 없는 일반 검색 링크입니다. (쿠팡 · 무신사 · 29CM · 올리브영 · Mytheresa · YOOX)</p>
+    <p class="footer-note">브랜드명·상표는 각 소유자의 자산이며, 브랜드 공식 사진·로고는 사용하지 않습니다. 비주얼은 스타일 참고용 AI 생성 룩북 이미지(실제 판매 상품 아님)로 구성됩니다. 입력값은 서버로 전송되지 않고 브라우저에만 저장됩니다.</p>
+    <p class="footer-copy">© 2026 요즘룩 (YOZM LOOK). All rights reserved.</p>
   </div>
 </footer>
 
@@ -85,6 +65,7 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active=""):
     ld = ""
     if jsonld:
         ld = f'\n<script type="application/ld+json">{jsonld}</script>'
+    ogurl = f'\n<meta property="og:url" content="{canonical}">' if canonical else ""
     html = f'''<!doctype html>
 <html lang="ko">
 <head>
@@ -95,12 +76,12 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active=""):
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="요즘룩 (YOZM LOOK)">
 <meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">{f'<meta property="og:url" content="{canonical}">' if canonical else ''}
+<meta property="og:description" content="{desc}">{ogurl}
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="theme-color" content="#191714">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/config.js" defer></script>
@@ -139,10 +120,10 @@ WOMEN = [
 
 
 def rows(data):
-    out = []
-    for code, label, chest, sh, ln, slv in data:
-        out.append(f'<tr><td>{label} ({code})</td><td>{chest}cm</td><td>{sh}cm</td><td>{ln}cm</td><td>{slv}cm</td></tr>')
-    return "\n".join(out)
+    return "\n".join(
+        f'<tr><td>{label} ({code})</td><td>{chest}cm</td><td>{sh}cm</td><td>{ln}cm</td><td>{slv}cm</td></tr>'
+        for code, label, chest, sh, ln, slv in data
+    )
 
 
 INCH = [(24, 61), (26, 66), (28, 71), (30, 76), (32, 81), (34, 86), (36, 91), (38, 97), (40, 102), (42, 107)]
@@ -168,13 +149,13 @@ BRAND_FIT = [
 brand_rows = "\n".join(f'<tr><td>{b}</td><td>{f}</td><td>{t}</td></tr>' for b, f, t in BRAND_FIT)
 
 size_guide_body = f'''<div class="wrap page-head">
-  <p class="overline">SIZE GUIDE · YOZM LOOK</p>
-  <h1>브랜드별 실측·오버핏<br>사이즈 고르는 법</h1>
-  <p>요즘룩이 추천 사이즈를 계산하는 기준과, 온라인으로 옷을 살 때 실패를 줄이는 실측 확인 요령을 정리했습니다. 아래 수치는 일반 체형 기준 참고용 추정치이며 브랜드·시즌·제품별 실측 차이가 있습니다.</p>
+  <p class="overline">SIZE GUIDE</p>
+  <h1>브랜드별 실측 · 오버핏<br>사이즈 고르는 법</h1>
+  <p>요즘룩이 추천 사이즈를 계산하는 기준과 온라인으로 옷을 살 때 실패를 줄이는 실측 확인 요령입니다. 일반 체형 기준 참고용 추정치이며 브랜드·시즌·제품별 실측 차이가 있습니다.</p>
 </div>
 <div class="wrap prose">
-  <h2>1. 한국 상의 호칭과 대표 실측</h2>
-  <p>국내 온라인몰의 호칭(85·90·95·100…)은 가슴둘레 기준입니다. 아래 표의 가슴둘레는 착용 권장 가슴둘레, 어깨·총장·소매는 일반적인 제품 실측 추정값이에요.</p>
+  <h2>1. 상의 호칭과 대표 실측</h2>
+  <p>국내 온라인몰의 호칭(85·90·95·100…)은 가슴둘레 기준입니다. 어깨·총장·소매는 일반적인 제품 실측 추정값입니다.</p>
   <h3>남성 · 유니섹스 상의</h3>
   <div class="table-wrap"><table class="data">
     <thead><tr><th>호칭</th><th>권장 가슴둘레</th><th>어깨</th><th>총장</th><th>소매</th></tr></thead>
@@ -189,9 +170,9 @@ size_guide_body = f'''<div class="wrap page-head">
 {rows(WOMEN)}
     </tbody>
   </table></div>
-  <p class="note">같은 100(L)이라도 브랜드·품목에 따라 가슴 단면이 2~4cm씩 다릅니다. 반드시 상세페이지 실측표의 ‘가슴 단면 × 2’를 확인하세요.</p>
+  <p class="note">같은 100(L)이라도 브랜드·품목에 따라 가슴 단면이 2~4cm씩 다릅니다. 상세페이지 실측표의 ‘가슴 단면 × 2’를 먼저 확인하세요.</p>
 
-  <h2>2. 하의 인치 ↔ cm 변환</h2>
+  <h2>2. 하의 인치 ↔ cm</h2>
   <p>데님·치노·슬랙스는 인치 표기를 씁니다. 요즘룩의 하의 추천은 허리둘레 기준이며, 와이드 팬츠는 밑위와 총장도 함께 보는 것이 좋습니다.</p>
   <div class="table-wrap"><table class="data">
     <thead><tr><th>인치</th><th>허리둘레</th></tr></thead>
@@ -200,8 +181,8 @@ size_guide_body = f'''<div class="wrap page-head">
     </tbody>
   </table></div>
 
-  <h2>3. 브랜드별 핏 경향 (참고)</h2>
-  <p>아래는 일반적으로 알려진 브랜드별 핏 경향입니다. 시즌·라인·제품에 따라 달라지므로 실제 구매 전에는 항상 상세 실측표를 우선하세요.</p>
+  <h2>3. 브랜드별 핏 경향</h2>
+  <p>일반적으로 알려진 브랜드별 핏 경향입니다. 시즌·라인·제품에 따라 달라지므로 구매 전에는 항상 상세 실측표를 우선하세요.</p>
   <div class="table-wrap"><table class="data">
     <thead><tr><th>브랜드</th><th>핏 경향</th><th>선택 팁</th></tr></thead>
     <tbody>
@@ -209,26 +190,26 @@ size_guide_body = f'''<div class="wrap page-head">
     </tbody>
   </table></div>
 
-  <h2>4. 오버핏 사이즈 고르는 공식</h2>
+  <h2>4. 오버핏 사이즈 공식</h2>
   <ul>
-    <li><strong>‘살짝 넉넉(세미오버)’</strong> — 기본 사이즈에서 상의·아우터 모두 한 사이즈 업.</li>
-    <li><strong>‘오버핏’</strong> — 상의 두 사이즈 업, 아우터 한 사이즈 업. 아우터는 안에 니트·후드 레이어를 입을 여유를 포함한 기준입니다.</li>
-    <li><strong>‘딱 맞게’</strong> — 상의는 한 사이즈 다운까지 고려하되, 신축성 없는 셔츠·재킷은 가슴 단면을 먼저 확인하세요.</li>
-    <li><strong>어깨가 넓은 제품보다 구김이 적은 셋업·니트</strong>가 오버핏에서 자연스럽게 떨어집니다.</li>
+    <li><strong>슬림(딱 맞게)</strong> — 상의는 한 사이즈 다운까지 고려. 신축성 없는 셔츠·재킷은 가슴 단면부터 확인.</li>
+    <li><strong>스탠다드(기본)</strong> — 표기 사이즈 그대로.</li>
+    <li><strong>여유(세미오버)</strong> — 상의·아우터 모두 한 사이즈 업.</li>
+    <li><strong>오버핏</strong> — 상의 두 사이즈 업, 아우터 한 사이즈 업. 어깨가 지나치게 넓은 제품보다 셋업·니트가 자연스럽습니다.</li>
   </ul>
 
   <h2>5. 실측표 읽는 법</h2>
   <ul>
-    <li><strong>가슴 단면</strong> — 겨드랑이 아래 좌우 폭. ×2 하면 둘레입니다. 내 권장 가슴둘레보다 4~8cm 여유가 있으면 편한 핏이에요.</li>
-    <li><strong>어깨너비</strong> — 등판 좌우 봉제선 사이. 내 어깨 추정값보다 ±2cm 안쪽이 깔끔합니다.</li>
-    <li><strong>총장</strong> — 목 뒤 중앙~밑단. 상의는 골반을 살짝 덮는 길이(키 170cm 기준 약 68~72cm), 아우터는 그보다 4~8cm 긴 제품이 비율이 안정적입니다.</li>
-    <li><strong>소매 길이</strong> — 어깨 봉제선~소매 끝. 키가 큰 편이면 소매가 짧게 나오는 제품은 피하세요.</li>
+    <li><strong>가슴 단면</strong> — 겨드랑이 아래 좌우 폭 × 2. 권장 가슴둘레보다 4~8cm 여유가 있으면 편한 핏입니다.</li>
+    <li><strong>어깨너비</strong> — 등판 좌우 봉제선 사이. 내 어깨 추정값 ±2cm 안쪽이 깔끔합니다.</li>
+    <li><strong>총장</strong> — 상의는 골반을 살짝 덮는 길이, 아우터는 그보다 4~8cm 긴 제품이 비율이 안정적입니다.</li>
+    <li><strong>소매 길이</strong> — 키가 큰 편이면 소매가 짧게 나오는 제품은 피하세요.</li>
   </ul>
 
-  <h2>6. 내 체형 추천 사이즈 바로 확인하기</h2>
-  <p>키·몸무게·선호 핏을 입력하면 아우터·상의·하의·신발 추천 사이즈와 핏 팁을 한 번에 확인할 수 있습니다.</p>
+  <h2>6. 내 추천 사이즈 바로 보기</h2>
+  <p>홈의 룩북에서 사진을 선택하면 상의·하의·신발 추천 사이즈와 구성 스펙을 바로 확인할 수 있습니다.</p>
   <div class="cta-row">
-    <a class="btn-primary" href="/">코디·사이즈 추천받기 <span aria-hidden="true">→</span></a>
+    <a class="btn-primary" href="/#lookbook">룩북 보기 <span aria-hidden="true">→</span></a>
     <a class="btn-ghost" href="/about/">요즘룩 소개</a>
   </div>
   <p class="note">요즘룩의 사이즈 정보는 일반 체형 기준 참고용 추정치이며, 의학적·의료적 판단이 아닙니다. 브랜드 상세페이지 실측표가 항상 우선입니다.</p>
@@ -247,48 +228,42 @@ page("size-guide",
 # 2. 소개
 # ─────────────────────────────────────────────────────────────
 about_body = f'''<div class="wrap page-head">
-  <p class="overline">ABOUT · YOZM LOOK</p>
+  <p class="overline">ABOUT</p>
   <h1>요즘룩 (YOZM LOOK)</h1>
-  <p>키와 몸무게로 내 사이즈를 찾고, 요즘 유행 브랜드 코디 3세트와 신발·가방·시계·액세서리·향수까지 한 번에 제안하는 에디토리얼 패션 가이드입니다.</p>
+  <p>실제 입은 모습 그대로의 룩북을 먼저 보여 주고, 마음에 드는 룩을 선택하면 내 키·몸무게에 맞는 추천 사이즈와 구성 스펙을 보여 주는 패션 가이드입니다.</p>
 </div>
 <div class="wrap prose">
-  <h2>무엇을 해주나요</h2>
+  <h2>이렇게 동작합니다</h2>
   <ul>
-    <li><strong>내 체형 추천 사이즈</strong> — 아우터·상의·하의(인치·cm)·신발 사이즈와 어깨·총장·기장 보정 팁.</li>
-    <li><strong>요즘 유행 브랜드 코디 3세트</strong> — 스타일 5종 × 계절 3종 × 3세트 = 45개 룩 템플릿에 아우터·상의·하의·신발 4피스와 포인트 액세서리 2개.</li>
-    <li><strong>이 착장을 완성하는 추천템</strong> — 신발·시계·가방·액세서리(벨트·머플러·모자·주얼리)·향수까지 계절·성별·연령·스타일·예산에 맞춰 추천.</li>
-    <li><strong>명품·하이엔드 한 끗 픽</strong> — 업그레이드 예산이나 특별한 날을 위한 하이엔드 아이템과 Mytheresa·YOOX·올리브영 일반 검색 링크.</li>
-    <li><strong>결과 링크 공유</strong> — 내 입력값이 담긴 주소를 복사해 카톡·인스타·스레드로 바로 공유.</li>
+    <li><strong>실착 룩북 먼저</strong> — 남성·여성·유니섹스 8컷의 착용 모습을 갤러리로 먼저 보여 줍니다. 상단의 성별·연령·키·몸무게·핏을 바꾸면 내게 맞는 룩이 위로 정렬되고 카드마다 추천 사이즈가 표시됩니다.</li>
+    <li><strong>사진 선택 → 상세 스펙</strong> — 사진을 누르면 아우터·상의·하의·신발의 추천 사이즈, 핏 메모, 포인트 아이템·향수·하이엔드 픽과 구매 검색 링크를 한 화면에서 볼 수 있습니다.</li>
+    <li><strong>내 정보는 화면에서 바로</strong> — 키·몸무게·성별·연령·핏은 인라인 바로 언제든 수정할 수 있고, 브라우저에만 저장됩니다.</li>
   </ul>
 
   <h2>숫자로 보는 요즘룩</h2>
   <ul>
-    <li>기본 조합 <strong>675가지</strong> — 성별 3 × 연령 5 × 스타일 5 × 계절 3 × 예산 3 (선호 핏 4종 포함 시 2,700가지).</li>
-    <li>의류·신발 브랜드 <strong>26개</strong> + 액세서리 브랜드 <strong>26개</strong> + 향수 <strong>22종</strong> + 하이엔드 픽 <strong>13종</strong>.</li>
-    <li>모든 계산은 브라우저에서 즉시 — 서버 왕복 없이 0.1초 안에 결과가 나옵니다.</li>
+    <li>룩북 컷 <strong>8컷</strong> (스타일 5종 × 계절, 유니섹스 1컷 포함)</li>
+    <li>추천 엔진 조합 <strong>2,700가지</strong> — 성별 3 × 연령 5 × 스타일 5 × 계절 3 × 예산 3 × 선호 핏 4</li>
+    <li>의류·신발 브랜드 <strong>26개</strong> + 액세서리 브랜드 <strong>26개</strong> + 향수 <strong>22종</strong> + 하이엔드 픽 <strong>13종</strong></li>
   </ul>
 
   <h2>지키는 원칙</h2>
   <ul>
-    <li><strong>공식 사진·로고 미사용</strong> — 브랜드 공식 쇼핑몰 이미지를 크롤링하거나 쓰지 않습니다. 모든 비주얼은 자체 제작 SVG 실루엣과 컬러 팔레트입니다.</li>
-    <li><strong>의료·외모 평가 표현 없음</strong> — BMI·비만 판정 같은 표현 없이, 중립적인 핏 안내(슬림 핏 · 레귤러 · 세미오버 · 오버핏)만 사용합니다.</li>
-    <li><strong>서버 저장 없음</strong> — 입력값은 서버로 전송되지 않고 브라우저 로컬 저장소에만 선택적으로 남습니다. 외부 분석·광고 스크립트는 0건입니다.</li>
-    <li><strong>정직한 링크 안내</strong> — 현재 모든 구매 버튼은 제휴 수수료가 없는 일반 검색 링크이며, 제휴 승인 시에만 제휴 링크로 교체하고 대가성 문구를 표시합니다.</li>
-    <li><strong>가격은 추정치</strong> — 표시 가격은 브랜드·시즌·세일에 따라 달라지는 일반 판매가 기준 추정 범위입니다. 실제 가격·재고는 판매처에서 확인하세요.</li>
+    <li><strong>공식 사진·로고 미사용</strong> — 브랜드 공식 쇼핑몰 이미지를 사용하지 않습니다. 룩북은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품과 다를 수 있습니다.</li>
+    <li><strong>의료·외모 평가 표현 없음</strong> — BMI·비만 판정 같은 표현 없이 중립적인 핏 안내(슬림 · 스탠다드 · 여유 · 오버핏)만 사용합니다.</li>
+    <li><strong>서버 저장 없음</strong> — 입력값은 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다. 외부 분석·광고 스크립트는 0건입니다.</li>
+    <li><strong>정직한 링크 안내</strong> — 모든 구매 버튼은 제휴 수수료가 없는 일반 검색 링크입니다. 제휴 승인 시에만 제휴 링크로 교체하고 대가성 문구를 표시합니다.</li>
+    <li><strong>가격은 추정치</strong> — 표시 가격은 일반 판매가 기준 추정 범위입니다. 실제 가격·재고는 판매처에서 확인하세요.</li>
   </ul>
-
-  <h2>트렌드 업데이트</h2>
-  <p>현재 에디션은 <strong>2026 겨울 트렌드 업데이트 · 2026.12</strong>입니다. 트렌드 배지·시즌 키워드·시즌 추천 신발·향수·하이엔드 픽은 <code>data/trends.json</code> 한 파일로 분리되어 있어, 주간·월간 업데이트 때 이 파일만 교체하면 전체 사이트가 자동 갱신됩니다.</p>
-  <p>계절 탭은 현재 날짜의 계절을 자동으로 감지해 기본 선택되며, 필요할 때 다른 계절을 미리 볼 수 있습니다.</p>
 
   <h2>자주 받는 질문</h2>
   <ul>
+    <li><strong>룩북 사진은 실제 판매 상품인가요?</strong> 아니요. 스타일 참고용 AI 생성 이미지입니다. 구성 스펙의 아이템은 해당 스타일·계절에 맞춘 추천 조합입니다.</li>
     <li><strong>브랜드 공식 앱인가요?</strong> 아닙니다. 요즘룩은 독립 추천 가이드이며 브랜드명·상표는 각 소유자의 자산입니다.</li>
-    <li><strong>사이즈가 정확한가요?</strong> 일반 체형 기준 참고용 추정치입니다. 브랜드 상세페이지 실측표가 항상 우선입니다.</li>
     <li><strong>입력한 정보가 저장되나요?</strong> 서버에는 저장되지 않으며, 브라우저 로컬 저장소에만 남습니다.</li>
   </ul>
   <div class="cta-row">
-    <a class="btn-primary" href="/">코디·사이즈 추천받기 <span aria-hidden="true">→</span></a>
+    <a class="btn-primary" href="/#lookbook">룩북 보기 <span aria-hidden="true">→</span></a>
     <a class="btn-ghost" href="/size-guide/">사이즈 가이드</a>
   </div>
 </div>'''
@@ -299,8 +274,8 @@ about_ld = ('{"@context":"https://schema.org","@graph":['
             f'{{"@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"요즘룩","item":"{SITE}/"}},{{"@type":"ListItem","position":2,"name":"소개","item":"{SITE}/about/"}}]}}]}}')
 
 page("about",
-     "요즘룩 (YOZM LOOK) 소개 — 키·몸무게로 찾는 요즘 코디와 사이즈",
-     "요즘룩(YOZM LOOK)은 키·몸무게로 내 사이즈를 찾고 요즘 유행 브랜드 코디와 추천템을 제안하는 에디토리얼 패션 가이드입니다. 사진 미사용·서버 저장 없음·정직한 링크 안내 원칙을 지킵니다.",
+     "요즘룩 (YOZM LOOK) 소개 — 실착 룩북과 내 사이즈",
+     "요즘룩(YOZM LOOK)은 실착 룩북을 먼저 보여 주고, 선택한 룩의 추천 사이즈와 구성 스펙을 안내하는 패션 가이드입니다. 공식 사진 미사용·서버 저장 없음·정직한 링크 안내 원칙을 지킵니다.",
      about_body, about_ld, active="about")
 
 # ─────────────────────────────────────────────────────────────
@@ -316,14 +291,10 @@ privacy_body = f'''<div class="wrap page-head">
   <p>요즘룩 (YOZM LOOK)은 회원가입·로그인 기능이 없으며, 키·몸무게·성별·연령 등 입력값을 서버로 수집하거나 전송하지 않습니다. 모든 입력과 계산은 이용자의 브라우저 안에서만 이뤄집니다.</p>
 
   <h2>2. 브라우저 로컬 저장소(localStorage)</h2>
-  <p>편의를 위해 아래 정보가 이용자 기기의 브라우저 로컬 저장소에만 저장될 수 있습니다. 서버로 전송되지 않으며, 브라우저의 사이트 데이터 삭제를 통해 언제든 지울 수 있습니다.</p>
-  <ul>
-    <li>최근 입력값(성별·연령·키·몸무게·선호 핏·스타일·계절·예산대)</li>
-    <li>선택한 화면 테마(라이트/다크)</li>
-  </ul>
+  <p>편의를 위해 최근 입력값(성별·연령·키·몸무게·선호 핏)이 이용자 기기의 브라우저 로컬 저장소에만 저장됩니다. 서버로 전송되지 않으며, 브라우저의 사이트 데이터 삭제를 통해 언제든 지울 수 있습니다.</p>
 
   <h2>3. 쿠키·추적 도구</h2>
-  <p>요즘룩은 쿠키를 사용하지 않으며, Google Analytics 등 외부 분석 도구, 광고 스크립트, 픽셀을 현재 일체 사용하지 않습니다.</p>
+  <p>요즘룩은 쿠키를 사용하지 않으며, Google Analytics 등 외부 분석 도구, 광고 스크립트, 픽셀을 일체 사용하지 않습니다.</p>
 
   <h2>4. 외부 링크</h2>
   <p>구매 버튼은 쿠팡·무신사·29CM·올리브영·Mytheresa·YOOX의 일반 검색 페이지로 이동하는 외부 링크입니다. 링크를 누르면 해당 사이트의 개인정보 처리방침과 이용약관이 적용됩니다.</p>
@@ -359,13 +330,14 @@ terms_body = f'''<div class="wrap page-head">
 </div>
 <div class="wrap prose">
   <h2>1. 목적</h2>
-  <p>본 약관은 요즘룩 (YOZM LOOK)(이하 “서비스”)이 제공하는 코디·사이즈 추천 정보와 관련하여 서비스와 이용자의 권리·의무를 정합니다.</p>
+  <p>본 약관은 요즘룩 (YOZM LOOK)(이하 “서비스”)이 제공하는 룩북·코디·사이즈 추천 정보와 관련하여 서비스와 이용자의 권리·의무를 정합니다.</p>
 
   <h2>2. 서비스 내용</h2>
-  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏·스타일·계절·예산대를 바탕으로 추천 사이즈, 코디 3세트, 추천템(신발·시계·가방·액세서리·향수), 하이엔드 픽을 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다.</p>
+  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 룩북별 추천 사이즈, 구성 스펙(아우터·상의·하의·신발·포인트 아이템·향수·하이엔드 픽)과 검색 링크를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다.</p>
 
   <h2>3. 추천 정보의 한계</h2>
   <ul>
+    <li>룩북 사진은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품이 아닙니다.</li>
     <li>사이즈·핏 정보는 일반 체형 기준 참고용 추정치이며 의학적·의료적 판단이 아닙니다.</li>
     <li>실제 제품의 실측은 브랜드·시즌·제품별로 차이가 있습니다. 주문 전 브랜드 상세페이지의 실측표를 확인해 주세요.</li>
     <li>가격은 일반 판매가 기준 추정 범위이며 실제 판매가·재고·배송 조건은 판매처 기준입니다.</li>
@@ -380,7 +352,7 @@ terms_body = f'''<div class="wrap page-head">
   </ul>
 
   <h2>5. 지식재산권</h2>
-  <p>서비스에 표시되는 브랜드명·상표는 각 소유자의 자산이며, 서비스는 브랜드와 제휴·후원·보증 관계가 없는 독립 추천 가이드입니다. 서비스의 모든 비주얼은 자체 제작한 SVG 일러스트와 컬러 팔레트이며, 브랜드 공식 사진·로고를 사용하지 않습니다.</p>
+  <p>서비스에 표시되는 브랜드명·상표는 각 소유자의 자산이며, 서비스는 브랜드와 제휴·후원·보증 관계가 없는 독립 추천 가이드입니다. 서비스의 룩북 비주얼은 자체 제작한 스타일 참고용 AI 생성 이미지이며, 브랜드 공식 사진·로고를 사용하지 않습니다.</p>
 
   <h2>6. 이용자의 의무</h2>
   <p>이용자는 서비스의 정보를 상업적으로 무단 복제·배포하거나, 서비스 운영을 방해하는 행위를 해서는 안 됩니다.</p>
@@ -406,7 +378,7 @@ page("terms",
 notfound_body = '''<div class="wrap not-found">
   <p class="code" aria-hidden="true">404</p>
   <h1>페이지를 찾을 수 없어요</h1>
-  <p>주소가 바뀌었거나 삭제된 페이지입니다. 요즘룩 홈에서 코디와 사이즈 추천을 바로 받아 보세요.</p>
+  <p>주소가 바뀌었거나 삭제된 페이지입니다. 요즘룩 홈에서 실착 룩북과 내 사이즈를 바로 확인해 보세요.</p>
   <div class="cta-row">
     <a class="btn-primary" href="/">요즘룩 홈으로 <span aria-hidden="true">→</span></a>
     <a class="btn-ghost" href="/size-guide/">사이즈 가이드</a>
@@ -415,5 +387,5 @@ notfound_body = '''<div class="wrap not-found">
 
 page(None,
      "404 — 페이지를 찾을 수 없어요 | 요즘룩 (YOZM LOOK)",
-     "요청하신 페이지를 찾을 수 없습니다. 요즘룩 홈에서 코디·사이즈 추천을 확인하세요.",
+     "요청하신 페이지를 찾을 수 없습니다. 요즘룩 홈에서 룩북·사이즈 추천을 확인하세요.",
      notfound_body, noindex=True)
