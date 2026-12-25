@@ -83,11 +83,11 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active=""):
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=6">
-<script src="/assets/config.js?v=6" defer></script>
-<script src="/assets/app.js?v=6" defer></script>
-<script src="/assets/counter.js?v=6" defer></script>{ld}
+<link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=7">
+<script src="/assets/config.js?v=7" defer></script>
+<script src="/assets/app.js?v=7" defer></script>
+<script src="/assets/counter.js?v=7" defer></script>{ld}
 </head>
 <body>
 {header(active)}
@@ -209,7 +209,7 @@ size_guide_body = f'''<div class="wrap page-head">
   </ul>
 
   <h2>6. 내 추천 사이즈 바로 보기</h2>
-  <p>홈의 16컷 룩북에서 사진을 선택하면 상의·하의·신발 추천 사이즈와 실제 상품 구성 스펙·정확한 구매 링크·예상 합계를 바로 확인할 수 있습니다.</p>
+  <p>홈의 26컷 룩북에서 사진을 선택하면 상의·하의·신발 추천 사이즈와 실제 상품 구성 스펙·정확한 구매 링크·예상 합계를 바로 확인할 수 있습니다.</p>
   <div class="cta-row">
     <a class="btn-primary" href="/#lookbook">룩북 보기 <span aria-hidden="true">→</span></a>
     <a class="btn-ghost" href="/about/">요즘룩 소개</a>
@@ -232,23 +232,25 @@ page("size-guide",
 about_body = f'''<div class="wrap page-head">
   <p class="overline">ABOUT</p>
   <h1>요즘룩 (YOZM LOOK)</h1>
-  <p>16컷의 실착 룩북에서 마음에 드는 코디를 고르면, 내 키·몸무게에 맞는 추천 사이즈와 실제 판매 상품으로 구성된 스펙·정확한 구매 링크·예상 합계를 한 번에 보여 주는 패션 가이드입니다.</p>
+  <p>26컷의 실착 룩북에서 마음에 드는 코디를 고르면, 내 키·몸무게에 맞는 추천 사이즈와 실제 판매 상품으로 구성된 스펙·정확한 구매 링크·예상 합계를 한 번에 보여 주는 패션 가이드입니다.</p>
 </div>
 <div class="wrap prose">
   <h2>이렇게 동작합니다</h2>
   <ul>
-    <li><strong>16컷 룩북 먼저</strong> — 남성 8컷 · 여성 8컷(키즈·10대·20대·30대·40대+)의 착용 모습을 갤러리로 먼저 보여 줍니다.</li>
-    <li><strong>엄격 필터</strong> — 성별(전체·남성·여성) · 연령(전체·키즈·10대·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식)을 고르면 조건에 맞는 룩만 보여 줍니다. 상단 성별·연령 설정도 같은 필터와 바로 연동됩니다.</li>
+    <li><strong>26컷 룩북 먼저</strong> — 여성 17컷 · 남성 9컷(10대 15세~ · 20대 · 30대 · 40대+)의 착용 모습을 갤러리로 먼저 보여 줍니다. 여성 주타깃 룩북으로 치마 길이별(미니·미디·롱)·바지 종류별(와이드·부츠컷·스트레이트) 구성을 다양하게 담았습니다.</li>
+    <li><strong>엄격 필터</strong> — 성별(전체·남성·여성) · 연령(전체·10대 (15세~)·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식·여친룩·남친룩)을 고르면 조건에 맞는 룩만 보여 줍니다. 상단 성별·연령 설정도 같은 필터와 바로 연동됩니다.</li>
     <li><strong>사진 선택 → 상세 스펙</strong> — 사진을 누르면 추천 사이즈, 3색 팔레트와 스타일 노트, 기본 4종(아우터·상의·하의·신발)의 브랜드·모델명·색상·핏·추정가·정확한 상품 링크를 보여 줍니다.</li>
-    <li><strong>선택 아이템 체크박스</strong> — 악세서리 · 안경/선글라스 · 가방 · 향수 · 벨트는 기본으로 접혀 있고, 체크하면 해당 상품이 나타나며 예상 합계에 더해집니다. 체크 상태는 브라우저에 저장되어 다른 룩에서도 유지됩니다.</li>
+    <li><strong>선택 아이템 체크박스</strong> — 악세서리 · 안경/선글라스 · 가방 · 향수 · 벨트는 기본으로 꺼져 있고 상품 행 바로 위에 크게 표시됩니다. 체크하면 해당 상품이 나타나며 예상 합계에 더해지고, 체크 상태는 브라우저에 저장되어 다른 룩에서도 유지됩니다.</li>
+    <li><strong>실제 후기 보기</strong> — 가짜 후기를 쓰지 않고, 각 상품마다 원사이트 상품 페이지의 후기 영역(#reviews)으로 가는 링크를 연결합니다. 드로어에는 편집부의 <strong>에디터 핏·체형 노트</strong>(장점·주의점)를 함께 제공합니다.</li>
     <li><strong>내 정보는 화면에서 바로</strong> — 키·몸무게·성별·연령·핏은 인라인 바에서 언제든 수정할 수 있고, 브라우저에만 저장됩니다.</li>
   </ul>
 
   <h2>숫자로 보는 요즘룩</h2>
   <ul>
-    <li>룩북 컷 <strong>16컷</strong> — 남성 8컷 · 여성 8컷 (키즈 · 10대 · 20대 · 30대 · 40대+)</li>
-    <li>구성 상품 <strong>142개</strong> — 아우터 · 상의 · 하의 · 신발 + 선택 5종(악세서리·안경/선글라스·가방·향수·벨트)</li>
-    <li>확인된 상품 페이지 딥링크 <strong>137개</strong> — 나머지는 모델명 그대로 정확 검색으로 연결</li>
+    <li>룩북 컷 <strong>26컷</strong> — 여성 17컷 · 남성 9컷 (10대 15세~ · 20대 · 30대 · 40대+)</li>
+    <li>구성 상품 <strong>234개</strong> — 아우터 · 상의 · 하의 · 신발 + 선택 5종(악세서리·안경/선글라스·가방·향수·벨트), 26룩 전부 선택 5종 활성화</li>
+    <li>확인된 상품 페이지 링크 <strong>230개</strong> — 나머지 4개는 모델명 그대로 정확 검색으로 연결, 모든 상품 행에 <strong>실제 후기 보기</strong>(원사이트 후기 탭) 링크와 <strong>쿠팡 검색</strong>(맨 뒤) 버튼</li>
+    <li>모델 기준 사이즈 — 각 룩 카드와 드로어에 AI 룩북 피규어의 참고 사이즈(키·몸무게·상의/하의)를 표시해 내 추천 사이즈와 바로 비교할 수 있습니다.</li>
   </ul>
 
   <h2>지키는 원칙</h2>
@@ -256,7 +258,7 @@ about_body = f'''<div class="wrap page-head">
     <li><strong>공식 사진·로고 미사용</strong> — 브랜드 공식 쇼핑몰 이미지를 사용하지 않습니다. 룩북은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품의 색상·디테일과 다를 수 있습니다.</li>
     <li><strong>의료·외모 평가 표현 없음</strong> — BMI·비만 판정 같은 표현 없이 중립적인 핏 안내(슬림 · 스탠다드 · 여유 · 오버핏)만 사용합니다.</li>
     <li><strong>서버 저장 없음</strong> — 입력값과 체크 상태는 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다.</li>
-    <li><strong>정확한 링크</strong> — 각 상품은 확인된 상품 페이지(product_url)로 연결하고, 딥링크가 없는 5개 상품만 모델명 그대로의 정확 검색으로 연결합니다. 넓은 검색어나 추측성 주소는 쓰지 않습니다.</li>
+    <li><strong>정확한 링크</strong> — 각 상품은 확인된 상품 페이지(product_url)로 연결하고, 딥링크가 없는 4개 상품만 모델명 그대로의 정확 검색으로 연결합니다. 넓은 검색어나 추측성 주소는 쓰지 않습니다.</li>
     <li><strong>정직한 링크 안내</strong> — 현재 모든 구매 링크는 제휴 수수료가 없는 일반 링크입니다. 제휴 프로그램 승인 시에만 제휴 링크로 교체하고 대가성 문구를 표시합니다.</li>
     <li><strong>가격은 추정치</strong> — 표시 가격은 확인 시점 기준 추정/정찰가입니다. 실제 가격·재고는 판매처에서 확인하세요.</li>
   </ul>
@@ -302,7 +304,7 @@ privacy_body = f'''<div class="wrap page-head">
   <h2>3. 쿠키·추적 도구</h2>
   <p>요즘룩은 쿠키를 사용하지 않으며, Google Analytics 등 외부 분석 도구, 광고 스크립트, 픽셀을 일체 사용하지 않습니다.</p>
   <p>다만 방문 현황을 파악하기 위해 쿠키를 사용하지 않는 <strong>Cloudflare Web Analytics</strong>와 자체 방문 카운터만 사용합니다. Cloudflare Web Analytics는 쿠키·브라우저 저장소·기기 지문을 사용하지 않으며, 페이지 조회 수·유입 경로·국가·브라우저·기기 유형 같은 집계 통계만 기록합니다. 측정 스크립트는 <code>static.cloudflareinsights.com</code>에서 불러와 <code>cloudflareinsights.com</code>으로 전송하며, 입력값은 포함되지 않습니다.</p>
-  <p>푸터의 방문 카운터(오늘·누적)는 Cloudflare Workers(<code>visit-counter.wisestar823.workers.dev</code>)가 사이트별 방문 횟수만 집계합니다. IP 주소·쿠키·기기 정보 등 개인을 식별하는 정보는 저장하지 않으며, 같은 브라우저 세션에서는 한 번만 방문으로 셉니다. 이 세션 구분 표시는 브라우저의 sessionStorage에만 남고 서버로 전송되지 않습니다.</p>
+  <p>푸터의 방문 카운터(오늘·누적)는 자체 Cloudflare Workers 방문 카운터가 사이트별 방문 횟수만 집계합니다. IP 주소·쿠키·기기 정보 등 개인을 식별하는 정보는 저장하지 않으며, 같은 브라우저 세션에서는 한 번만 방문으로 셉니다. 이 세션 구분 표시는 브라우저의 sessionStorage에만 남고 서버로 전송되지 않습니다.</p>
 
   <h2>4. 외부 링크</h2>
   <p>구매 버튼은 각 상품의 판매처 페이지 — 무신사·29CM·W컨셉·KREAM·오늘의집·각 브랜드 공식몰 — 또는 모델명으로 찾는 쿠팡·무신사 검색 페이지로 이동하는 외부 링크입니다. 링크를 누르면 해당 사이트의 개인정보 처리방침과 이용약관이 적용됩니다.</p>
@@ -341,7 +343,7 @@ terms_body = f'''<div class="wrap page-head">
   <p>본 약관은 요즘룩 (YOZM LOOK)(이하 “서비스”)이 제공하는 룩북·코디·사이즈 추천 정보와 관련하여 서비스와 이용자의 권리·의무를 정합니다.</p>
 
   <h2>2. 서비스 내용</h2>
-  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 16컷 룩북의 추천 사이즈, 실제 상품으로 구성된 스펙(기본 4종 + 선택 5종)과 상품 링크·예상 합계를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다.</p>
+  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 26컷 룩북의 추천 사이즈, 실제 상품으로 구성된 스펙(기본 4종 + 선택 5종)과 상품 링크·예상 합계를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다.</p>
 
   <h2>3. 추천 정보의 한계</h2>
   <ul>

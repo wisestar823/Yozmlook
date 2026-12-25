@@ -640,13 +640,13 @@
 
   const GENDER_LABEL = { m: '남성', f: '여성', u: '전체' };
   const GENDER_FULL = { m: '남성', f: '여성', u: '전체' };
-  const AGE_LABEL = { all: '전체', kids: '키즈', '10': '10대', '20': '20대', '30': '30대', '40': '40대+' };
-  const AGE_KEYS = ['all', 'kids', '10', '20', '30', '40'];
-  const AGE_FROM_GROUP = { '키즈(10대 이하)': 'kids', '10대': '10', '20대': '20', '30대': '30', '40대+': '40' };
-  const AGE_NUM = { all: 30, kids: 10, '10': 10, '20': 20, '30': 30, '40': 40 };
+  const AGE_LABEL = { all: '전체', '10': '10대 (15세~)', '20': '20대', '30': '30대', '40': '40대+' };
+  const AGE_KEYS = ['all', '10', '20', '30', '40'];
+  const AGE_FROM_GROUP = { '10대': '10', '20대': '20', '30대': '30', '40대+': '40' };
+  const AGE_NUM = { all: 30, '10': 15, '20': 20, '30': 30, '40': 40 };
   const FIT_LABEL = { fitted: '슬림 핏', regular: '스탠다드 핏', relaxed: '여유 핏', over: '오버핏', wide: '와이드 핏', slim: '슬림 핏' };
-  const CONCEPT_LABEL = { daily: '데일리', minimal: '미니멀', business: '비즈니스', classic: '클래식' };
-  const CONCEPT_KEYS = ['all', 'daily', 'minimal', 'business', 'classic'];
+  const CONCEPT_LABEL = { daily: '데일리', minimal: '미니멀', business: '비즈니스', classic: '클래식', gf: '여친룩', bf: '남친룩' };
+  const CONCEPT_KEYS = ['all', 'daily', 'minimal', 'business', 'classic', 'gf', 'bf'];
 
   const CORE_KEYS = ['outer', 'top', 'bottom', 'shoes'];
   const CORE_LABELS = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발' };
@@ -710,7 +710,7 @@
   }
 
   /* ── 카탈로그 파생 값 ───────────────────────────── */
-  /* 컨셉은 룩 제목·id 에서 파생: 데일리 / 미니멀 / 비즈니스 / 클래식 (한 룩이 두 컨셉에 속할 수 있음) */
+  /* 컨셉은 룩 제목·id 에서 파생: 데일리 / 미니멀 / 비즈니스 / 클래식 / 여친룩 / 남친룩 (한 룩이 두 컨셉에 속할 수 있음) */
   function deriveConcepts(raw) {
     const hay = String(raw.id || '') + ' ' + String(raw.title || '');
     const cs = [];
@@ -718,6 +718,8 @@
     if (/minimal|미니멀/i.test(hay)) cs.push('minimal');
     if (/business|비즈니스/i.test(hay)) cs.push('business');
     if (/classic|클래식/i.test(hay)) cs.push('classic');
+    if (/gf[_\-]|여친룩/i.test(hay)) cs.push('gf');
+    if (/bf[_\-]|남친룩/i.test(hay)) cs.push('bf');
     return cs;
   }
   function deriveLook(raw) {
@@ -726,7 +728,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=5'; /* v4.1 룩북 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=7'; /* Phase 2 룩북 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     return l;
   }
@@ -874,6 +876,16 @@
     }
   }
 
+  /* ── 모델 기준 사이즈 표기 ───────────────────────────── */
+  /* model_spec: '모델 기준 168cm · 50kg · 상의 S / 하의 26' → 카드용 '모델 168cm · 50kg · S' */
+  function modelSpecShort(spec) {
+    const s = String(spec || '');
+    return s.replace(/^모델 기준\s*/, '모델 ').replace(/\s*·\s*상의\s*([A-Za-z0-9]+)\s*\/\s*하의\s*[0-9]+\s*$/, ' · $1').trim();
+  }
+  function modelSpecBody(spec) {
+    return String(spec || '').replace(/^모델 기준\s*/, '');
+  }
+
   /* ── 룩북 갤러리 ───────────────────────────── */
   function renderGallery() {
     const grid = document.getElementById('look-grid');
@@ -884,6 +896,8 @@
     } else {
       grid.innerHTML = list.map(function (l) {
         const alt = l.title + ' — ' + (l.subtitle || '') + ' (AI 스타일 참고 이미지)';
+        const tags = Array.isArray(l.tags) && l.tags.length ? '<ul class="look-tags" aria-label="하의·스타일 태그">' + l.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '';
+        const modelLine = l.model_spec ? '<p class="look-size look-model">' + esc(modelSpecShort(l.model_spec)) + '</p>' : '';
         return '<article class="look-card" data-id="' + esc(l.id) + '" data-gender="' + esc(l.gender) + '" data-age="' + esc(l.ageKey) + '" data-concepts="' + esc(l.concepts.join(' ')) + '">' +
           '<button class="look-btn" type="button" data-open="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 상세 스펙 보기') + '">' +
           '<div class="look-media">' +
@@ -893,6 +907,8 @@
           '<div class="look-cap">' +
           '<h3 class="look-title">' + esc(l.title) + '</h3>' +
           '<p class="look-sub">' + esc(l.subtitle || '') + '</p>' +
+          (tags ? '<div class="look-tagline">' + tags + '</div>' : '') +
+          modelLine +
           '</div>' +
           '</button></article>';
       }).join('');
@@ -933,6 +949,22 @@
     }).join('') + '</ul>';
   }
 
+  function tagsHTML(l) {
+    if (!Array.isArray(l.tags) || !l.tags.length) return '';
+    return '<ul class="drawer-tags" aria-label="하의·스타일 태그">' + l.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+  }
+
+  function fitNotesHTML(l) {
+    const f = l.fit_notes || {};
+    if (!f.pros && !f.cons) return '';
+    return '<section class="dsec fit-notes" aria-label="에디터 핏·체형 노트">' +
+      '<div class="dsec-head"><h3>에디터 핏·체형 노트</h3><span class="dsec-meta">가짜 후기 없음 · 편집부 스타일링 조언</span></div>' +
+      '<ul class="fit-note-list">' +
+      (f.pros ? '<li class="fit-pro"><span class="fit-k">장점</span><p>' + esc(f.pros) + '</p></li>' : '') +
+      (f.cons ? '<li class="fit-con"><span class="fit-k">주의점</span><p>' + esc(f.cons) + '</p></li>' : '') +
+      '</ul></section>';
+  }
+
   function optionalChecksHTML(l) {
     return OPTIONAL_KEYS.map(function (k) {
       const it = l.items ? l.items[k] : null;
@@ -940,14 +972,27 @@
       const id = 'opt-' + k;
       return '<label class="opt-check' + (missing ? ' is-disabled' : '') + '" for="' + id + '">' +
         '<input type="checkbox" id="' + id + '" data-opt="' + k + '"' + (missing ? ' disabled' : '') + '>' +
+        '<span class="opt-plus" aria-hidden="true">+</span>' +
         '<span class="opt-label">' + esc(OPTIONAL_LABELS[k]) + (missing ? ' <em>(해당 없음)</em>' : '') + '</span>' +
+        (it ? '<span class="opt-price">' + esc(fmtKRW(it.est_price_krw)) + '</span>' : '') +
         '</label>';
     }).join('');
+  }
+
+  function optCountText(l) {
+    const n = checkedOptionalKeys(l).length;
+    return '선택 ' + n + '/' + OPTIONAL_KEYS.length + '종';
   }
 
   function drawerShell(l) {
     const kicker = [GENDER_FULL[l.gender] || '', AGE_LABEL[l.ageKey] || '', (l.concepts || []).map(function (c) { return CONCEPT_LABEL[c]; }).join(' · ')].filter(Boolean).join(' · ');
     const notice = (CATALOG_META && CATALOG_META.notice) || '모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다.';
+    const modelRow = l.model_spec ?
+      '<div class="model-spec-row" id="model-spec-row" aria-label="모델 기준 사이즈">' +
+      '<span class="ms-badge">모델 기준</span> ' +
+      '<strong class="ms-val">' + esc(modelSpecBody(l.model_spec)) + '</strong>' +
+      '<em class="ms-note">AI 룩북 피규어 참고 비율</em>' +
+      '</div>' : '';
     return '<div class="drawer-panel" role="document">' +
       '<button class="drawer-close" type="button" aria-label="상세 닫기">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
@@ -961,36 +1006,43 @@
       '<p class="drawer-kicker">LOOK · ' + esc(kicker) + '</p>' +
       '<h2 class="drawer-title" id="drawer-title">' + esc(l.title) + '</h2>' +
       '<p class="drawer-sub">' + esc(l.subtitle || '') + '</p>' +
+      tagsHTML(l) +
       paletteHTML(l) +
       (l.style_note ? '<p class="style-note">' + esc(l.style_note) + '</p>' : '') +
       '<p class="drawer-note dm-note">' + esc(LOOKBOOK_NOTICE) + '</p>' +
       '</header>' +
       '<div class="drawer-body" id="drawer-body">' +
       '<section class="dsec" aria-label="추천 사이즈">' +
-      '<div class="dsec-head"><h3>추천 사이즈</h3><span class="dsec-meta" id="dyn-size-meta"></span></div>' +
+      '<div class="dsec-head"><h3>모델 기준 vs 내 추천 사이즈</h3><span class="dsec-meta" id="dyn-size-meta"></span></div>' +
+      modelRow +
       '<div class="size-row" id="dyn-size-row"></div>' +
       '</section>' +
       '<section class="dsec dsec-inline" aria-label="내 정보 입력">' +
       '<div class="inline-form" id="drawer-profile">' + inlineProfileHTML('d') + '</div>' +
       '</section>' +
+      fitNotesHTML(l) +
+      '<section class="dsec dsec-options-prominent" aria-label="선택 아이템 추가">' +
+      '<div class="dsec-head"><h3>추가 구성 <em>선택 5종</em></h3><span class="dsec-meta opt-count-badge" id="opt-count">' + esc(optCountText(l)) + '</span></div>' +
+      '<p class="opt-lead">원하는 아이템을 체크하면 아래 구성 스펙과 예상 합계에 바로 더해져요. (기본은 모두 꺼짐)</p>' +
+      '<div class="opt-checks opt-checks-prominent" role="group" aria-label="선택 아이템 추가">' + optionalChecksHTML(l) + '</div>' +
+      '</section>' +
       '<section class="dsec" aria-label="상세 구성 스펙">' +
-      '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">기본 4종 + 선택 5종 · 추정가</span></div>' +
+      '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">기본 4종 + 선택 5종 · 예상가 · 확인일 기준(2026-12-26)</span></div>' +
       '<div id="dyn-spec"></div>' +
       '<div class="opt-block">' +
-      '<p class="spec-group">더 보기 <span class="opt-hint">체크하면 해당 아이템과 가격이 합계에 더해져요</span></p>' +
-      '<div class="opt-checks" role="group" aria-label="선택 아이템 표시">' + optionalChecksHTML(l) + '</div>' +
+      '<p class="spec-group">체크한 추가 아이템</p>' +
       '<ul class="spec-list spec-optional-list" id="dyn-optional" aria-live="polite"></ul>' +
       '</div>' +
       '</section>' +
       '<div class="total-bar" id="dyn-total" aria-live="polite">' +
-      '<div class="total-label"><span>예상 합계</span><em id="total-scope"></em></div>' +
+      '<div class="total-label"><span>예상 합계 <em class="total-price-note">예상가 · 확인일 기준</em></span><em id="total-scope"></em></div>' +
       '<strong class="total-value" id="total-value"></strong>' +
       '</div>' +
       '<p class="drawer-disclaimer">' + esc(notice) + ' 실제 판매가·재고는 판매처 기준입니다. ' + esc(affiliateNoticeText()) + '</p>' +
       '</div></div></div></div>';
   }
 
-  function specRowHTML(slot, slotLabel, item, sizeChip) {
+  function specRowHTML(slot, slotLabel, item, sizeChip, lookId) {
     const meta = itemMeta(item);
     const note = item.note ? '<p class="spec-note">' + esc(item.note) + '</p>' : '';
     return '<li class="spec-row" data-slot="' + esc(slot) + '">' +
@@ -1003,7 +1055,7 @@
       '<div class="spec-side">' +
       (sizeChip ? '<span class="size-chip">' + esc(sizeChip) + '</span>' : '') +
       '<span class="spec-price">' + esc(fmtKRW(item.est_price_krw)) + '</span>' +
-      buyRowHTML(item) +
+      buyRowHTML(item, lookId, slot) +
       '</div></li>';
   }
 
@@ -1015,7 +1067,22 @@
       return h === 'coupang.com' || h.slice(-12) === '.coupang.com';
     } catch (e) { return false; }
   }
-  function buyRowHTML(item) {
+  /* 실제 후기 링크 — 원사이트 상품 페이지의 후기 영역(#reviews) 또는, PDP가 없으면 같은 상품의 정확 검색 후기 페이지(비쿠팡: 무신사) */
+  function reviewUrlFor(item) {
+    if (!item) return null;
+    if (item.review_url) return item.review_url;
+    if (item.product_url) {
+      try {
+        const u = new URL(item.product_url);
+        u.hash = 'reviews';
+        return u.toString();
+      } catch (e) { return item.product_url + '#reviews'; }
+    }
+    const q = item.exact_search_query || '';
+    if (q) return marketplaceUrl('musinsa', q + ' 후기', null);
+    return null;
+  }
+  function buyRowHTML(item, lookId, slot) {
     const name = (item.brand || '') + ' ' + (item.model_name || '');
     const url = productUrlFor(item);
     const q = item.exact_search_query || '';
@@ -1030,13 +1097,22 @@
       }
       btns.push({ href: marketplaceUrl('coupang', q, null), label: '쿠팡 검색', aria: name + ' — 쿠팡 검색', coupang: true });
     }
-    /* 쿠팡 버튼은 product_url 자체가 쿠팡이어도 항상 맨 뒤로 — 나머지는 원래 순서 유지 */
+    const rurl = reviewUrlFor(item);
+    if (rurl) {
+      btns.push({ href: rurl, label: '실제 후기 보기', aria: name + ' — 원사이트 실제 후기 보기', coupang: false, review: true });
+    }
+    /* 쿠팡 버튼은 product_url 자체가 쿠팡이어도 항상 맨 뒤로 — 나머지는 원래 순서 유지(판매처 → 실제 후기 보기 → + 담기) */
     const ordered = btns.filter(function (b) { return !b.coupang; }).concat(btns.filter(function (b) { return b.coupang; }));
+    const bagOn = !!(lookId && slot && bagHas(lookId, slot));
+    const bagBtn = (lookId && slot) ?
+      '<button class="bag-add' + (bagOn ? ' is-added' : '') + '" type="button" data-bag-add="' + esc(slot) + '" aria-pressed="' + (bagOn ? 'true' : 'false') + '" aria-label="' + esc((bagOn ? '바구니에서 빼기 — ' : '바구니에 담기 — ') + name) + '">' + (bagOn ? '담김 ✓' : '+ 담기') + '</button>' : '';
     let html = '<div class="buy-row">';
     ordered.forEach(function (b, i) {
-      const cls = i === 0 ? 'buy buy-primary' : 'buy buy-search';
+      if (b.coupang && bagBtn) html += bagBtn;
+      const cls = b.review ? 'buy-review' : (i === 0 ? 'buy buy-primary' : 'buy buy-search');
       html += '<a class="' + cls + '" href="' + esc(b.href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(b.aria) + '">' + esc(b.label) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
     });
+    if (bagBtn && !ordered.some(function (b) { return b.coupang; })) html += bagBtn;
     html += '</div>';
     return html;
   }
@@ -1060,7 +1136,7 @@
     CORE_KEYS.forEach(function (k) {
       const it = l.items ? l.items[k] : null;
       if (!it) return;
-      html += specRowHTML(k, CORE_LABELS[k], it, chip[k]);
+      html += specRowHTML(k, CORE_LABELS[k], it, chip[k], l.id);
     });
     html += '</ul>';
     return html;
@@ -1070,7 +1146,7 @@
   }
   function optionalSpecHTML(l) {
     return checkedOptionalKeys(l).map(function (k) {
-      return specRowHTML(k, OPTIONAL_SLOT[k], l.items[k], '');
+      return specRowHTML(k, OPTIONAL_SLOT[k], l.items[k], '', l.id);
     }).join('');
   }
   function updateTotal(l) {
@@ -1092,12 +1168,15 @@
     const row = document.getElementById('dyn-size-row');
     if (row) row.innerHTML = sizeStatHTML(sz);
     const meta = document.getElementById('dyn-size-meta');
-    if (meta) meta.textContent = GENDER_FULL[profile.g] + ' · ' + profile.h + 'cm · ' + profile.w + 'kg · ' + FIT_LABEL[profile.f];
+    if (meta) meta.textContent = '내 추천 · ' + GENDER_FULL[profile.g] + ' · ' + profile.h + 'cm · ' + profile.w + 'kg · ' + FIT_LABEL[profile.f];
     const spec = document.getElementById('dyn-spec');
     if (spec) spec.innerHTML = coreSpecHTML(l, sz);
     const opt = document.getElementById('dyn-optional');
     if (opt) opt.innerHTML = optionalSpecHTML(l);
+    const cnt = document.getElementById('opt-count');
+    if (cnt) cnt.textContent = optCountText(l);
     updateTotal(l);
+    syncBagButtons();
   }
 
   function syncDrawerProfile() {
@@ -1124,12 +1203,208 @@
     });
   }
 
+  /* ─────────────────────────────────────────────
+   * Phase 2: 내 코디 바구니 (localStorage yozm.bag.v1 · 서버 0 · 로그인 0)
+   *  - 상품 행의 '+ 담기' / '담김 ✓' 토글로 담기
+   *  - 헤더의 '바구니 (N)' 버튼으로 열기 · 열 상점(기본 판매처/쿠팡) 선택 · 상점별 자동 그룹
+   *  - '다음 상품 열기': 아직 안 연 상품 하나를 새 탭으로 열고 ✓ 표시 (팝업 차단 회피)
+   * ───────────────────────────────────────────── */
+  const BAG_KEY = 'yozm.bag.v1';
+  let bagItems = [];
+  let bagPref = 'primary';
+  let bagOpen = false;
+
+  function bagKey(lookId, slot) { return String(lookId) + ':' + String(slot); }
+  function bagLoad() {
+    try {
+      const raw = localStorage.getItem(BAG_KEY);
+      if (!raw) { bagItems = []; bagPref = 'primary'; return; }
+      const j = JSON.parse(raw);
+      bagPref = j && j.pref === 'coupang' ? 'coupang' : 'primary';
+      const arr = j && Array.isArray(j.items) ? j.items : [];
+      bagItems = arr.filter(function (x) { return x && typeof x.lookId === 'string' && typeof x.slot === 'string'; })
+        .map(function (x) { return { lookId: x.lookId, slot: x.slot, opened: !!x.opened }; });
+    } catch (e) { bagItems = []; bagPref = 'primary'; }
+  }
+  function bagSave() {
+    try { localStorage.setItem(BAG_KEY, JSON.stringify({ pref: bagPref, items: bagItems })); } catch (e) { /* ignore */ }
+  }
+  function bagHas(lookId, slot) {
+    const k = bagKey(lookId, slot);
+    return bagItems.some(function (x) { return bagKey(x.lookId, x.slot) === k; });
+  }
+  function bagEntryInfo(entry) {
+    const l = findLook(entry.lookId);
+    const it = l && l.items ? l.items[entry.slot] : null;
+    if (!l || !it) return null;
+    const purl = productUrlFor(it);
+    const primary = purl || marketplaceUrl('musinsa', it.exact_search_query || '', null);
+    const coupang = marketplaceUrl('coupang', it.exact_search_query || '', null);
+    const storeName = purl ? storeLabel(purl) : '무신사';
+    const prefUrl = bagPref === 'coupang' ? coupang : primary;
+    const prefStore = bagPref === 'coupang' ? '쿠팡' : storeName;
+    return {
+      key: bagKey(entry.lookId, entry.slot), entry: entry, look: l, slot: entry.slot,
+      slotLabel: OPTIONAL_SLOT[entry.slot] || CORE_LABELS[entry.slot] || entry.slot,
+      item: it, primaryUrl: primary, coupangUrl: coupang, storeUrl: purl || null,
+      storeName: storeName, prefUrl: prefUrl, prefStore: prefStore,
+      price: Number(it.est_price_krw) || 0
+    };
+  }
+  function bagResolved() { return bagItems.map(bagEntryInfo).filter(Boolean); }
+  function bagCount() { return bagResolved().length; }
+  function updateBagBadge() {
+    const n = bagCount();
+    const el = document.getElementById('bag-count');
+    if (el) el.textContent = String(n);
+    const btn = document.getElementById('bag-open-btn');
+    if (btn) { btn.classList.toggle('has-items', n > 0); btn.setAttribute('aria-label', '내 코디 바구니 열기 — ' + n + '개 담김'); }
+  }
+  function syncBagButtons() {
+    const drawer = document.getElementById('drawer');
+    if (!drawer) return;
+    const lid = drawerId;
+    drawer.querySelectorAll('[data-bag-add]').forEach(function (b) {
+      const slot = b.getAttribute('data-bag-add');
+      const on = !!(lid && bagHas(lid, slot));
+      b.classList.toggle('is-added', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? '담김 ✓' : '+ 담기';
+    });
+  }
+  function bagHTML() {
+    const list = bagResolved();
+    const total = list.reduce(function (s, x) { return s + x.price; }, 0);
+    const unopened = list.filter(function (x) { return !x.entry.opened; }).length;
+    const groups = [];
+    list.forEach(function (x) {
+      let g = groups.filter(function (gr) { return gr.name === x.prefStore; })[0];
+      if (!g) { g = { name: x.prefStore, items: [] }; groups.push(g); }
+      g.items.push(x);
+    });
+    const body = !list.length ?
+      '<p class="bag-empty" role="status">아직 담긴 상품이 없어요.<br>룩 상세 화면에서 상품 행의 <strong>+ 담기</strong>를 누르면 여기에 모여요.</p>' :
+      groups.map(function (g) {
+        const gt = g.items.reduce(function (s, x) { return s + x.price; }, 0);
+        return '<section class="bag-group" data-store="' + esc(g.name) + '">' +
+          '<div class="bag-group-head"><h3>' + esc(g.name) + ' <em>(' + g.items.length + ')</em></h3><span>' + g.items.length + '개 · ' + esc(fmtKRW(gt)) + '</span></div>' +
+          '<ul class="bag-list">' + g.items.map(function (x) {
+            const cLink = '<a class="buy ' + (bagPref === 'coupang' ? 'buy-primary' : 'buy-search') + '" href="' + esc(x.coupangUrl) + '" target="_blank" rel="noopener noreferrer" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — 쿠팡 검색') + '">쿠팡 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+            const sLink = '<a class="buy ' + (bagPref === 'coupang' ? 'buy-search' : 'buy-primary') + '" href="' + esc(x.primaryUrl) + '" target="_blank" rel="noopener noreferrer" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — ' + x.storeName + ' 상품 페이지') + '">' + esc(x.storeName) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+            const links = bagPref === 'coupang' ? (x.storeUrl ? sLink : '') + cLink : sLink + cLink;
+            return '<li class="bag-item' + (x.entry.opened ? ' is-opened' : '') + '" data-bag-key="' + esc(x.key) + '" data-store="' + esc(x.prefStore) + '">' +
+              '<div class="bag-item-main">' +
+              '<p class="bag-item-brand">' + esc(x.look.title) + ' · ' + esc(x.slotLabel) + '</p>' +
+              '<p class="bag-item-name">' + esc(x.item.model_name || '') + '</p>' +
+              '<p class="bag-item-meta">' + esc(x.item.brand || '') + (x.entry.opened ? ' · ✓ 열었음' : ' · 아직 안 열음') + '</p>' +
+              '</div>' +
+              '<div class="bag-item-side">' +
+              '<span class="bag-item-price">' + esc(fmtKRW(x.price)) + '</span>' +
+              '<div class="buy-row">' + links + '</div>' +
+              '<button class="bag-remove" type="button" data-bag-remove="' + esc(x.key) + '" aria-label="바구니에서 빼기 — ' + esc(x.item.model_name || '') + '">×</button>' +
+              '</div></li>';
+          }).join('') + '</ul></section>';
+      }).join('');
+    const nextLabel = !list.length ? '다음 상품 열기' : (unopened ? '다음 상품 열기 (' + (list.length - unopened + 1) + '/' + list.length + ')' : '모두 열었어요 ✓');
+    return '<div class="drawer-panel bag-panel" role="document">' +
+      '<button class="drawer-close bag-close" type="button" aria-label="바구니 닫기">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="bag-head">' +
+      '<p class="drawer-kicker">MY LOOK BAG · 내 코디 바구니</p>' +
+      '<h2 class="drawer-title" id="bag-title">내 코디 바구니 <span class="bag-head-count">' + list.length + '개</span></h2>' +
+      '<p class="bag-note">외부 쇼핑몰 결제창에 자동 추가되진 않아요 — 아래 버튼으로 담아 둔 상품만 새 탭으로 순서대로 열어 바로 결제하세요.</p>' +
+      '<div class="bag-pref-row" role="group" aria-label="열 상점 선택">' +
+      '<span class="bag-pref-label">열 상점</span>' +
+      '<button type="button" class="bag-pref-btn' + (bagPref === 'primary' ? ' is-active' : '') + '" data-bag-pref="primary" aria-pressed="' + (bagPref === 'primary') + '">기본 판매처</button>' +
+      '<button type="button" class="bag-pref-btn' + (bagPref === 'coupang' ? ' is-active' : '') + '" data-bag-pref="coupang" aria-pressed="' + (bagPref === 'coupang') + '">쿠팡</button>' +
+      '<span class="bag-pref-hint">그룹·열기 버튼이 선택한 상점 기준으로 바뀌어요</span>' +
+      '</div></div>' +
+      '<div class="bag-body" id="bag-body">' + body + '</div>' +
+      '<div class="bag-foot">' +
+      '<div class="bag-total"><span>예상 합계 <em>예상가 · 확인일 기준</em></span><strong id="bag-total-value">' + esc(fmtKRW(total)) + '</strong></div>' +
+      '<div class="bag-actions">' +
+      '<button type="button" class="bag-next" id="bag-next"' + (unopened ? '' : ' disabled') + '>' + esc(nextLabel) + '</button>' +
+      '<button type="button" class="bag-clear" id="bag-clear"' + (list.length ? '' : ' disabled') + '>전체 비우기</button>' +
+      '</div></div></div>';
+  }
+  function renderBag() {
+    if (!bagOpen) return;
+    const d = document.getElementById('bag-drawer');
+    if (!d || d.hidden) return;
+    d.innerHTML = bagHTML();
+    bindBag(d);
+  }
+  function bindBag(d) {
+    d.onclick = function (ev) {
+      const t = ev.target;
+      if (t.closest('.bag-close')) { closeBag(); return; }
+      const rm = t.closest('[data-bag-remove]');
+      if (rm) {
+        const k = rm.getAttribute('data-bag-remove');
+        bagItems = bagItems.filter(function (x) { return bagKey(x.lookId, x.slot) !== k; });
+        bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); return;
+      }
+      const pf = t.closest('[data-bag-pref]');
+      if (pf) { bagPref = pf.getAttribute('data-bag-pref') === 'coupang' ? 'coupang' : 'primary'; bagSave(); renderBag(); return; }
+      if (t.closest('#bag-next')) { openNextBagItem(); return; }
+      if (t.closest('#bag-clear')) { bagItems = []; bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); return; }
+      const lnk = t.closest ? t.closest('a[data-bag-open-key]') : null;
+      if (lnk) { const k = lnk.getAttribute('data-bag-open-key'); setTimeout(function () { markBagOpened(k); }, 40); }
+    };
+  }
+  function markBagOpened(k) {
+    const it = bagItems.filter(function (x) { return bagKey(x.lookId, x.slot) === k; })[0];
+    if (!it || it.opened) return;
+    it.opened = true; bagSave(); renderBag();
+  }
+  function openNextBagItem() {
+    const next = bagResolved().filter(function (x) { return !x.entry.opened; })[0];
+    if (!next) return;
+    try { window.open(next.prefUrl, '_blank', 'noopener,noreferrer'); } catch (e) { /* ignore */ }
+    next.entry.opened = true;
+    bagSave();
+    renderBag();
+  }
+  function toggleBagItem(lookId, slot) {
+    const k = bagKey(lookId, slot);
+    const i = bagItems.findIndex(function (x) { return bagKey(x.lookId, x.slot) === k; });
+    if (i === -1) bagItems.push({ lookId: lookId, slot: slot, opened: false });
+    else bagItems.splice(i, 1);
+    bagSave(); updateBagBadge(); syncBagButtons(); renderBag();
+  }
+  function openBag() {
+    const d = document.getElementById('bag-drawer');
+    const bd = document.getElementById('bag-backdrop');
+    if (!d || !bd) return;
+    if (drawerId) closeDrawer();
+    bagOpen = true;
+    d.innerHTML = bagHTML();
+    d.hidden = false; bd.hidden = false;
+    document.body.classList.add('drawer-open');
+    void d.offsetWidth;
+    d.classList.add('is-open'); bd.classList.add('is-open');
+    bindBag(d);
+    const cb = d.querySelector('.bag-close');
+    if (cb) cb.focus();
+  }
+  function closeBag() {
+    const d = document.getElementById('bag-drawer');
+    const bd = document.getElementById('bag-backdrop');
+    if (!d || d.hidden) return;
+    bagOpen = false;
+    d.classList.remove('is-open');
+    if (bd) bd.classList.remove('is-open');
+    document.body.classList.remove('drawer-open');
+    setTimeout(function () { d.hidden = true; d.innerHTML = ''; if (bd) bd.hidden = true; }, 220);
+  }
+
   function openDrawer(id) {
     const l = findLook(id);
     if (!l) return;
     const drawer = document.getElementById('drawer');
     const bd = document.getElementById('drawer-backdrop');
     if (!drawer || !bd) return;
+    if (bagOpen) closeBag();
     drawerId = id;
     drawer.innerHTML = drawerShell(l);
     drawer.hidden = false;
@@ -1178,7 +1453,7 @@
     if (prof) {
       prof.addEventListener('change', function () { commitProfile(readProfileFrom(prof)); });
     }
-    drawer.addEventListener('change', function (ev) {
+    drawer.onchange = function (ev) {
       const t = ev.target;
       const k = t && t.getAttribute ? t.getAttribute('data-opt') : null;
       if (!k || OPTIONAL_KEYS.indexOf(k) === -1) return;
@@ -1190,12 +1465,16 @@
       if (l) {
         const opt = document.getElementById('dyn-optional');
         if (opt) opt.innerHTML = optionalSpecHTML(l);
+        const cnt = document.getElementById('opt-count');
+        if (cnt) cnt.textContent = optCountText(l);
         updateTotal(l);
       }
-    });
-    drawer.addEventListener('click', function (ev) {
+    };
+    drawer.onclick = function (ev) {
+      const add = ev.target.closest ? ev.target.closest('[data-bag-add]') : null;
+      if (add && drawerId) { toggleBagItem(drawerId, add.getAttribute('data-bag-add')); return; }
       if (ev.target === drawer) closeDrawer();
-    });
+    };
   }
 
   function bindV3Events() {
@@ -1261,8 +1540,13 @@
     /* 드로어 닫기: 배경 클릭 · ESC */
     const bd = document.getElementById('drawer-backdrop');
     if (bd) bd.addEventListener('click', closeDrawer);
+    const bagBtn = document.getElementById('bag-open-btn');
+    if (bagBtn) bagBtn.addEventListener('click', openBag);
+    const bagBd = document.getElementById('bag-backdrop');
+    if (bagBd) bagBd.addEventListener('click', closeBag);
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && drawerId) { ev.preventDefault(); closeDrawer(); }
+      else if (ev.key === 'Escape' && bagOpen) { ev.preventDefault(); closeBag(); }
     });
   }
 
@@ -1301,6 +1585,8 @@
     if (qf) next.f = qf;
     profile = sanitizeProfile(next);
     optionalPrefs = readOptional();
+    bagLoad();
+    updateBagBadge();
     const qc = params.get('c');
     conceptFilter = CONCEPT_KEYS.indexOf(qc) !== -1 ? qc : 'all';
     saveProfile();
@@ -1347,7 +1633,7 @@
     marketplaceUrl: marketplaceUrl,
     productUrlFor: productUrlFor,
     affiliateNoticeText: affiliateNoticeText,
-    supportCount: { gender: 3, age: 5, style: 5, season: 3, budget: 3, fit: 4 },
+    supportCount: { gender: 3, age: 4, style: 5, season: 3, budget: 3, fit: 4 },
     /* v3 */
     getLooks: function () { return LOOKS; },
     getCatalogMeta: function () { return CATALOG_META; },
@@ -1364,6 +1650,19 @@
     renderGallery: renderGallery,
     openDetail: openDrawer,
     closeDetail: closeDrawer,
-    getOpenDetail: function () { return drawerId; }
+    getOpenDetail: function () { return drawerId; },
+    modelSpecShort: modelSpecShort,
+    reviewUrlFor: reviewUrlFor,
+    /* Phase 2: 내 코디 바구니 */
+    getBag: function () { return { pref: bagPref, items: bagItems.map(function (x) { return Object.assign({}, x); }) }; },
+    getBagResolved: function () { return bagResolved().map(function (x) { return { key: x.key, store: x.prefStore, url: x.prefUrl, price: x.price, opened: !!x.entry.opened }; }); },
+    addToBag: function (lookId, slot) { if (!bagHas(lookId, slot)) toggleBagItem(lookId, slot); },
+    removeFromBag: function (lookId, slot) { if (bagHas(lookId, slot)) toggleBagItem(lookId, slot); },
+    clearBag: function () { bagItems = []; bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); },
+    setBagPref: function (p) { bagPref = p === 'coupang' ? 'coupang' : 'primary'; bagSave(); renderBag(); },
+    openBag: openBag,
+    closeBag: closeBag,
+    isBagOpen: function () { return bagOpen; },
+    updateBagBadge: updateBagBadge
   };
 })();
