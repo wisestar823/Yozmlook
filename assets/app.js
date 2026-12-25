@@ -640,10 +640,10 @@
 
   const GENDER_LABEL = { m: '남성', f: '여성', u: '전체' };
   const GENDER_FULL = { m: '남성', f: '여성', u: '전체' };
-  const AGE_LABEL = { all: '전체', '10': '10대 (15세~)', '20': '20대', '30': '30대', '40': '40대+' };
-  const AGE_KEYS = ['all', '10', '20', '30', '40'];
-  const AGE_FROM_GROUP = { '10대': '10', '20대': '20', '30대': '30', '40대+': '40' };
-  const AGE_NUM = { all: 30, '10': 15, '20': 20, '30': 30, '40': 40 };
+  const AGE_LABEL = { all: '전체', kids: '키즈', '10': '10대 (15세~)', '20': '20대', '30': '30대', '40': '40대+' };
+  const AGE_KEYS = ['all', 'kids', '10', '20', '30', '40'];
+  const AGE_FROM_GROUP = { '키즈': 'kids', '키즈(10대 이하)': 'kids', '10대': '10', '20대': '20', '30대': '30', '40대+': '40' };
+  const AGE_NUM = { all: 30, kids: 8, '10': 15, '20': 20, '30': 30, '40': 40 };
   const FIT_LABEL = { fitted: '슬림 핏', regular: '스탠다드 핏', relaxed: '여유 핏', over: '오버핏', wide: '와이드 핏', slim: '슬림 핏' };
   const CONCEPT_LABEL = { daily: '데일리', minimal: '미니멀', business: '비즈니스', classic: '클래식', gf: '여친룩', bf: '남친룩' };
   const CONCEPT_KEYS = ['all', 'daily', 'minimal', 'business', 'classic', 'gf', 'bf'];
@@ -728,7 +728,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=7'; /* Phase 2 룩북 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=8'; /* Phase 3 룩북 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     return l;
   }
