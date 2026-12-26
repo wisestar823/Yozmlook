@@ -2,9 +2,9 @@
  "meta": {
   "site": "https://yozmlook.com",
   "brand": "YOZM LOOK (요즘룩)",
-  "version": "v4.6-phase5",
+  "version": "v4.8-phase6",
   "created_at": "2026-12-25",
-  "total_looks": 120,
+  "total_looks": 130,
   "currency": "KRW",
   "notice": "모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 가격은 2026-12-26 확인일 기준 예상가(정가·할인가 변동)이며 링크는 검증 결과를 함께 표기했습니다. 후기는 원사이트(상품 페이지 후기 탭)에서 확인할 수 있습니다.",
   "verification_legend": {
@@ -39,15 +39,15 @@
    "40대+"
   ],
   "stats": {
-   "items_total": 1040,
-   "items_with_url": 1015,
-   "links_verified_http200_or_content": 392,
-   "links_pdp_but_botblocked": 623,
+   "items_total": 1130,
+   "items_with_url": 1105,
+   "links_verified_http200_or_content": 417,
+   "links_pdp_but_botblocked": 688,
    "links_no_deeplink": 25,
-   "unique_products": 215
+   "unique_products": 233
   },
-  "lookbook_style": "v4.1 editorial studio 100 cuts (키즈 20 + Phase2 12 + Phase3 20 + Phase4 52) + Phase 5 2026 F/W trend 20 cuts (성수·한남 스트릿/카페 35mm 필름 감도 · 2026-12-26) = 120 cuts",
-  "updated_at": "2026-12-26",
+  "lookbook_style": "v4.1 editorial studio 100 cuts (키즈 20 + Phase2 12 + Phase3 20 + Phase4 52) + Phase 5 2026 F/W trend 20 cuts (성수·한남 스트릿/카페 35mm 필름 감도 · 2026-12-26) + Phase 6 v6 10 cuts (성수·한남·서촌·을지로·연남·종로·망원·서울숲·이태원·여의도 · 2026-12-27) = 130 cuts",
+  "updated_at": "2026-12-27",
   "concepts": {
    "daily": "데일리",
    "minimal": "미니멀",
@@ -284,9 +284,1662 @@
    "image_spec": "800×1000 progressive JPEG · EXIF 0 · ≤190KB · 로고/텍스트/워터마크 0 · 35mm 필름 감도(성수·한남 스트릿/카페)",
    "new_products_note": "2026 대표 신규 상품은 2026-12-26 무신사 검색 SSR에서 상품명·정가·판매가·후기 수를 확인해 추가(curl 403 봇차단 → link_verified false, link_note 근거 기재). 가짜 URL·가짜 후기 0건. 이미지와 실제 상품의 색·실루엣 차이는 각 상품 note에 정직 기재.",
    "freeze_note": "기존 100룩(이미지·제목·상품·엔트리)은 데이터 변경 0건 — 순서만 신규 20룩 뒤로 이동."
+  },
+  "phase6": {
+   "new_looks": [
+    "v6_f_01_daily",
+    "v6_f_02_minimal",
+    "v6_f_03_business",
+    "v6_f_04_classic",
+    "v6_f_05_daily",
+    "v6_f_06_gf",
+    "v6_m_07_minimal",
+    "v6_m_08_daily",
+    "v6_m_09_bf",
+    "v6_m_10_business"
+   ],
+   "new_looks_count": 10,
+   "added_at": "2026-12-27",
+   "mode": "append (기존 120룩 보존 · 신규 v6 10컷을 카탈로그 맨 앞 0~9번에 배치)",
+   "women_looks": 68,
+   "men_looks": 62,
+   "concept_matrix": {
+    "f": {
+     "daily": 14,
+     "minimal": 14,
+     "business": 13,
+     "classic": 13,
+     "gf": 14
+    },
+    "m": {
+     "daily": 13,
+     "minimal": 13,
+     "business": 12,
+     "classic": 11,
+     "bf": 13
+    }
+   },
+   "age_matrix": {
+    "f": {
+     "키즈": 10,
+     "10대": 10,
+     "20대": 18,
+     "30대": 16,
+     "40대+": 14
+    },
+    "m": {
+     "키즈": 10,
+     "10대": 10,
+     "20대": 15,
+     "30대": 14,
+     "40대+": 13
+    }
+   },
+   "new_looks_breakdown": {
+    "women": {
+     "daily": 2,
+     "minimal": 1,
+     "business": 1,
+     "classic": 1,
+     "gf": 1
+    },
+    "men": {
+     "daily": 1,
+     "minimal": 1,
+     "business": 1,
+     "bf": 1
+    }
+   },
+   "skirt_keywords": [
+    "미니스커트",
+    "H라인",
+    "A라인",
+    "플리츠",
+    "슬릿"
+   ],
+   "source_images": "downloads/lookbook_src/v6_raw/01.jpg~10.jpg · contact sheet downloads/yozmlook_v6_10_sheet_1227.png",
+   "image_spec": "800×1000 progressive JPEG · EXIF 0 · ≤190KB · AI 실사(자연광 로케이션)",
+   "new_products_count": 18,
+   "new_products_note": "신규 18종은 2026-12-27 무신사 검색 SSR에서 상품명·정가·판매가·후기 수를 확인해 추가(curl 403 봇차단 → link_verified false, link_note 근거 기재). 가짜 URL·가짜 후기 0건. 이미지와 실제 상품의 색·실루엣 차이는 각 상품 note에 정직 기재.",
+   "freeze_note": "기존 120룩(이미지·제목·상품·엔트리)은 데이터 변경 0건 — 순서만 신규 10룩 뒤로 이동."
   }
  },
  "looks": [
+  {
+   "id": "v6_f_01_daily",
+   "title": "20대 여 · 성수 블랙 미니스커트 데일리",
+   "subtitle": "블랙 · 시어 타이즈 · 초콜릿",
+   "age_group": "20대",
+   "gender": "f",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_f_01_daily.jpg",
+   "palette": [
+    [
+     "#171717",
+     "블랙"
+    ],
+    [
+     "#5a3a28",
+     "초콜릿"
+    ],
+    [
+     "#9a9a9a",
+     "그레이 체크"
+    ]
+   ],
+   "tags": [
+    "미니스커트",
+    "글로시 패딩",
+    "니하이부츠",
+    "시어 타이즈"
+   ],
+   "model_spec": "모델 기준 168cm · 49kg · 상의 S / 하의 26",
+   "fit_notes": {
+    "pros": "글로시 블랙 초크롭 푸퍼에 블랙 울 미니스커트·시어 타이즈·니하이부츠를 매치해 허리선은 높고 다리 라인은 길어 보입니다. 그레이 체크 머플러와 초콜릿 숄더백이 올블랙에 부드러운 포인트를 줍니다.",
+    "cons": "미니스커트와 시어 타이즈는 기온에 따라 춥게 느껴질 수 있어 기모 타이즈·니하이부츠로 보온을 보강하고, 글로시 패딩은 스크래치·오염에 주의하세요."
+   },
+   "style_note": "20대 여성. 성수 콘크리트 골목에서 블랙 글로시 크롭 푸퍼 안에 크림 크루넥 니트를 살짝 보이고, 블랙 울 미니스커트·시어 블랙 타이즈·블랙 니하이부츠·그레이 체크 머플러·초콜릿 숄더백으로 겨울 스트릿 무드를 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "오드스튜디오",
+     "model_name": "글로시 푸퍼 숏패딩 - BLACK",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 148000,
+     "product_url": "https://www.musinsa.com/products/3542762",
+     "exact_search_query": "오드스튜디오 글로시 푸퍼 숏패딩 - BLACK",
+     "note": "이미지는 블랙 글로시 크롭 푸퍼 — 실제 상품은 오드스튜디오 글로시 푸퍼 숏패딩 - BLACK · 후기 465개·평점 4.8, 33% 99,000원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "[플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리]",
+     "color": "아이보리",
+     "fit": "regular",
+     "est_price_krw": 109900,
+     "product_url": "https://www.musinsa.com/products/6604584",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 100 크루 넥 니트 아이보리",
+     "note": "이미지의 크림 니트 밑단과 유사 — 실제 상품은 [플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 미니 스커트 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 35900,
+     "product_url": "https://www.musinsa.com/products/2117249",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 미니 스커트 블랙",
+     "note": "이미지는 블랙 울 미니스커트 + 시어 블랙 타이즈 — 실제 상품은 우먼즈 베이식 미니 스커트 [블랙] · 시어 타이즈는 [힛탠다드] 우먼즈 타이즈 [블랙](15,900원) 별매",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "shoes": {
+     "brand": "솔트앤초콜릿",
+     "model_name": "스퀘어 토 베이직 롱부츠 412248004 (3cm/2color)",
+     "color": "블랙(2color)",
+     "fit": "regular",
+     "est_price_krw": 119000,
+     "product_url": "https://www.musinsa.com/products/2785379",
+     "exact_search_query": "솔트앤초콜릿 스퀘어 토 베이직 롱부츠 412248004 (3cm/2color)",
+     "note": "이미지는 블랙 레더 니하이부츠 — 실제 상품은 솔트앤초콜릿 스퀘어 토 베이직 롱부츠 412248004 (3cm/2color) · 후기 1,339개·평점 4.8, 35% 77,350원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "accessory": {
+     "brand": "오드스튜디오",
+     "model_name": "베이직 니트 체크 머플러 - 32COLOR",
+     "color": "체크(32컬러)",
+     "fit": "regular",
+     "est_price_krw": 39000,
+     "product_url": "https://www.musinsa.com/products/1688909",
+     "exact_search_query": "오드스튜디오 베이직 니트 체크 머플러 - 32COLOR",
+     "note": "이미지는 그레이 체크 머플러 — 실제 상품은 오드스튜디오 베이직 니트 체크 머플러 - 32COLOR (체크 컬러 선택) · 후기 29,700개·평점 4.8, 27% 28,500원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "ASTER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/4438918",
+     "exact_search_query": "블루엘리펀트 ASTER black",
+     "note": "이미지에 선글라스 미착용 — 스트릿 무드 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT ASTER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "알리스",
+     "model_name": "슬롯 벨티드 스웨이드 호보 크로스백 [브라운]",
+     "color": "브라운",
+     "fit": "regular",
+     "est_price_krw": 77000,
+     "product_url": "https://www.musinsa.com/products/5288154",
+     "exact_search_query": "알리스 슬롯 벨티드 스웨이드 호보 크로스백 브라운",
+     "note": "이미지는 초콜릿 레더 숄더백 — 실제 상품은 알리스 슬롯 벨티드 스웨이드 호보 크로스백 [브라운] · 후기 765개·평점 4.8, 30% 53,900원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 라레 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 159000,
+     "product_url": "https://www.tamburins.com/kr/item/1662463206/",
+     "exact_search_query": "탬버린즈 퍼퓸 라레 50mL",
+     "note": "이미지에 향수 미노출 — 데일리 우디 잔향 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 라레 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 2,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_f_02_minimal",
+   "title": "20대 여 · 한남 스웨이드 미니스커트 미니멀",
+   "subtitle": "초콜릿 스웨이드 · 차콜 · 탠",
+   "age_group": "20대",
+   "gender": "f",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_f_02_minimal.jpg",
+   "palette": [
+    [
+     "#4f3222",
+     "초콜릿 스웨이드"
+    ],
+    [
+     "#34353a",
+     "차콜"
+    ],
+    [
+     "#c69a6b",
+     "탠"
+    ]
+   ],
+   "tags": [
+    "미니스커트",
+    "스웨이드 스커트",
+    "하프코트",
+    "앵클부츠"
+   ],
+   "model_spec": "모델 기준 167cm · 48kg · 상의 S / 하의 26",
+   "fit_notes": {
+    "pros": "오버핏 차콜 울 하프코트가 몸을 감싸 따뜻하고, 초콜릿 스웨이드 미니스커트와 탠 앵클부츠가 비율을 살려 줍니다. 탠 숄더백으로 브라운 톤에 통일감을 주었습니다.",
+    "cons": "오버핏 하프코트는 어깨가 넓어 보일 수 있어 이너는 슬림 터틀넥으로 맞추고, 스웨이드 스커트·앵클부츠는 눈·비에 젖지 않게 관리하세요."
+   },
+   "style_note": "20대 여성. 한남동 오르막길에서 오버핏 차콜 울 하프코트 안에 블랙 터틀넥을 입고, 초콜릿 스웨이드 미니스커트·탠 스웨이드 앵클부츠·탠 미니 바게트백으로 차분한 미니멀 겨울 코디를 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "로제프란츠",
+     "model_name": "Belted Funnel-Neck Wool Half Coat [Charcoal]",
+     "color": "차콜",
+     "fit": "regular",
+     "est_price_krw": 332000,
+     "product_url": "https://www.musinsa.com/products/7443400",
+     "exact_search_query": "로제프란츠 Belted Funnel-Neck Wool Half Coat Charcoal",
+     "note": "이미지는 오버핏 차콜 하프코트 — 실제 상품은 로제프란츠 Belted Funnel-Neck Wool Half Coat [Charcoal] · 후기 6개·평점 4.8, 25% 249,000원 (벨트는 묶지 않고 연출)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "[프리미엄] 우먼즈 캐시미어 100 터틀 넥 니트 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 89900,
+     "product_url": "https://www.musinsa.com/products/1595875",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 100 터틀 넥 니트 블랙",
+     "note": "이미지의 블랙 터틀넥 이너 — 실제 상품은 [프리미엄] 우먼즈 캐시미어 100 터틀 넥 니트 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "무신사 스탠다드 우먼",
+     "model_name": "[한소희 PICK] 우먼즈 신세틱 스웨이드 미니 스커트 [브라운]",
+     "color": "브라운",
+     "fit": "regular",
+     "est_price_krw": 39900,
+     "product_url": "https://www.musinsa.com/products/5290316",
+     "exact_search_query": "무신사 스탠다드 우먼 한소희 PICK 우먼즈 신세틱 스웨이드 미니 스커트 브라운",
+     "note": "이미지와 같은 초콜릿 스웨이드 미니스커트 — 무신사 스탠다드 우먼 [한소희 PICK] 우먼즈 신세틱 스웨이드 미니 스커트 [브라운] · 후기 130개·평점 4.9, 25% 29,890원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "ANDBUTTERUM (앤버터럼)",
+     "model_name": "스웨이드 앵클부츠 폴드 버클 미들부츠_Beige, Brown",
+     "color": "브라운",
+     "fit": "regular",
+     "est_price_krw": 138000,
+     "product_url": "https://www.musinsa.com/products/7500426",
+     "exact_search_query": "앤버터럼 스웨이드 앵클부츠 폴드 버클 미들부츠 Brown",
+     "note": "이미지는 탠 스웨이드 앵클부츠 — 실제 상품은 앤버터럼 스웨이드 앵클부츠 폴드 버클 미들부츠 (브라운)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "ROSEFIELD (로즈필드)",
+     "model_name": "Dual Hoops Earings",
+     "color": "실버/골드 선택",
+     "fit": "regular",
+     "est_price_krw": 82500,
+     "product_url": "https://www.29cm.co.kr/products/1961661",
+     "exact_search_query": "로즈필드 Dual Hoops Earings",
+     "note": "이미지의 작은 이어링 — 로즈필드 Dual Hoops Earings",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 로즈필드(ROSEFIELD) Dual Hoops Earings - 모든 취향 곁에, 29CM"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "ASTER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/4438918",
+     "exact_search_query": "블루엘리펀트 ASTER black",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT ASTER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "몽삭",
+     "model_name": "모니카 미니 바게트백 탄 AP15-2174-TN",
+     "color": "탄",
+     "fit": "regular",
+     "est_price_krw": 158000,
+     "product_url": "https://www.musinsa.com/products/2209716",
+     "exact_search_query": "몽삭 모니카 미니 바게트백 탄 AP15-2174-TN",
+     "note": "이미지는 탠 숄더백 — 실제 상품은 몽삭 모니카 미니 바게트백 탄 AP15-2174-TN · 후기 5개·평점 4.2, 75% 40,000원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 카모 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 159000,
+     "product_url": "https://www.tamburins.com/kr/item/1662462471/",
+     "exact_search_query": "탬버린즈 퍼퓸 카모 50mL",
+     "note": "이미지에 향수 미노출 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 카모 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 3,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_f_03_business",
+   "title": "30대 여 · 서촌 트위드 H라인 미디스커트 비즈니스",
+   "subtitle": "차콜 트위드 · 버건디 · 블랙",
+   "age_group": "30대",
+   "gender": "f",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_f_03_business.jpg",
+   "palette": [
+    [
+     "#45454a",
+     "차콜 트위드"
+    ],
+    [
+     "#5a1d29",
+     "버건디"
+    ],
+    [
+     "#111111",
+     "블랙"
+    ]
+   ],
+   "tags": [
+    "H라인",
+    "트위드 스커트",
+    "미디스커트",
+    "크롭 자켓",
+    "버건디 머플러"
+   ],
+   "model_spec": "모델 기준 168cm · 50kg · 상의 S / 하의 27",
+   "fit_notes": {
+    "pros": "숏 크롭 블랙 울자켓과 차콜 트위드 H라인 미디스커트가 허리선을 높여 단정한 라인을 만들고, 버건디 머플러가 어두운 톤에 고급스러운 포인트를 더합니다.",
+    "cons": "H라인 미디스커트는 무릎 아래로 내려와 걸음이 답답할 수 있어 뒷트임이 있는 제품을 고르고, 크롭 자켓은 팔을 들면 짧아 보일 수 있습니다."
+   },
+   "style_note": "30대 여성. 서촌 돌담길에서 블랙 크롭 울자켓 안에 블랙 터틀넥을 입고, 차콜 트위드 H라인 미디스커트·시어 타이즈·블랙 로퍼·버건디 머플러·블랙 숄더백으로 격식 있는 겨울 오피스 룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "미쏘",
+     "model_name": "울블렌디드 더블 숏자켓_MIWJKGV02B",
+     "color": "블랙(모델코드 B)",
+     "fit": "regular",
+     "est_price_krw": 99900,
+     "product_url": "https://www.musinsa.com/products/7391565",
+     "exact_search_query": "미쏘 울블렌디드 더블 숏자켓_MIWJKGV02B",
+     "note": "이미지는 블랙 크롭 울자켓 — 실제 상품은 미쏘 울블렌디드 더블 숏자켓_MIWJKGV02B · 후기 13개·평점 4.9, 30% 69,900원 (컬러 코드 B · 옵션 확인 권장)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "[프리미엄] 우먼즈 캐시미어 100 터틀 넥 니트 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 89900,
+     "product_url": "https://www.musinsa.com/products/1595875",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 100 터틀 넥 니트 블랙",
+     "note": "이미지는 블랙 터틀넥 — 실제 상품은 [프리미엄] 우먼즈 캐시미어 100 터틀 넥 니트 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "320쇼룸",
+     "model_name": "Tweed H-Line Back Slit Skirt Black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 115000,
+     "product_url": "https://www.musinsa.com/products/4383886",
+     "exact_search_query": "320쇼룸 Tweed H-Line Back Slit Skirt Black",
+     "note": "이미지는 차콜 트위드 H라인 미디스커트 — 실제 상품은 320쇼룸 Tweed H-Line Back Slit Skirt Black (총장 81cm 무릎 아래 미디 · H라인·뒷트임 · 폴리에스터 100%)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 셔링 페니 로퍼 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.musinsa.com/products/6996185",
+     "exact_search_query": "무신사 스탠다드 우먼즈 셔링 페니 로퍼 블랙",
+     "note": "이미지는 블랙 레더 로퍼 — 실제 상품은 우먼즈 셔링 페니 로퍼 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "할렌",
+     "model_name": "wool color muffler (M007_burgundy)",
+     "color": "버건디",
+     "fit": "regular",
+     "est_price_krw": 105000,
+     "product_url": "https://www.musinsa.com/products/2936616",
+     "exact_search_query": "할렌 wool color muffler (M007_burgundy)",
+     "note": "이미지는 버건디 니트 머플러 — 실제 상품은 할렌 wool color muffler (M007_burgundy) · 후기 10개·평점 4.6, 62% 39,600원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "ASTER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/4438918",
+     "exact_search_query": "블루엘리펀트 ASTER black",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT ASTER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "STAND OIL (스탠드오일)",
+     "model_name": "Square Low Bag 스퀘어 로우백 / 블랙",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 106000,
+     "product_url": "https://www.29cm.co.kr/products/2833206",
+     "exact_search_query": "스탠드오일 스퀘어 로우백 블랙",
+     "note": "이미지는 블랙 숄더백 — 실제 상품은 스탠드오일 Square Low Bag 스퀘어 로우백 / 블랙",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 스탠드오일(Stand Oil) Square Low Bag 스퀘어 로우백 / 블랙 - 모든 취향 곁에, 29CM"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 보타리 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 178000,
+     "product_url": "https://www.tamburins.com/kr/item/12001506/",
+     "exact_search_query": "탬버린즈 퍼퓸 보타리 50mL",
+     "note": "이미지에 향수 미노출 — 출근용 잔향 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 보타리 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 3,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_f_04_classic",
+   "title": "20대 여 · 을지로 플리츠 A라인 미디스커트 클래식",
+   "subtitle": "다크그레이 플리츠 · 크림 체크 · 블랙",
+   "age_group": "20대",
+   "gender": "f",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_f_04_classic.jpg",
+   "palette": [
+    [
+     "#4b4c51",
+     "다크그레이"
+    ],
+    [
+     "#e9e1cf",
+     "크림 체크"
+    ],
+    [
+     "#111111",
+     "블랙"
+    ]
+   ],
+   "tags": [
+    "A라인",
+    "플리츠",
+    "미디스커트",
+    "크롭 자켓",
+    "체크 머플러"
+   ],
+   "model_spec": "모델 기준 169cm · 50kg · 상의 S / 하의 26",
+   "fit_notes": {
+    "pros": "다크그레이 A라인 플리츠 미디스커트가 걸을 때 자연스럽게 퍼져 우아한 실루엣을 만들고, 크롭 울자켓이 허리선을 올려 비율을 살립니다. 크림 체크 머플러가 클래식한 포인트입니다.",
+    "cons": "플리츠 미디스커트는 바람에 날리기 쉬워 안감이 있는 제품을 고르고, 밝은 크림 체크 머플러는 오염에 주의하세요."
+   },
+   "style_note": "20대 여성. 을지로 횡단보도에서 다크그레이 크롭 울자켓 안에 아이보리 터틀넥을 입고, 다크그레이 A라인 플리츠 미디스커트·블랙 앵클부츠·크림 체크 롱 머플러·블랙 레더 토트백으로 클래식한 겨울 출근 룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "미쏘",
+     "model_name": "울블렌디드 반더블 스탠카라 숏코트_MIWJHGV32B",
+     "color": "그레이(차콜 계열)",
+     "fit": "regular",
+     "est_price_krw": 129000,
+     "product_url": "https://www.musinsa.com/products/7391476",
+     "exact_search_query": "미쏘 울블렌디드 반더블 스탠카라 숏코트_MIWJHGV32B",
+     "note": "이미지는 다크그레이 크롭 울자켓 — 실제 상품은 미쏘 울블렌디드 반더블 스탠카라 숏코트_MIWJHGV32B [그레이(차콜 계열)] · 후기 126개·평점 4.8, 38% 79,900원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 캐시미어 100 터틀 넥 니트 [아이보리]",
+     "color": "아이보리",
+     "fit": "slim",
+     "est_price_krw": 89900,
+     "product_url": "https://www.musinsa.com/products/1595876",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 100 터틀 넥 니트 아이보리",
+     "note": "이미지의 아이보리 터틀넥 밑단 — 실제 상품은 우먼즈 캐시미어 100 터틀 넥 니트 [아이보리]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "썸플레이스",
+     "model_name": "[구효민 PICK] 플리츠 레이어드 볼륨 실루엣 하이웨스트 포켓 버튼 베이직 미디 스커트 [챠콜]",
+     "color": "챠콜",
+     "fit": "regular",
+     "est_price_krw": 56000,
+     "product_url": "https://www.musinsa.com/products/7491441",
+     "exact_search_query": "썸플레이스 구효민 PICK 플리츠 레이어드 볼륨 실루엣 하이웨스트 포켓 버튼 베이직 미디 스커트 챠콜",
+     "note": "이미지는 다크그레이 A라인 플리츠 미디스커트 — 실제 상품은 썸플레이스 플리츠 레이어드 볼륨 실루엣 하이웨스트 포켓 버튼 베이직 미디 스커트 [챠콜] · 후기 2개·평점 4.5, 20% 44,800원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "CHARLES & KEITH (찰스앤키스)",
+     "model_name": "인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 90900,
+     "product_url": "https://www.musinsa.com/products/8024375",
+     "exact_search_query": "찰스앤키스 인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184",
+     "note": "이미지는 블랙 앵클부츠 — 실제 상품은 찰스앤키스 인조 스웨이드 포인티드 힐 앵클 부츠 (블랙)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "무센트",
+     "model_name": "시그니처 체크 머플러 (37컬러)",
+     "color": "체크(37컬러)",
+     "fit": "regular",
+     "est_price_krw": 59900,
+     "product_url": "https://www.musinsa.com/products/4529877",
+     "exact_search_query": "무센트 시그니처 체크 머플러 (37컬러)",
+     "note": "이미지는 크림 체크 롱 머플러 — 실제 상품은 무센트 시그니처 체크 머플러 (37컬러) · 후기 2,058개·평점 4.5, 49% 30,400원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "ASTER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/4438918",
+     "exact_search_query": "블루엘리펀트 ASTER black",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT ASTER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "OSOI (오소이)",
+     "model_name": "TOTE BROCLE [STONE BLACK]",
+     "color": "스톤 블랙",
+     "fit": "regular",
+     "est_price_krw": 659000,
+     "product_url": "https://www.29cm.co.kr/products/2897389",
+     "exact_search_query": "오소이 TOTE BROCLE STONE BLACK",
+     "note": "이미지는 블랙 레더 토트백 — 실제 상품은 오소이 TOTE BROCLE [STONE BLACK]",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 오소이(OSOI) TOTE BROCLE [STONE BLACK] - 모든 취향 곁에, 29CM"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 이브닝글로우 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 159000,
+     "product_url": "https://www.tamburins.com/kr/item/12001384/",
+     "exact_search_query": "탬버린즈 퍼퓸 이브닝글로우 50mL",
+     "note": "이미지에 향수 미노출 — 저녁 외출용 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 이브닝글로우 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 3,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_f_05_daily",
+   "title": "30대 여 · 연남동 슬릿 데님 스커트 데일리",
+   "subtitle": "딥 인디고 · 차콜 · 캔버스",
+   "age_group": "30대",
+   "gender": "f",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_f_05_daily.jpg",
+   "palette": [
+    [
+     "#2c3a52",
+     "딥 인디고"
+    ],
+    [
+     "#3b3d41",
+     "차콜"
+    ],
+    [
+     "#e7dcc5",
+     "캔버스"
+    ]
+   ],
+   "tags": [
+    "슬릿",
+    "데님 스커트",
+    "롱 스커트",
+    "더블 하프 코트",
+    "캔버스 토트"
+   ],
+   "model_spec": "모델 기준 167cm · 50kg · 상의 S / 하의 27",
+   "fit_notes": {
+    "pros": "차콜 캐시미어 블렌드 더블 하프코트가 단정하면서도 여유 있는 실루엣을 만들고, 롱 슬릿 데님 스커트가 무거워 보이지 않게 다리 라인을 살려 줍니다. 캔버스 토트가 카페·산책에 잘 어울립니다.",
+    "cons": "롱 데님 스커트는 기장이 길어 계단·의자에서 슬릿이 벌어질 수 있고, 캔버스 토트는 비·오염에 약하니 주의하세요."
+   },
+   "style_note": "30대 여성. 연남동 카페 테라스에서 차콜 더블 하프코트 안에 아이보리 크루넥 니트를 입고, 딥 인디고 롱 슬릿 데님 스커트·블랙 앵클부츠·캔버스 토트백으로 편안한 겨울 데일리 룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "무신사 스탠다드 우먼",
+     "model_name": "[오헤시오 컬래버] 캐시미어 블렌드 더블 하프 코트 [차콜 그레이]",
+     "color": "차콜 그레이",
+     "fit": "over",
+     "est_price_krw": 229900,
+     "product_url": "https://www.musinsa.com/products/6853729",
+     "exact_search_query": "무신사 스탠다드 우먼 오헤시오 컬래버 캐시미어 블렌드 더블 하프 코트 차콜 그레이",
+     "note": "이미지는 차콜 더블 하프코트 — 실제 상품은 무신사 스탠다드 우먼 [오헤시오 컬래버] 캐시미어 블렌드 더블 하프 코트 [차콜 그레이] · 후기 354개·평점 4.9, 30% 160,890원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "[플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리]",
+     "color": "아이보리",
+     "fit": "regular",
+     "est_price_krw": 109900,
+     "product_url": "https://www.musinsa.com/products/6604584",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 100 크루 넥 니트 아이보리",
+     "note": "이미지의 아이보리 니트 소매 — 실제 상품은 [플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "펜필드",
+     "model_name": "VINTAGE WASHED SLIT DENIM SKIRT INDIGO_FQ3WS11F",
+     "color": "인디고",
+     "fit": "regular",
+     "est_price_krw": 149000,
+     "product_url": "https://www.musinsa.com/products/4404767",
+     "exact_search_query": "펜필드 VINTAGE WASHED SLIT DENIM SKIRT INDIGO_FQ3WS11F",
+     "note": "이미지는 딥 인디고 롱 슬릿 데님 스커트 — 실제 상품은 펜필드 VINTAGE WASHED SLIT DENIM SKIRT INDIGO_FQ3WS11F · 후기 1개·평점 5.0, 65% 52,150원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "라운드 스퀘어 앵클 부츠 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 159900,
+     "product_url": "https://www.musinsa.com/products/4438688",
+     "exact_search_query": "무신사 스탠다드 라운드 스퀘어 앵클 부츠 블랙",
+     "note": "이미지는 블랙 앵클부츠 — 실제 상품은 무신사 스탠다드 라운드 스퀘어 앵클 부츠 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "ROSEFIELD (로즈필드)",
+     "model_name": "Dual Hoops Earings",
+     "color": "실버/골드 선택",
+     "fit": "regular",
+     "est_price_krw": 82500,
+     "product_url": "https://www.29cm.co.kr/products/1961661",
+     "exact_search_query": "로즈필드 Dual Hoops Earings",
+     "note": "이미지의 작은 이어링 — 로즈필드 Dual Hoops Earings",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 로즈필드(ROSEFIELD) Dual Hoops Earings - 모든 취향 곁에, 29CM"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "CLAUDE black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/6065164",
+     "exact_search_query": "블루엘리펀트 CLAUDE black 선글라스",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bag": {
+     "brand": "디스이즈네버댓",
+     "model_name": "Washed Canvas Tote Bag Natural",
+     "color": "내추럴",
+     "fit": "regular",
+     "est_price_krw": 129000,
+     "product_url": "https://www.musinsa.com/products/4403426",
+     "exact_search_query": "디스이즈네버댓 Washed Canvas Tote Bag Natural",
+     "note": "이미지는 캔버스 토트백 — 실제 상품은 디스이즈네버댓 Washed Canvas Tote Bag Natural · 후기 1개·평점 5.0, 60% 51,600원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 카모 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 159000,
+     "product_url": "https://www.tamburins.com/kr/item/1662462471/",
+     "exact_search_query": "탬버린즈 퍼퓸 카모 50mL",
+     "note": "이미지에 향수 미노출 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 카모 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 2,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_f_06_gf",
+   "title": "20대 여 · 종로 체크 미니스커트 여친룩",
+   "subtitle": "그레이 체크 · 크림 · 블랙",
+   "age_group": "20대",
+   "gender": "f",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_f_06_gf.jpg",
+   "palette": [
+    [
+     "#8e8d8c",
+     "그레이 체크"
+    ],
+    [
+     "#f1ead9",
+     "크림"
+    ],
+    [
+     "#1a1a1a",
+     "블랙"
+    ]
+   ],
+   "tags": [
+    "미니스커트",
+    "체크 스커트",
+    "롱 머플러",
+    "비니",
+    "여친룩"
+   ],
+   "model_spec": "모델 기준 166cm · 48kg · 상의 S / 하의 25",
+   "fit_notes": {
+    "pros": "크림 가디건에 그레이 체크 미니스커트·시어 타이즈를 매치해 귀엽고 단정한 겨울 여친룩을 만들었습니다. 롱 머플러와 블랙 비니가 목·머리를 따뜻하게 감싸 줍니다.",
+    "cons": "흰 크림 가디건은 때가 타기 쉬워 관리가 필요하고, 미니스커트는 시어 타이즈 대신 기모 타이즈로 보온을 보강하세요."
+   },
+   "style_note": "20대 여성. 종로 지하철 출구 계단에서 크림 램스울 가디건 안에 아이보리 니트를 입고, 그레이 체크 미니스커트·시어 타이즈·블랙 앵클부츠·그레이 롱 머플러·블랙 비니·블랙 숄더백으로 사랑스러운 겨울 여친룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 램스울 가디건 [오트밀]",
+     "color": "오트밀",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/4135914",
+     "exact_search_query": "무신사 스탠다드 우먼즈 램스울 가디건 오트밀",
+     "note": "이미지는 크림 캐시미어 가디건 — 실제 상품은 우먼즈 램스울 가디건 [오트밀] (후기 16개, 45% 27,390원)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "[플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리]",
+     "color": "아이보리",
+     "fit": "regular",
+     "est_price_krw": 109900,
+     "product_url": "https://www.musinsa.com/products/6604584",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 100 크루 넥 니트 아이보리",
+     "note": "이미지의 크림 이너 — 실제 상품은 [플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "델리센트",
+     "model_name": "셰퍼드 체크 미니 스커트 [GRAY]",
+     "color": "그레이",
+     "fit": "regular",
+     "est_price_krw": 67000,
+     "product_url": "https://www.musinsa.com/products/3584007",
+     "exact_search_query": "델리센트 셰퍼드 체크 미니 스커트 GRAY",
+     "note": "이미지는 그레이 체크 울 미니스커트 + 시어 블랙 타이즈 — 실제 상품은 델리센트 셰퍼드 체크 미니 스커트 [GRAY] · 후기 1개·평점 5.0, 60% 26,800원 · 타이즈는 [힛탠다드] 우먼즈 타이즈 [블랙](15,900원) 별매",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "라운드 스퀘어 앵클 부츠 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 159900,
+     "product_url": "https://www.musinsa.com/products/4438688",
+     "exact_search_query": "무신사 스탠다드 라운드 스퀘어 앵클 부츠 블랙",
+     "note": "이미지는 블랙 앵클부츠 — 실제 상품은 무신사 스탠다드 라운드 스퀘어 앵클 부츠 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "수아레",
+     "model_name": "캐시미어 100 데일리 머플러 - 6 COLOR",
+     "color": "라이트 그레이",
+     "fit": "regular",
+     "est_price_krw": 71000,
+     "product_url": "https://www.musinsa.com/products/5666648",
+     "exact_search_query": "수아레 캐시미어 100 데일리 머플러 - 6 COLOR",
+     "note": "이미지는 그레이 롱 머플러 + 블랙 비니 — 악세서리 슬롯은 수아레 캐시미어 100 데일리 머플러 [라이트 그레이] · 비니는 무신사 스탠다드 스포츠 웜 골지 비니 (3color, 22,900원) 별매",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "ASTER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/4438918",
+     "exact_search_query": "블루엘리펀트 ASTER black",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT ASTER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "STAND OIL (스탠드오일)",
+     "model_name": "Square Low Bag 스퀘어 로우백 / 블랙",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 106000,
+     "product_url": "https://www.29cm.co.kr/products/2833206",
+     "exact_search_query": "스탠드오일 스퀘어 로우백 블랙",
+     "note": "이미지는 블랙 숄더백 — 스탠드오일 Square Low Bag 스퀘어 로우백 / 블랙",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 스탠드오일(Stand Oil) Square Low Bag 스퀘어 로우백 / 블랙 - 모든 취향 곁에, 29CM"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 선샤인 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 165000,
+     "product_url": "https://www.tamburins.com/kr/item/12001681/",
+     "exact_search_query": "탬버린즈 퍼퓸 선샤인 50mL",
+     "note": "이미지에 향수 미노출 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 선샤인 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 3,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_m_07_minimal",
+   "title": "20대 남 · 망원 차콜 울 하프코트 미니멀",
+   "subtitle": "차콜 · 워시드 그레이 · 블랙",
+   "age_group": "20대",
+   "gender": "m",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_m_07_minimal.jpg",
+   "palette": [
+    [
+     "#34363b",
+     "차콜"
+    ],
+    [
+     "#75777b",
+     "워시드 그레이"
+    ],
+    [
+     "#111111",
+     "블랙"
+    ]
+   ],
+   "tags": [
+    "하프코트",
+    "배럴 데님",
+    "캐시미어 머플러",
+    "더비"
+   ],
+   "model_spec": "모델 기준 182cm · 71kg · 상의 L / 하의 31",
+   "fit_notes": {
+    "pros": "오버핏 차콜 울 하프코트가 어깨를 편안하게 감싸고, 워시드 그레이 배럴 데님과 블랙 더비 슈즈로 깔끔한 미니멀 실루엣을 만듭니다. 라이트 그레이 캐시미어 머플러가 포인트입니다.",
+    "cons": "오버핏 하프코트는 안에 두꺼운 니트를 입으면 더 커 보일 수 있어 슬림한 터틀넥을 추천하고, 배럴 데님은 허벅지 여유를 확인하세요."
+   },
+   "style_note": "20대 남성. 망원동 벽돌 골목에서 오버핏 차콜 캐시미어 발마칸 하프코트 안에 다크그레이 터틀넥을 입고, 워시드 그레이 배럴 다트 데님·블랙 더비 슈즈·라이트 그레이 캐시미어 머플러·블랙 숄더백으로 차분한 미니멀 겨울 코디를 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "마인드브릿지",
+     "model_name": "[ON]캐시미어 발마칸 오버핏 하프 코트 - 2color",
+     "color": "차콜(2color)",
+     "fit": "over",
+     "est_price_krw": 259000,
+     "product_url": "https://www.musinsa.com/products/4482786",
+     "exact_search_query": "마인드브릿지 ON캐시미어 발마칸 오버핏 하프 코트 - 2color",
+     "note": "이미지는 오버핏 차콜 울 하프코트 — 실제 상품은 마인드브릿지 [ON]캐시미어 발마칸 오버핏 하프 코트 - 2color · 후기 165개·평점 4.8, 31% 179,000원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "[프리미엄] 캐시미어 100 터틀 넥 니트 [다크 그레이]",
+     "color": "다크 그레이",
+     "fit": "regular",
+     "est_price_krw": 139900,
+     "product_url": "https://www.musinsa.com/products/3435623",
+     "exact_search_query": "무신사 스탠다드 캐시미어 100 터틀 넥 니트 다크 그레이",
+     "note": "이미지는 차콜 터틀넥 — 실제 상품은 [프리미엄] 캐시미어 100 터틀 넥 니트 [다크 그레이]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "트릴리온",
+     "model_name": "워시드 배럴 다트 데님 팬츠_4color",
+     "color": "4color(그레이 워시)",
+     "fit": "wide",
+     "est_price_krw": 50000,
+     "product_url": "https://www.musinsa.com/products/7281460",
+     "exact_search_query": "트릴리온 워시드 배럴 다트 데님 팬츠_4color",
+     "note": "이미지는 워시드 그레이 배럴 데님 — 실제 상품은 트릴리온 워시드 배럴 다트 데님 팬츠_4color · 후기 14개·평점 4.7, 30% 34,900원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "플레인 더비 슈즈 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 99900,
+     "product_url": "https://www.musinsa.com/products/2101924",
+     "exact_search_query": "무신사 스탠다드 플레인 더비 슈즈 블랙",
+     "note": "이미지는 블랙 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "수아레",
+     "model_name": "캐시미어 100 데일리 머플러 - 6 COLOR",
+     "color": "라이트 그레이",
+     "fit": "regular",
+     "est_price_krw": 71000,
+     "product_url": "https://www.musinsa.com/products/5666648",
+     "exact_search_query": "수아레 캐시미어 100 데일리 머플러 - 6 COLOR",
+     "note": "이미지는 그레이 캐시미어 머플러 — 실제 상품은 수아레 캐시미어 100 데일리 머플러 - 6 COLOR [라이트 그레이] · 후기 222개·평점 4.7, 16% 59,900원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "CLAUDE black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/6065164",
+     "exact_search_query": "블루엘리펀트 CLAUDE black 선글라스",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bag": {
+     "brand": "STAND OIL (스탠드오일)",
+     "model_name": "Square Low Bag 스퀘어 로우백 / 블랙",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 106000,
+     "product_url": "https://www.29cm.co.kr/products/2833206",
+     "exact_search_query": "스탠드오일 스퀘어 로우백 블랙",
+     "note": "이미지는 블랙 숄더백 — 스탠드오일 Square Low Bag 스퀘어 로우백 / 블랙",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 스탠드오일(Stand Oil) Square Low Bag 스퀘어 로우백 / 블랙 - 모든 취향 곁에, 29CM"
+    },
+    "perfume": {
+     "brand": "LE LABO (르 라보)",
+     "model_name": "어나더 13 오 드 퍼퓸 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 330000,
+     "product_url": "https://www.lelabofragrances.co.kr/another-13-747.html",
+     "exact_search_query": "르 라보 어나더 13 오 드 퍼퓸 50mL",
+     "note": "이미지에 향수 미노출 — 겨울 스트릿 잔향 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 어나더 13 |오 드 퍼퓸 | Le Labo Fragrances"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "베이식 이탈리안 레더 벨트_30mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/2584859",
+     "exact_search_query": "무신사 스탠다드 베이식 이탈리안 레더 벨트 30mm 블랙",
+     "note": "이미지에 벨트 미노출 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 2,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_m_08_daily",
+   "title": "30대 남 · 서울숲 시어링 자켓 데일리",
+   "subtitle": "초콜릿 스웨이드 · 생지 데님 · 탠",
+   "age_group": "30대",
+   "gender": "m",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_m_08_daily.jpg",
+   "palette": [
+    [
+     "#5b3a25",
+     "초콜릿 스웨이드"
+    ],
+    [
+     "#2b3a56",
+     "생지 데님"
+    ],
+    [
+     "#c8a277",
+     "탠"
+    ]
+   ],
+   "tags": [
+    "시어링 자켓",
+    "생지 데님",
+    "슬립온",
+    "비니"
+   ],
+   "model_spec": "모델 기준 180cm · 72kg · 상의 L / 하의 32",
+   "fit_notes": {
+    "pros": "초콜릿 스웨이드 시어링 자켓이 목까지 따뜻하게 감싸고, 셀비지 생지 데님·탠 스웨이드 슬립온으로 캐주얼하면서도 정돈된 인상을 줍니다. 블랙 비니가 겨울 산책에 잘 어울립니다.",
+    "cons": "스웨이드·시어링 소재는 눈·비에 젖으면 손상될 수 있어 방수 스프레이를 챙기고, 생지 데님은 첫 물빠짐에 주의하세요."
+   },
+   "style_note": "30대 남성. 서울숲 산책로에서 초콜릿 스웨이드 시어링 자켓 안에 크림 케이블 니트를 입고, 딥 인디고 셀비지 생지 데님·탠 스웨이드 슬립온·블랙 골지 비니·블랙 크로스백으로 편안한 겨울 데일리 룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "배드블러드",
+     "model_name": "바이퍼21 시어링 무스탕 봄버 자켓 - 워시드브라운",
+     "color": "워시드 브라운",
+     "fit": "over",
+     "est_price_krw": 296000,
+     "product_url": "https://www.musinsa.com/products/5662223",
+     "exact_search_query": "배드블러드 바이퍼21 시어링 무스탕 봄버 자켓 - 워시드브라운",
+     "note": "이미지는 크림 시어링 카라 초콜릿 스웨이드 자켓 — 실제 상품은 배드블러드 바이퍼21 시어링 무스탕 봄버 자켓 - 워시드브라운 · 후기 8개·평점 4.6, 20% 236,800원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "케이블 크루 넥 니트 [크림]",
+     "color": "크림",
+     "fit": "regular",
+     "est_price_krw": 79900,
+     "product_url": "https://www.musinsa.com/products/2815343",
+     "exact_search_query": "무신사 스탠다드 케이블 크루 넥 니트 크림",
+     "note": "이미지의 크림 니트 — 무신사 스탠다드 케이블 크루 넥 니트 [크림]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "무신사 스탠다드",
+     "model_name": "셀비지 스트레이트 데님 팬츠 [딥 인디고]",
+     "color": "딥 인디고",
+     "fit": "regular",
+     "est_price_krw": 89900,
+     "product_url": "https://www.musinsa.com/products/3779117",
+     "exact_search_query": "무신사 스탠다드 셀비지 스트레이트 데님 팬츠 딥 인디고",
+     "note": "이미지는 생지 데님 — 실제 상품은 무신사 스탠다드 셀비지 스트레이트 데님 팬츠 [딥 인디고] · 후기 274개·평점 4.7, 30% 62,890원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "비에스큐티바이클래시",
+     "model_name": "GO88 치켄 4CM 데저트 스웨이드 미니멀 슬립온",
+     "color": "데저트(탠)",
+     "fit": "regular",
+     "est_price_krw": 99800,
+     "product_url": "https://www.musinsa.com/products/5298136",
+     "exact_search_query": "비에스큐티바이클래시 GO88 치켄 4CM 데저트 스웨이드 미니멀 슬립온",
+     "note": "이미지는 탠 스웨이드 슬립온 — 실제 상품은 비에스큐티바이클래시 GO88 치켄 4CM 데저트 스웨이드 미니멀 슬립온 · 후기 12개·평점 4.8, 31% 69,310원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "accessory": {
+     "brand": "무신사 스탠다드 스포츠",
+     "model_name": "웜 골지 비니 (3color)",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 22900,
+     "product_url": "https://www.musinsa.com/products/6277399",
+     "exact_search_query": "무신사 스탠다드 스포츠 웜 골지 비니 (3color)",
+     "note": "이미지와 같은 블랙 골지 비니 — 무신사 스탠다드 스포츠 웜 골지 비니 (3color) · 후기 11개·평점 5.0, 22,900원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "ASTER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/4438918",
+     "exact_search_query": "블루엘리펀트 ASTER black",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT ASTER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "OSOI (오소이)",
+     "model_name": "TONI MINI [BLACK]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 299000,
+     "product_url": "https://www.musinsa.com/products/3380506",
+     "exact_search_query": "오소이 TONI MINI BLACK",
+     "note": "이미지는 블랙 크로스백 — 실제 상품은 오소이 TONI MINI [BLACK]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "perfume": {
+     "brand": "LE LABO (르 라보)",
+     "model_name": "상탈 33 오 드 퍼퓸 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 330000,
+     "product_url": "https://www.lelabofragrances.co.kr/santal-33-987.html",
+     "exact_search_query": "르 라보 상탈 33 오 드 퍼퓸 50mL",
+     "note": "이미지에 향수 미노출 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 상탈 33 | 오 드 퍼퓸 | Le Labo Fragrances"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "베이식 이탈리안 레더 벨트_30mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/2584859",
+     "exact_search_query": "무신사 스탠다드 베이식 이탈리안 레더 벨트 30mm 블랙",
+     "note": "이미지에 벨트 미노출 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 2,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_m_09_bf",
+   "title": "20대 남 · 이태원 레더 자켓 남친룩",
+   "subtitle": "브라운 레더 · 그레이 후드 · 워시드 블랙",
+   "age_group": "20대",
+   "gender": "m",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_m_09_bf.jpg",
+   "palette": [
+    [
+     "#6c3b22",
+     "브라운 레더"
+    ],
+    [
+     "#8d8f93",
+     "그레이 후드"
+    ],
+    [
+     "#232427",
+     "워시드 블랙"
+    ]
+   ],
+   "tags": [
+    "레더 자켓",
+    "후드",
+    "워시드 데님",
+    "로퍼",
+    "남친룩"
+   ],
+   "model_spec": "모델 기준 181cm · 70kg · 상의 L / 하의 31",
+   "fit_notes": {
+    "pros": "빈티지 브라운 레더 자켓 안에 그레이 후드를 레이어드해 거칠면서도 부드러운 남친룩을 만들었습니다. 워시드 블랙 데님·블랙 페니 로퍼가 다리를 길어 보이게 정리해 줍니다.",
+    "cons": "레더 자켓은 얇은 이너와 레이어드해야 어깨가 답답하지 않고, 빈티지 워싱 데님은 물빠짐·이염에 주의하세요."
+   },
+   "style_note": "20대 남성. 이태원 골목 블루아워에 빈티지 브라운 레더 자켓 안에 그레이 오버사이즈 후드를 입고, 워시드 블랙 와이드 데님·블랙 페니 로퍼·차콜 니트 머플러로 빈티지한 겨울 남친룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "오우사",
+     "model_name": "빈티지 핀턱 레더 자켓 - 브라운",
+     "color": "브라운",
+     "fit": "regular",
+     "est_price_krw": 130000,
+     "product_url": "https://www.musinsa.com/products/7189091",
+     "exact_search_query": "오우사 빈티지 핀턱 레더 자켓 - 브라운",
+     "note": "이미지와 같은 빈티지 브라운 레더 자켓 — 오우사 빈티지 핀턱 레더 자켓 - 브라운 · 후기 6개·평점 4.7, 130,000원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "헤비웨이트 오버사이즈 후디드 스웨트셔츠 [멜란지 라이트 그레이]",
+     "color": "멜란지 라이트 그레이",
+     "fit": "over",
+     "est_price_krw": 55900,
+     "product_url": "https://www.musinsa.com/products/1803496",
+     "exact_search_query": "무신사 스탠다드 헤비웨이트 오버사이즈 후디드 스웨트셔츠 멜란지 라이트 그레이",
+     "note": "이미지는 그레이 후드 — 실제 상품은 헤비웨이트 오버사이즈 후디드 스웨트셔츠 [멜란지 라이트 그레이]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "세터",
+     "model_name": "브루클린 뉴트로 와이드 워시드 데님 팬츠 뉴트로 블랙",
+     "color": "뉴트로 블랙",
+     "fit": "wide",
+     "est_price_krw": 159000,
+     "product_url": "https://www.musinsa.com/products/2683542",
+     "exact_search_query": "세터 브루클린 뉴트로 와이드 워시드 데님 팬츠 뉴트로 블랙",
+     "note": "이미지는 워시드 블랙 데님 — 실제 상품은 세터 브루클린 뉴트로 와이드 워시드 데님 팬츠 뉴트로 블랙 · 후기 1,217개·평점 4.9, 69% 49,000원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "마이애미프로젝트",
+     "model_name": "0891 코즈웨이 베이직 페니 로퍼 밴타블랙",
+     "color": "밴타블랙",
+     "fit": "regular",
+     "est_price_krw": 100000,
+     "product_url": "https://www.musinsa.com/products/1021359",
+     "exact_search_query": "마이애미프로젝트 0891 코즈웨이 베이직 페니 로퍼 밴타블랙",
+     "note": "이미지는 블랙 페니 로퍼 — 실제 상품은 마이애미프로젝트 0891 코즈웨이 베이직 페니 로퍼 밴타블랙 · 후기 5,858개·평점 4.8, 10% 90,000원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "accessory": {
+     "brand": "수아레",
+     "model_name": "캐시미어 100 데일리 머플러 - 6 COLOR",
+     "color": "라이트 그레이",
+     "fit": "regular",
+     "est_price_krw": 71000,
+     "product_url": "https://www.musinsa.com/products/5666648",
+     "exact_search_query": "수아레 캐시미어 100 데일리 머플러 - 6 COLOR",
+     "note": "이미지는 차콜 니트 머플러 — 실제 상품은 수아레 캐시미어 100 데일리 머플러 - 6 COLOR [라이트 그레이]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "CLAUDE black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/6065164",
+     "exact_search_query": "블루엘리펀트 CLAUDE black 선글라스",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bag": {
+     "brand": "STAND OIL (스탠드오일)",
+     "model_name": "Oblong bag 오블롱백 / 블랙",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 119000,
+     "product_url": "https://www.29cm.co.kr/products/2422331",
+     "exact_search_query": "스탠드오일 오블롱백 블랙",
+     "note": "이미지에 가방 미노출 — 스탠드오일 Oblong bag 오블롱백 / 블랙 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 스탠드오일(Stand Oil) Oblong bag 오블롱백 / 블랙 - 모든 취향 곁에, 29CM"
+    },
+    "perfume": {
+     "brand": "LE LABO (르 라보)",
+     "model_name": "상탈 33 오 드 퍼퓸 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 330000,
+     "product_url": "https://www.lelabofragrances.co.kr/santal-33-987.html",
+     "exact_search_query": "르 라보 상탈 33 오 드 퍼퓸 50mL",
+     "note": "이미지에 향수 미노출 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 상탈 33 | 오 드 퍼퓸 | Le Labo Fragrances"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "베이식 이탈리안 레더 벨트_30mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/2584859",
+     "exact_search_query": "무신사 스탠다드 베이식 이탈리안 레더 벨트 30mm 블랙",
+     "note": "이미지에 벨트 미노출 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 2,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v6_m_10_business",
+   "title": "40대 남 · 여의도 카멜 하프코트 비즈니스",
+   "subtitle": "카멜 · 블랙 터틀넥 · 다크 브라운",
+   "age_group": "40대+",
+   "gender": "m",
+   "season": "fw",
+   "image": "/assets/lookbook/v6_m_10_business.jpg",
+   "palette": [
+    [
+     "#b08a5e",
+     "카멜"
+    ],
+    [
+     "#161616",
+     "블랙"
+    ],
+    [
+     "#4a3628",
+     "다크 브라운"
+    ]
+   ],
+   "tags": [
+    "하프코트",
+    "터틀넥",
+    "울 슬랙스",
+    "숄더백"
+   ],
+   "model_spec": "모델 기준 178cm · 74kg · 상의 L / 하의 32",
+   "fit_notes": {
+    "pros": "카멜 오버핏 울 하프코트가 차분한 인상을 주고, 블랙 터틀넥·차콜 울 슬랙스로 단정하게 정리됩니다. 다크 브라운 숄더백이 가을·겨울 출근과 산책 모두에 어울립니다.",
+    "cons": "카멜 코트는 때가 타기 쉬워 드라이클리닝으로 관리하고, 오버핏 하프코트는 팔 길이·기장을 반드시 실측으로 확인하세요."
+   },
+   "style_note": "40대 남성. 여의도 한강공원 산책로에서 카멜 오버핏 울 하프코트 안에 블랙 터틀넥을 입고, 차콜 그레이 울 테이퍼드 슬랙스·블랙 더비 슈즈·다크 브라운 숄더백·가죽시계로 차분한 겨울 비즈니스 룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "210에디트",
+     "model_name": "남성 발마칸 롱코트_ZD4CT010_CAM",
+     "color": "카멜",
+     "fit": "regular",
+     "est_price_krw": 399000,
+     "product_url": "https://www.musinsa.com/products/3651739",
+     "exact_search_query": "210에디트 남성 발마칸 롱코트_ZD4CT010_CAM",
+     "note": "이미지는 카멜 오버핏 울 하프코트 — 실제 상품은 210에디트 남성 발마칸 롱코트_ZD4CT010_CAM [카멜] · 후기 21개·평점 5.0, 58% 169,000원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "캐시미어 블렌드 터틀 넥 니트 [블랙]",
+     "color": "블랙",
+     "fit": "slim",
+     "est_price_krw": 51900,
+     "product_url": "https://www.musinsa.com/products/1131993",
+     "exact_search_query": "무신사 스탠다드 캐시미어 블렌드 터틀 넥 니트 블랙",
+     "note": "이미지는 블랙 터틀넥 — 캐시미어 블렌드 터틀 넥 니트 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "무신사 스탠다드",
+     "model_name": "[이도현 PICK] 울 블렌드 트래디셔널 원 턱 테이퍼드 슬랙스 [차콜 그레이]",
+     "color": "차콜 그레이",
+     "fit": "regular",
+     "est_price_krw": 79900,
+     "product_url": "https://www.musinsa.com/products/5205803",
+     "exact_search_query": "무신사 스탠다드 이도현 PICK 울 블렌드 트래디셔널 원 턱 테이퍼드 슬랙스 차콜 그레이",
+     "note": "이미지는 차콜 그레이 울 슬랙스 — 실제 상품은 무신사 스탠다드 [이도현 PICK] 울 블렌드 트래디셔널 원 턱 테이퍼드 슬랙스 [차콜 그레이] · 후기 128개·평점 4.8, 19% 64,990원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "플레인 더비 슈즈 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 99900,
+     "product_url": "https://www.musinsa.com/products/2101924",
+     "exact_search_query": "무신사 스탠다드 플레인 더비 슈즈 블랙",
+     "note": "이미지는 블랙 레더 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "TISSOT (티쏘)",
+     "model_name": "르로끌 파워매틱 80 남성 가죽시계 T006.407.16.033.00",
+     "color": "화이트 다이얼/소가죽 스트랩",
+     "fit": "regular",
+     "est_price_krw": 1009000,
+     "product_url": "https://www.wconcept.co.kr/Product/301341785",
+     "exact_search_query": "티쏘 르로끌 파워매틱 80 T006.407.16.033.00",
+     "note": "이미지에 시계 미노출 — 40대 비즈니스용 가죽시계 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 본문에서 모델명 'T006.407' 확인"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "CLAUDE black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/6065164",
+     "exact_search_query": "블루엘리펀트 CLAUDE black 선글라스",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bag": {
+     "brand": "STAND OIL (스탠드오일)",
+     "model_name": "Oblong bag 오블롱백 / 마론",
+     "color": "마론",
+     "fit": "regular",
+     "est_price_krw": 119000,
+     "product_url": "https://www.29cm.co.kr/products/2422337",
+     "exact_search_query": "스탠드오일 Oblong bag 오블롱백 마론",
+     "note": "이미지는 다크 브라운 숄더백 — 실제 상품은 스탠드오일 Oblong bag 오블롱백 / 마론",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 스탠드오일(Stand Oil) Oblong bag 오블롱백 / 마론 - 모든 취향 곁에, 29CM"
+    },
+    "perfume": {
+     "brand": "AESOP (이솝)",
+     "model_name": "마라케시 인텐스 오 드 퍼퓸 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 225000,
+     "product_url": "https://kr.aesop.com/kr/fragrance/woody/marrakech-intense-eau-de-parfum/FR21.html",
+     "exact_search_query": "이솝 마라케시 인텐스 오 드 퍼퓸 50mL",
+     "note": "이미지에 향수 미노출 — 우디 잔향 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 마라케시 인텐스 오 드 퍼퓸 | Aesop 대한민국"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD",
+     "model_name": "베이식 이탈리안 레더 벨트_30mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/2584859",
+     "exact_search_query": "무신사 스탠다드 베이식 이탈리안 레더 벨트 30mm 블랙",
+     "note": "이미지에 벨트 미노출 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 3,
+   "notes": "Phase 6 (v6 10컷 · 2026-12-27) 룩 — 예상가는 2026-12-27 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
   {
    "id": "t26_f_01_street",
    "title": "20대 여 · 성수 글로시 크롭 푸퍼 데일리",
