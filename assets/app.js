@@ -670,6 +670,7 @@
   let CATALOG_META = null;
   let profile = defaultProfile();
   let conceptFilter = 'all';
+  let keywordFilter = '';
   let drawerId = null;
   let optionalPrefs = sanitizeOptional(null);
 
@@ -728,9 +729,44 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=11'; /* Phase 5 룩북 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=12'; /* Phase 5.1 룩북 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
+    l._hay = buildLookHaystack(l);
     return l;
+  }
+
+  /* ── 키워드 검색 (브랜드명 · 아이템명 · 룩 제목 · 컬러 · 태그) ── */
+  function normSearch(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s\u00b7\u2022,\/]+/g, '');
+  }
+  function buildLookHaystack(l) {
+    const parts = [l.title, l.subtitle, l.id, GENDER_FULL[l.gender] || '', AGE_LABEL[l.ageKey] || ''];
+    (l.concepts || []).forEach(function (c) { if (CONCEPT_LABEL[c]) parts.push(CONCEPT_LABEL[c]); });
+    if (Array.isArray(l.tags)) l.tags.forEach(function (t) { parts.push(t); });
+    if (Array.isArray(l.palette)) l.palette.forEach(function (p) { if (p && p[1]) parts.push(p[1]); });
+    const items = l.items || {};
+    Object.keys(items).forEach(function (k) {
+      const it = items[k];
+      if (!it) return;
+      parts.push(it.brand || '', it.model_name || '', it.color || '');
+    });
+    return normSearch(parts.join(' '));
+  }
+  function keywordTokens() {
+    return String(keywordFilter || '').toLowerCase().split(/\s+/).map(function (t) { return t.replace(/[\u00b7\u2022,\/]+/g, ''); }).filter(Boolean);
+  }
+  function syncSearchUI() {
+    const input = document.getElementById('look-search');
+    const clear = document.getElementById('look-search-clear');
+    if (input && input.value !== keywordFilter) input.value = keywordFilter;
+    if (clear) clear.hidden = !keywordFilter;
+    const box = input && input.closest ? input.closest('.search-box') : null;
+    if (box) box.classList.toggle('has-value', !!keywordFilter);
+  }
+  function setKeyword(v) {
+    keywordFilter = String(v == null ? '' : v).slice(0, 40);
+    syncSearchUI();
+    renderGallery();
   }
   function findLook(id) {
     for (let i = 0; i < LOOKS.length; i++) if (LOOKS[i].id === id) return LOOKS[i];
@@ -782,10 +818,15 @@
     return { gender: profile.g === 'u' ? 'all' : profile.g, age: profile.age, concept: conceptFilter };
   }
   function filteredLooks() {
+    const toks = keywordTokens();
     return LOOKS.filter(function (l) {
       if (profile.g !== 'u' && l.gender !== profile.g) return false;
       if (profile.age !== 'all' && l.ageKey !== profile.age) return false;
       if (conceptFilter !== 'all' && l.concepts.indexOf(conceptFilter) === -1) return false;
+      if (toks.length) {
+        const hay = l._hay || '';
+        for (let i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) === -1) return false;
+      }
       return true;
     });
   }
@@ -892,7 +933,7 @@
     if (!grid) return;
     const list = filteredLooks();
     if (!list.length) {
-      grid.innerHTML = '<p class="look-empty" role="status">조건에 맞는 룩이 없어요.<br>성별 · 연령 · 컨셉 필터를 바꿔 보세요.</p>';
+      grid.innerHTML = '<p class="look-empty" role="status">조건에 맞는 룩이 없어요.<br>검색어나 성별 · 연령 · 컨셉 필터를 바꿔 보세요.</p>';
     } else {
       grid.innerHTML = list.map(function (l) {
         const alt = l.title + ' — ' + (l.subtitle || '') + ' (AI 스타일 참고 이미지)';
@@ -1483,6 +1524,28 @@
       b.addEventListener('click', function () { setFilter(b.getAttribute('data-fk'), b.getAttribute('data-fv')); });
     });
 
+    /* 키워드 검색창 — 입력 즉시 실시간 필터 · × 지우기 · ESC 초기화 */
+    const search = document.getElementById('look-search');
+    const searchClear = document.getElementById('look-search-clear');
+    if (search) {
+      search.addEventListener('input', function () {
+        keywordFilter = search.value.slice(0, 40);
+        syncSearchUI();
+        renderGallery();
+      });
+      search.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && search.value) { ev.preventDefault(); ev.stopPropagation(); setKeyword(''); }
+        else if (ev.key === 'Enter') { ev.preventDefault(); }
+      });
+    }
+    if (searchClear) {
+      searchClear.addEventListener('click', function () {
+        setKeyword('');
+        if (search) search.focus();
+      });
+    }
+    syncSearchUI();
+
     /* 인라인 내 정보 바 — 성별·연령 변경은 갤러리 필터와 즉시 동기화 */
     const info = document.getElementById('info-form');
     if (info) {
@@ -1610,7 +1673,8 @@
     syncSiteUrl();
     if (!D) return; /* 부가 페이지 */
     if (!document.getElementById('look-grid')) return;
-    loadTrends().then(loadCatalog).then(initV3).catch(function () {
+    loadTrends().then(loadCatalog).then(initV3).catch(function (err) {
+      if (window.console && console.error) console.error('yozm init failed:', err);
       const grid = document.getElementById('look-grid');
       if (grid) grid.innerHTML = '<p class="look-empty" role="status">룩북을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';
       const cnt = document.getElementById('look-count');
@@ -1641,6 +1705,8 @@
     setProfile: function (p) { commitProfile(Object.assign({}, profile, p)); },
     getFilters: filterState,
     setFilter: setFilter,
+    getKeyword: function () { return keywordFilter; },
+    setKeyword: setKeyword,
     getOptionalPrefs: function () { return Object.assign({}, optionalPrefs); },
     setOptional: function (k, on) { if (OPTIONAL_KEYS.indexOf(k) !== -1) { optionalPrefs[k] = !!on; saveOptional(); } },
     sizesForLook: sizesForLook,

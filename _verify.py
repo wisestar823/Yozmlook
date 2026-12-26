@@ -12,7 +12,8 @@
   7) 10대 룩 선택 5종 전부 활성 · 키즈 20룩은 선글라스·벨트 해당 없음(null) 유지 · 키즈 외 100룩 선택 5종 활성
   8) 120룩 × 1040개 상품 전수: primary = catalog product_url 원문(없으면 무신사 검색) → 실제 후기 보기(#reviews / 검색 후기) → 쿠팡 검색(항상 맨 뒤)
   9) 모바일 드로어 · 닫기 3종 · 사이즈 재계산 · 엔진 전수 (120룩)
- 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 120컷 800×1000 · ?v=11 · 키즈 20룩 · (성별×컨셉) 62/58 실제 집계 · ?v=11 · robots.txt 보존
+ 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 120컷 800×1000 · ?v=12 · 키즈 20룩 · (성별×컨셉) 62/58 실제 집계 · ?v=12 · robots.txt 보존
+ 11) 키워드 검색창: 브랜드명·아이템명·룩 제목·컬러·태그 실시간 검색 · 필터(성별·연령·컨셉) AND 결합 · × 지우기 · ESC 초기화 · 빈 결과 안내 · 모바일 반응형
 """
 import json
 import os
@@ -110,6 +111,44 @@ def ids_for(gender=None, age=None, concept=None):
         if concept and concept not in _l["_concepts"]:
             continue
         out.append(_l["id"])
+    return out
+
+
+# ── 키워드 검색 기대값 (app.js buildLookHaystack / keywordTokens 미러) ──
+SEARCH_GENDER_LABEL = {"m": "남성", "f": "여성", "u": "전체"}
+SEARCH_AGE_LABEL = {"all": "전체", "kids": "키즈", "10": "10대 (15세~)", "20": "20대", "30": "30대", "40": "40대+"}
+SEARCH_CONCEPT_LABEL = {"daily": "데일리", "minimal": "미니멀", "business": "비즈니스", "classic": "클래식", "gf": "여친룩", "bf": "남친룩"}
+
+
+def norm_search(s):
+    return re.sub(r"[\s·•,/]+", "", str(s if s is not None else "").lower())
+
+
+def look_hay(l):
+    parts = [l.get("title", ""), l.get("subtitle", ""), l.get("id", ""),
+             SEARCH_GENDER_LABEL.get(l.get("gender"), ""), SEARCH_AGE_LABEL.get(l.get("_age", "all"), "")]
+    parts += [SEARCH_CONCEPT_LABEL.get(c, "") for c in l.get("_concepts", [])]
+    parts += list(l.get("tags") or [])
+    parts += [p[1] for p in (l.get("palette") or []) if len(p) > 1 and p[1]]
+    for it in (l.get("items") or {}).values():
+        if it:
+            parts += [it.get("brand", ""), it.get("model_name", ""), it.get("color", "")]
+    return norm_search(" ".join(parts))
+
+
+def ids_for_search(q, gender=None, age=None, concept=None):
+    toks = [re.sub(r"[·•,/]+", "", t) for t in re.split(r"\s+", q.strip().lower()) if t]
+    out = []
+    for _l in CATALOG["looks"]:
+        if gender and _l["gender"] != gender:
+            continue
+        if age and _l["_age"] != age:
+            continue
+        if concept and concept not in _l["_concepts"]:
+            continue
+        h = look_hay(_l)
+        if all(t in h for t in toks):
+            out.append(_l["id"])
     return out
 
 
@@ -313,7 +352,7 @@ def reset_filters(page):
 
 
 def main():
-    report = {"pages": {}, "fold": {}, "filters": {}, "infobar": {}, "drawer": {}, "checkboxes": {}, "belt_null": {}, "bag": {}, "all_looks": {}, "buy_order": {}, "mobile_drawer": {}, "mobile_bag": {}, "support": {}, "static": {}, "failures": []}
+    report = {"pages": {}, "fold": {}, "filters": {}, "search": {}, "infobar": {}, "drawer": {}, "checkboxes": {}, "belt_null": {}, "bag": {}, "all_looks": {}, "buy_order": {}, "mobile_drawer": {}, "mobile_bag": {}, "support": {}, "static": {}, "failures": []}
     fails = report["failures"]
 
     with sync_playwright() as p:
@@ -442,6 +481,72 @@ def main():
             page.wait_for_timeout(150)
             after = page.evaluate("() => document.querySelectorAll('#look-grid .look-card').length")
             flt["reset_all"] = {"ok": after == N_LOOKS, "count": after}
+
+            # 키워드 검색창 — 실시간 · 브랜드/아이템/제목/컬러/태그 · 필터 AND · × 지우기 · ESC
+            probe_search = """() => {
+              const i = document.getElementById('look-search');
+              const c = document.getElementById('look-search-clear');
+              const s = document.querySelector('.search-box');
+              if (!i || !s) return { exists: false };
+              const ir = i.getBoundingClientRect(), sr = s.getBoundingClientRect();
+              return {
+                exists: true, value: i.value, clearHidden: c ? c.hidden : null,
+                boxW: Math.round(sr.width), boxH: Math.round(sr.height), inputW: Math.round(ir.width), inputH: Math.round(ir.height),
+                ids: Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id),
+                countLabel: document.getElementById('look-count').textContent,
+                empty: document.querySelectorAll('#look-grid .look-empty').length,
+                overlapRight: Math.round(sr.right - document.querySelector('.filter-bar').getBoundingClientRect().right),
+                overflow: document.documentElement.scrollWidth - window.innerWidth
+              };
+            }"""
+            sq = {}
+            base = page.evaluate(probe_search)
+            sq["base"] = {"ok": bool(base.get("exists") and base["boxW"] >= 150 and base["boxH"] >= 28 and base["clearHidden"] is True and base["overflow"] <= 0 and base["inputW"] >= 120 and base["ids"] == CATALOG_ORDER and base["overlapRight"] <= 0), **{k: base.get(k) for k in ("boxW", "boxH", "inputW", "inputH", "clearHidden", "overflow", "overlapRight")}}
+            for q in ("패딩", "무신사 스탠다드", "버건디", "데님", "와이드", "zz없는검색어"):
+                exp_ids = ids_for_search(q)
+                page.fill('#look-search', q)
+                page.wait_for_timeout(140)
+                r = page.evaluate(probe_search)
+                ok = (r["ids"] == exp_ids and r["value"] == q and r["clearHidden"] is False
+                      and r["countLabel"].startswith(str(len(exp_ids))) and r["overflow"] <= 0
+                      and ((r["empty"] == 1) == (len(exp_ids) == 0)) and r["overlapRight"] <= 0)
+                sq["q_" + q] = {"ok": bool(ok), "count": len(r["ids"]), "exp": len(exp_ids), "label": r["countLabel"], "empty": r["empty"]}
+            page.fill('#look-search', '')
+            page.wait_for_timeout(100)
+            # 필터 AND 결합: 여성 + 검색어
+            page.locator('.pill[data-fk="gender"][data-fv="f"]').click()
+            page.wait_for_timeout(120)
+            page.fill('#look-search', '패딩')
+            page.wait_for_timeout(140)
+            r = page.evaluate(probe_search)
+            exp_ids = ids_for_search("패딩", gender="f")
+            sq["and_f_padding"] = {"ok": bool(r["ids"] == exp_ids and 0 < len(exp_ids) < len(ids_for_search("패딩")) and r["overflow"] <= 0), "count": len(r["ids"]), "exp": len(exp_ids)}
+            # 연령·컨셉 AND 결합: 20대 + 여성 + '데님'
+            page.locator('.pill[data-fk="age"][data-fv="20"]').click()
+            page.wait_for_timeout(120)
+            page.fill('#look-search', '데님')
+            page.wait_for_timeout(140)
+            r = page.evaluate(probe_search)
+            exp_ids = ids_for_search("데님", gender="f", age="20")
+            sq["and_f_20_denim"] = {"ok": bool(r["ids"] == exp_ids and len(exp_ids) >= 1 and r["overflow"] <= 0), "count": len(r["ids"]), "exp": len(exp_ids)}
+            # × 지우기 버튼 — 검색어만 지우고 필터(여성·20대)는 유지
+            page.locator('#look-search-clear').click()
+            page.wait_for_timeout(140)
+            r = page.evaluate(probe_search)
+            sq["clear_btn"] = {"ok": bool(r["value"] == "" and r["clearHidden"] is True and r["ids"] == ids_for("f", "20") and r["countLabel"].startswith(str(len(ids_for("f", "20"))))), "count": len(r["ids"]), "value": r["value"]}
+            # ESC 초기화 — 검색어만 지우고 필터 유지
+            page.fill('#look-search', '패딩')
+            page.wait_for_timeout(100)
+            page.locator('#look-search').press('Escape')
+            page.wait_for_timeout(140)
+            r = page.evaluate(probe_search)
+            sq["esc_clear"] = {"ok": bool(r["value"] == "" and r["clearHidden"] is True and r["ids"] == ids_for("f", "20")), "count": len(r["ids"])}
+            reset_filters(page)
+            page.wait_for_timeout(120)
+            r = page.evaluate(probe_search)
+            sq["reset_all_after"] = {"ok": bool(r["ids"] == CATALOG_ORDER and r["value"] == "" and r["clearHidden"] is True and r["countLabel"].startswith(str(N_LOOKS))), "count": len(r["ids"])}
+            report["search"][vp_name] = sq
+            flt["search_all"] = {"ok": all(v["ok"] for v in sq.values()), "failed": [k for k, v in sq.items() if not v["ok"]]}
             report["filters"][vp_name] = flt
             ctx.close()
 
@@ -1053,8 +1158,11 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v11_all_html": all(all("?v=11" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10) for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=11" in index_html,
+        "v12_all_html": all(all("?v=12" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11) for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=12" in index_html,
+        "search_box_html": ('class="search-box"' in index_html and 'id="look-search"' in index_html and 'id="look-search-clear"' in index_html),
+        "search_css": ".search-box" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
+        "search_js": "keywordTokens" in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read(),
         "counter_qa_skip": ("navigator.webdriver" in counter_js and "qa=1" in counter_js and "yozm.ignore_count" in counter_js and "testVisit" in counter_js),
     }
     static["catalog"] = {
@@ -1089,6 +1197,10 @@ def main():
         for code, v in fl.items():
             if not v.get("ok"):
                 fails.append("filter %s %s -> %s" % (vp_name, code, v))
+    for vp_name, sq in report["search"].items():
+        for code, v in sq.items():
+            if not v.get("ok"):
+                fails.append("search %s %s -> %s" % (vp_name, code, v))
     for name in ("infobar",):
         if not report[name].get("ok") or report[name].get("errors"):
             fails.append(name + " " + json.dumps({k: v for k, v in report[name].items() if k != "errors"}, ensure_ascii=False)[:600] + " err=" + str(report[name].get("errors")))
@@ -1147,6 +1259,9 @@ def main():
     for vp_name, fl in report["filters"].items():
         for code, v in fl.items():
             print(("OK  " if v["ok"] else "FAIL"), vp_name, code, {k: v[k] for k in v if k not in ("ok", "ids", "genders", "ages", "concepts")}, v.get("ids", ""))
+    print("=== SEARCH ===")
+    for vp_name, sq in report["search"].items():
+        print(vp_name, {k: ("OK" if v["ok"] else "FAIL", {kk: vv for kk, vv in v.items() if kk != "ok"}) for k, v in sq.items()})
     print("=== INFOBAR ===")
     print(" ok=", report["infobar"]["ok"], "radio_f=", report["infobar"]["radio_f"], "age_20_f=", report["infobar"]["age_20_f"], "saved=", report["infobar"]["profile_saved"], "my=", report["infobar"]["my_size_line"], "reload=", report["infobar"]["after_reload"], "restored=", report["infobar"]["restored_count"])
     print("=== DRAWER ===")
