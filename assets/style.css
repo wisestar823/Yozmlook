@@ -636,3 +636,89 @@ table.data td { color: var(--ink-2); }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ───────── v4.5 비공개 문의게시판 (/inquiry/ · /inquiry/admin/) ───────── */
+.inq-wrap { max-width: 1120px; padding-bottom: 56px; }
+.inq-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 26px; padding-top: 24px; align-items: start; }
+.inq-card { border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px 24px; background: #fff; min-width: 0; }
+.inq-card + .inq-card { margin-top: 20px; }
+.inq-card h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.inq-form { display: grid; gap: 14px; }
+.inq-field { display: grid; gap: 6px; min-width: 0; }
+.inq-field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.inq-field label em { font-style: normal; font-weight: 400; color: var(--muted); margin-left: 4px; font-size: 11px; }
+.inq-field input[type="text"],
+.inq-field input[type="password"],
+.inq-field select,
+.inq-field textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: var(--r); background: #fff; color: var(--ink);
+  font: inherit; font-size: 13px; padding: 9px 11px; line-height: 1.55; transition: border-color .15s;
+}
+.inq-field textarea { resize: vertical; min-height: 150px; }
+.inq-field input:focus, .inq-field select:focus, .inq-field textarea:focus { outline: none; border-color: var(--ink); }
+.inq-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.inq-agree { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.inq-agree input { margin-top: 3px; width: 15px; height: 15px; accent-color: var(--ink); flex: none; }
+.inq-agree a { text-decoration: underline; text-underline-offset: 2px; }
+.inq-error { font-size: 12px; color: #b00020; line-height: 1.5; word-break: keep-all; }
+.inq-submit, .inq-check-btn { justify-self: start; cursor: pointer; font-family: inherit; }
+.inq-submit:disabled, .inq-check-btn:disabled { opacity: .55; cursor: default; }
+.inq-result { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--ink); border-radius: var(--r); font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.inq-result strong { color: var(--ink); }
+.inq-result .inq-no { display: inline-block; margin: 0 3px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.inq-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.inq-list-head h2 { margin: 0; }
+.inq-refresh { height: 26px; padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 11px; cursor: pointer; flex: none; }
+.inq-refresh:hover { border-color: var(--ink); }
+.inq-list { list-style: none; display: grid; gap: 6px; }
+.inq-item-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; color: inherit; cursor: pointer; font: inherit; }
+.inq-item-btn:hover { border-color: var(--ink); }
+.inq-lock { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.inq-meta { grid-column: 1; font-size: 11px; color: var(--muted); }
+.inq-status { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: var(--r-pill); border: 1px solid var(--line); white-space: nowrap; }
+.inq-status.is-waiting { background: var(--surface); color: var(--ink-2); }
+.inq-status.is-answered { background: var(--ink); border-color: var(--ink); color: #fff; }
+.inq-empty { padding: 22px 8px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.inq-note { margin-top: 12px; font-size: 11px; color: var(--muted); line-height: 1.65; }
+.inq-view { margin-top: 16px; border-top: 1px solid var(--ink); padding-top: 14px; }
+.inq-view-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.inq-view-title { margin: 9px 0 3px; font-size: 15px; font-weight: 700; line-height: 1.4; word-break: break-word; }
+.inq-view-body { margin-top: 10px; padding: 12px 14px; background: var(--surface); border-radius: var(--r); font-size: 12.5px; line-height: 1.7; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+.inq-reply { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--ink); border-radius: var(--r); }
+.inq-reply-k { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--ink); }
+.inq-reply-body { margin-top: 6px; font-size: 12.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.inq-view-wait { margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.inq-view-close { margin-top: 12px; height: 30px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 11.5px; cursor: pointer; }
+.inq-view-close:hover { border-color: var(--ink); }
+
+/* 관리자 페이지 (/inquiry/admin/) */
+.inq-admin-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.inq-admin-bar .inq-meta { grid-column: auto; }
+.inq-key-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.inq-key-form input { flex: 1 1 260px; min-width: 0; border: 1px solid var(--line); border-radius: var(--r); background: #fff; color: var(--ink); font: inherit; font-size: 13px; padding: 9px 11px; }
+.inq-key-form input:focus { outline: none; border-color: var(--ink); }
+.inq-key-form button { height: 40px; padding: 0 18px; border-radius: var(--r); border: 1px solid var(--ink); background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.inq-key-form button:disabled { opacity: .55; cursor: default; }
+.inq-admin-item { border: 1px solid var(--line); border-radius: 6px; padding: 18px 18px 20px; margin-top: 14px; }
+.inq-admin-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.inq-admin-no { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.inq-admin-title { margin: 10px 0 4px; font-size: 15px; font-weight: 700; line-height: 1.4; word-break: break-word; }
+.inq-admin-body { margin-top: 8px; padding: 12px 14px; background: var(--surface); border-radius: var(--r); font-size: 12.5px; line-height: 1.7; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+.inq-admin-reply { margin-top: 14px; display: grid; gap: 8px; }
+.inq-admin-reply textarea { width: 100%; min-height: 84px; border: 1px solid var(--line); border-radius: var(--r); font: inherit; font-size: 13px; padding: 9px 11px; line-height: 1.6; resize: vertical; }
+.inq-admin-reply textarea:focus { outline: none; border-color: var(--ink); }
+.inq-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.inq-admin-save { height: 34px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--ink); background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+.inq-admin-save:disabled { opacity: .55; cursor: default; }
+.inq-admin-del { height: 34px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; cursor: pointer; margin-left: auto; }
+.inq-admin-del:hover { border-color: var(--ink); color: var(--ink); }
+.inq-admin-msg { font-size: 12px; color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .inq-grid { grid-template-columns: 1fr; gap: 18px; padding-top: 18px; }
+}
+@media (max-width: 760px) {
+  .inq-card { padding: 16px 14px 18px; }
+  .inq-card h2 { font-size: 15px; }
+  .inq-field textarea { min-height: 130px; }
+}

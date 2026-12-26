@@ -34,10 +34,12 @@ SHOTS = os.path.join(ROOT, "_shots")
 os.makedirs(SHOTS, exist_ok=True)
 os.makedirs(DL, exist_ok=True)
 
-PAGES = ["/", "/size-guide/", "/about/", "/privacy/", "/terms/", "/404.html"]
+PAGES = ["/", "/size-guide/", "/about/", "/inquiry/", "/inquiry/admin/", "/privacy/", "/terms/", "/404.html"]
 VIEWPORTS = {"desk": {"width": 1440, "height": 900}, "mob": {"width": 390, "height": 844}}
 WORKER = "https://visit-counter.wisestar823.workers.dev/"
 COUNTER_STUB = '{"today":12,"total":345}'
+INQUIRY_WORKER = "https://yozmlook-inquiry.wisestar823.workers.dev"
+INQUIRY_STUB = '{"ok":true,"total":0,"items":[]}'
 CORE = ["outer", "top", "bottom", "shoes"]
 OPTIONAL = ["accessory", "sunglasses", "bag", "perfume", "belt"]
 AGE_FROM_GROUP = {"키즈": "kids", "키즈(10대 이하)": "kids", "10대": "10", "20대": "20", "30대": "30", "40대+": "40"}
@@ -98,10 +100,11 @@ def attach(page, bucket):
 
     def on_request(req):
         u = req.url
-        if not (u.startswith(BASE) or u.startswith("data:") or u.startswith("blob:") or u.startswith(WORKER)):
+        if not (u.startswith(BASE) or u.startswith("data:") or u.startswith("blob:") or u.startswith(WORKER) or u.startswith(INQUIRY_WORKER)):
             bucket.append("external-request: " + u)
     page.on("request", on_request)
     page.route(WORKER + "**", lambda r: r.fulfill(status=200, content_type="application/json", body=COUNTER_STUB))
+    page.route(INQUIRY_WORKER + "/**", lambda r: r.fulfill(status=200, content_type="application/json", body=INQUIRY_STUB))
 
 
 GALLERY_PROBE = """() => {
@@ -980,8 +983,9 @@ def main():
                 static["canonical"][rel] = m.group(1)
             vers = sorted(set(re.findall(r'/assets/([a-z]+\.(?:css|js)\?v=\d+)', txt)))
             static["asset_versions"][rel] = vers
-        # 공개 방문 카운터 Worker 호스트(방문 집계 전용 · 개인 식별 정보 없음)는 금지어 검사에서 제외
-        low = txt.lower().replace("visit-counter.wisestar823.workers.dev", "visit-counter.example.invalid")
+        # 공개 방문 카운터 Worker 호스트(방문 집계 전용 · 개인 식별 정보 없음)와
+        # 비공개 문의게시판 API Worker 호스트(공개 문의 접수 전용 · 개인 키/비밀 없음)는 금지어 검사에서 제외
+        low = txt.lower().replace("visit-counter.wisestar823.workers.dev", "visit-counter.example.invalid").replace("yozmlook-inquiry.wisestar823.workers.dev", "yozmlook-inquiry.example.invalid")
         for w in forbidden:
             if w.lower() in low:
                 static["forbidden_words"].append((rel, w))
@@ -1000,6 +1004,7 @@ def main():
     static["csp"] = {
         "cloudflareinsights": "static.cloudflareinsights.com" in headers and "https://cloudflareinsights.com" in headers,
         "worker": "https://visit-counter.wisestar823.workers.dev" in headers,
+        "inquiry_worker": "https://yozmlook-inquiry.wisestar823.workers.dev" in headers,
         "style_self_only": "style-src 'self'" in headers,
     }
     counter_js = open(os.path.join(ROOT, "assets", "counter.js"), encoding="utf-8").read()

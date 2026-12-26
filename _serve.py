@@ -13,7 +13,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 # _headers 와 동일한 CSP (프로덕션 Cloudflare Pages 보안 헤더와 일치시켜 로컬 검증)
 CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; "
        "img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com "
-       "https://visit-counter.wisestar823.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'")
+       "https://visit-counter.wisestar823.workers.dev https://yozmlook-inquiry.wisestar823.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

@@ -42,12 +42,13 @@ def footer():
         <a href="/">룩북</a>
         <a href="/size-guide/">사이즈 가이드</a>
         <a href="/about/">소개</a>
+        <a href="/inquiry/">비공개 문의</a>
         <a href="/privacy/">개인정보 처리방침</a>
         <a href="/terms/">이용약관</a>
       </nav>
     </div>
     <p class="footer-note" id="affiliate-notice-foot">현재 모든 구매 링크는 제휴 수수료가 없는 일반 상품 링크·검색 링크입니다. 제휴 승인 시 제휴 링크로 교체하고 대가성 문구를 표시합니다.</p>
-    <p class="footer-note">브랜드명·상표는 각 소유자의 자산이며, 브랜드 공식 사진·로고는 사용하지 않습니다. 비주얼은 스타일 참고용 AI 생성 룩북 이미지(실제 판매 상품 아님)로 구성됩니다. 입력값은 서버로 전송되지 않고 브라우저에만 저장됩니다.</p>
+    <p class="footer-note">브랜드명·상표는 각 소유자의 자산이며, 브랜드 공식 사진·로고는 사용하지 않습니다. 비주얼은 스타일 참고용 AI 생성 룩북 이미지(실제 판매 상품 아님)로 구성됩니다. 룩북 입력값은 서버로 전송되지 않고 브라우저에만 저장되며, 비공개 문의게시판에 작성한 글만 서버에 저장됩니다.</p>
     <p class="footer-copy">© 2026 요즘룩 (YOZM LOOK). All rights reserved.</p>
     <p class="footer-count" id="site-counter" data-site="yozmlook"></p>
   </div>
@@ -56,7 +57,7 @@ def footer():
 <div class="toast" id="toast" role="status" aria-live="polite"></div>'''
 
 
-def page(slug, title, desc, body, jsonld="", noindex=False, active=""):
+def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scripts=""):
     path = os.path.join(ROOT, slug, "index.html") if slug else os.path.join(ROOT, "404.html")
     if slug:
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -87,7 +88,7 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active=""):
 <link rel="stylesheet" href="/assets/style.css?v=8">
 <script src="/assets/config.js?v=8" defer></script>
 <script src="/assets/app.js?v=8" defer></script>
-<script src="/assets/counter.js?v=8" defer></script>{ld}
+<script src="/assets/counter.js?v=8" defer></script>{extra_scripts}{ld}
 </head>
 <body>
 {header(active)}
@@ -257,7 +258,7 @@ about_body = f'''<div class="wrap page-head">
   <ul>
     <li><strong>공식 사진·로고 미사용</strong> — 브랜드 공식 쇼핑몰 이미지를 사용하지 않습니다. 룩북은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품의 색상·디테일과 다를 수 있습니다.</li>
     <li><strong>의료·외모 평가 표현 없음</strong> — BMI·비만 판정 같은 표현 없이 중립적인 핏 안내(슬림 · 스탠다드 · 여유 · 오버핏)만 사용합니다.</li>
-    <li><strong>서버 저장 없음</strong> — 입력값과 체크 상태는 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다.</li>
+    <li><strong>룩북 입력값은 서버 저장 없음</strong> — 키·몸무게·성별·연령과 체크 상태는 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다. 비공개 문의게시판(/inquiry/)에 작성한 글만 서버에 비공개로 저장됩니다.</li>
     <li><strong>정확한 링크</strong> — 각 상품은 확인된 상품 페이지(product_url)로 연결하고, 딥링크가 없는 4개 상품만 모델명 그대로의 정확 검색으로 연결합니다. 넓은 검색어나 추측성 주소는 쓰지 않습니다.</li>
     <li><strong>정직한 링크 안내</strong> — 현재 모든 구매 링크는 제휴 수수료가 없는 일반 링크입니다. 제휴 프로그램 승인 시에만 제휴 링크로 교체하고 대가성 문구를 표시합니다.</li>
     <li><strong>가격은 추정치</strong> — 표시 가격은 확인 시점 기준 추정/정찰가입니다. 실제 가격·재고는 판매처에서 확인하세요.</li>
@@ -267,11 +268,13 @@ about_body = f'''<div class="wrap page-head">
   <ul>
     <li><strong>룩북 사진은 실제 판매 상품인가요?</strong> 아니요. 스타일 참고용 AI 생성 이미지입니다. 구성 스펙의 상품은 실제 판매 중인 모델을 확인해 연결한 추천 조합입니다.</li>
     <li><strong>브랜드 공식 앱인가요?</strong> 아닙니다. 요즘룩은 독립 패션 가이드이며 브랜드명·상표는 각 소유자의 자산입니다.</li>
-    <li><strong>입력한 정보가 저장되나요?</strong> 서버에는 저장되지 않으며, 브라우저 로컬 저장소에만 남습니다.</li>
+    <li><strong>입력한 정보가 저장되나요?</strong> 룩북 입력값은 서버에 저장되지 않고 브라우저 로컬 저장소에만 남습니다. 문의게시판에 작성한 글은 비공개로 서버에 저장되며 글번호와 비밀번호를 아는 본인만 열람할 수 있습니다.</li>
+    <li><strong>문의는 어떻게 보내나요?</strong> 이메일 대신 <strong>비공개 문의게시판</strong>(<a href="/inquiry/">/inquiry/</a>)에서 접수합니다. 이메일 주소는 받지 않으며, 답변은 같은 게시판에서 글번호와 비밀번호로 확인합니다.</li>
     <li><strong>구매 링크는 제휴 링크인가요?</strong> 현재는 제휴 코드·태그가 없는 일반 상품 링크·검색 링크입니다.</li>
   </ul>
   <div class="cta-row">
     <a class="btn-primary" href="/#lookbook">룩북 보기 <span aria-hidden="true">→</span></a>
+    <a class="btn-ghost" href="/inquiry/">비공개 문의게시판</a>
     <a class="btn-ghost" href="/size-guide/">사이즈 가이드</a>
   </div>
 </div>'''
@@ -296,30 +299,40 @@ privacy_body = f'''<div class="wrap page-head">
 </div>
 <div class="wrap prose">
   <h2>1. 수집하는 개인정보</h2>
-  <p>요즘룩 (YOZM LOOK)은 회원가입·로그인 기능이 없으며, 키·몸무게·성별·연령 등 입력값을 서버로 수집하거나 전송하지 않습니다. 모든 입력과 계산은 이용자의 브라우저 안에서만 이뤄집니다.</p>
+  <p>요즘룩 (YOZM LOOK)은 회원가입·로그인 기능이 없으며, 키·몸무게·성별·연령 등 룩북 입력값을 서버로 수집하거나 전송하지 않습니다. 모든 입력과 계산은 이용자의 브라우저 안에서만 이뤄집니다. 다만 <strong>비공개 문의게시판</strong>(/inquiry/)을 이용할 때에 한해 아래 2항의 정보만 수집합니다. 이메일 주소는 문의 수단으로도 수집하지 않습니다.</p>
 
-  <h2>2. 브라우저 로컬 저장소(localStorage)</h2>
+  <h2>2. 비공개 문의게시판에서 수집하는 정보</h2>
+  <ul>
+    <li><strong>작성자가 입력한 정보</strong> — 문의 유형(제휴·협업 / 사이즈·코디 문의 / 오류 제보 / 기타), 닉네임(선택, 최대 20자), 제목, 내용, 본인 글 열람용 비밀번호(4~16자). 비밀번호는 원문을 저장하지 않고 <strong>복원할 수 없는 단방향 해시(PBKDF2-SHA256, 개별 무작위 솔트)</strong>로만 저장합니다.</li>
+    <li><strong>운영자 답변</strong> — 답변 내용과 작성·답변 일시.</li>
+    <li><strong>스팸·악용 방지용 정보</strong> — 같은 접속지에서 짧은 시간에 문의를 반복 접수하는 것을 막기 위해 접속 IP 주소를 최대 10분 동안만 임시 보관한 뒤 자동으로 삭제합니다. 이 기록은 문의 데이터와 분리되어 있으며 다른 목적으로 사용하지 않습니다.</li>
+  </ul>
+  <p>수집 목적은 문의 접수, 작성자 본인 확인(글번호·비밀번호), 답변 등록·열람에 한정되며, 위 정보를 제3자에게 판매·제공하지 않습니다. 요즘룩의 서버 저장 인프라로 Cloudflare(KV)를 이용합니다.</p>
+  <p>문의 글은 목록에 <strong>비공개</strong>로만 표시(유형·날짜·답변 상태)되며, 원문과 답변은 글번호와 비밀번호를 입력한 작성자 본인(과 운영자)만 열람할 수 있습니다.</p>
+
+  <h2>3. 브라우저 로컬 저장소(localStorage)</h2>
   <p>편의를 위해 최근 입력값(성별·연령·키·몸무게·선호 핏)과 상세 화면에서 선택한 아이템 체크 상태(악세서리·안경/선글라스·가방·향수·벨트 표시 여부)가 이용자 기기의 브라우저 로컬 저장소에만 저장됩니다. 서버로 전송되지 않으며, 브라우저의 사이트 데이터 삭제를 통해 언제든 지울 수 있습니다.</p>
 
-  <h2>3. 쿠키·추적 도구</h2>
+  <h2>4. 쿠키·추적 도구</h2>
   <p>요즘룩은 쿠키를 사용하지 않으며, Google Analytics 등 외부 분석 도구, 광고 스크립트, 픽셀을 일체 사용하지 않습니다.</p>
   <p>다만 방문 현황을 파악하기 위해 쿠키를 사용하지 않는 <strong>Cloudflare Web Analytics</strong>와 자체 방문 카운터만 사용합니다. Cloudflare Web Analytics는 쿠키·브라우저 저장소·기기 지문을 사용하지 않으며, 페이지 조회 수·유입 경로·국가·브라우저·기기 유형 같은 집계 통계만 기록합니다. 측정 스크립트는 <code>static.cloudflareinsights.com</code>에서 불러와 <code>cloudflareinsights.com</code>으로 전송하며, 입력값은 포함되지 않습니다.</p>
   <p>푸터의 방문 카운터(오늘·누적)는 자체 Cloudflare Workers 방문 카운터가 사이트별 방문 횟수만 집계합니다. IP 주소·쿠키·기기 정보 등 개인을 식별하는 정보는 저장하지 않으며, 같은 브라우저 세션에서는 한 번만 방문으로 셉니다. 이 세션 구분 표시는 브라우저의 sessionStorage에만 남고 서버로 전송되지 않습니다.</p>
 
-  <h2>4. 외부 링크</h2>
+  <h2>5. 외부 링크</h2>
   <p>구매 버튼은 각 상품의 판매처 페이지 — 무신사·29CM·W컨셉·KREAM·오늘의집·각 브랜드 공식몰 — 또는 모델명으로 찾는 쿠팡·무신사 검색 페이지로 이동하는 외부 링크입니다. 링크를 누르면 해당 사이트의 개인정보 처리방침과 이용약관이 적용됩니다.</p>
 
-  <h2>5. 제휴(어필리에이트) 안내</h2>
+  <h2>6. 제휴(어필리에이트) 안내</h2>
   <p>현재 요즘룩의 모든 구매 링크에는 제휴 코드·태그가 없으며 제휴 수수료가 발생하지 않습니다. 향후 제휴 프로그램 승인을 받게 되면 제휴 링크로 교체하고, 해당 버튼에 대가성 문구를 표시하며 본 방침을 개정합니다.</p>
 
-  <h2>6. 보관 기간 및 파기</h2>
-  <p>서버에 보관하는 개인정보가 없으므로 별도의 파기 절차가 없습니다. 브라우저 로컬 저장소의 값은 이용자가 직접 삭제할 수 있습니다.</p>
+  <h2>7. 보관 기간 및 파기</h2>
+  <p>룩북 입력값은 서버에 보관하지 않으므로 별도의 파기 절차가 없습니다. 브라우저 로컬 저장소의 값은 이용자가 직접 삭제할 수 있습니다.</p>
+  <p>비공개 문의게시판의 글과 답변은 운영자가 삭제할 때까지 보관됩니다. 작성자는 본인 글을 열람하는 화면에서 운영자 답변을 확인할 수 있으며, 삭제를 원하면 문의게시판에 <strong>삭제 요청</strong> 글(유형: 기타, 확인할 글번호 기재)을 남겨 주세요. 운영자가 확인 후 지체 없이 삭제합니다. IP 임시 기록은 최대 10분 뒤 자동으로 파기됩니다.</p>
 
-  <h2>7. 아동의 개인정보</h2>
+  <h2>8. 아동의 개인정보</h2>
   <p>요즘룩은 만 14세 미만 아동을 대상으로 개인정보를 수집하지 않습니다.</p>
 
-  <h2>8. 방침의 변경 및 문의</h2>
-  <p>본 방침이 변경되면 이 페이지에 시행일과 함께 게시합니다. 문의는 사이트 운영자에게 전달해 주세요.</p>
+  <h2>9. 방침의 변경 및 문의</h2>
+  <p>본 방침이 변경되면 이 페이지에 시행일과 함께 게시합니다. 개인정보 관련 문의는 이메일 대신 사이트의 <a href="/inquiry/">비공개 문의게시판</a>을 이용해 주세요.</p>
 </div>'''
 
 privacy_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"개인정보 처리방침 | 요즘룩 (YOZM LOOK)","url":"'
@@ -327,7 +340,7 @@ privacy_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"개인
 
 page("privacy",
      "개인정보 처리방침 | 요즘룩 (YOZM LOOK)",
-     "요즘룩(YOZM LOOK)의 개인정보 처리방침. 서버 수집 없음, 브라우저 로컬 저장소만 사용, 쿠키·분석·광고 도구 없음, 외부 상품 링크 및 제휴 안내.",
+     "요즘룩(YOZM LOOK)의 개인정보 처리방침. 룩북 입력값 서버 미전송, 비공개 문의게시판의 수집 항목(비밀번호 단방향 해시)·보관·파기, 브라우저 로컬 저장소만 사용, 쿠키·분석·광고 도구 없음, 외부 상품 링크 및 제휴 안내.",
      privacy_body, privacy_ld)
 
 # ─────────────────────────────────────────────────────────────
@@ -343,7 +356,7 @@ terms_body = f'''<div class="wrap page-head">
   <p>본 약관은 요즘룩 (YOZM LOOK)(이하 “서비스”)이 제공하는 룩북·코디·사이즈 추천 정보와 관련하여 서비스와 이용자의 권리·의무를 정합니다.</p>
 
   <h2>2. 서비스 내용</h2>
-  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 48컷 룩북의 추천 사이즈, 실제 상품으로 구성된 스펙(기본 4종 + 선택 5종)과 상품 링크·예상 합계를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다.</p>
+  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 48컷 룩북의 추천 사이즈, 실제 상품으로 구성된 스펙(기본 4종 + 선택 5종)과 상품 링크·예상 합계를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다. 또한 비공개 문의게시판(/inquiry/)에서 제휴·협업, 사이즈·코디 문의, 오류 제보 등을 접수하고 답변합니다.</p>
 
   <h2>3. 추천 정보의 한계</h2>
   <ul>
@@ -365,7 +378,7 @@ terms_body = f'''<div class="wrap page-head">
   <p>서비스에 표시되는 브랜드명·상표는 각 소유자의 자산이며, 서비스는 브랜드와 제휴·후원·보증 관계가 없는 독립 추천 가이드입니다. 서비스의 룩북 비주얼은 자체 제작한 스타일 참고용 AI 생성 이미지이며, 브랜드 공식 사진·로고를 사용하지 않습니다.</p>
 
   <h2>6. 이용자의 의무</h2>
-  <p>이용자는 서비스의 정보를 상업적으로 무단 복제·배포하거나, 서비스 운영을 방해하는 행위를 해서는 안 됩니다.</p>
+  <p>이용자는 서비스의 정보를 상업적으로 무단 복제·배포하거나, 서비스 운영을 방해하는 행위를 해서는 안 됩니다. 문의게시판에 타인을 비방하거나 불법·유해한 내용, 광고·스팸을 게시해서는 안 되며, 운영자는 이러한 게시물을 사전 통지 없이 삭제할 수 있습니다. 타인의 문의글을 권한 없이 열람·수집하려는 시도는 금지됩니다.</p>
 
   <h2>7. 책임의 제한</h2>
   <p>서비스는 정보의 정확성을 위해 노력하지만, 추천 정보를 근거로 한 구매·사이즈 교환·반품 등 거래 결과에 대해 책임을 지지 않습니다. 최종 구매 결정은 이용자 본인의 판단으로 이루어집니다.</p>
@@ -381,6 +394,123 @@ page("terms",
      "이용약관 및 면책 안내 | 요즘룩 (YOZM LOOK)",
      "요즘룩(YOZM LOOK) 이용약관. 추천 정보의 한계, 외부 상품 링크·제휴 안내, 지식재산권, 책임의 제한을 정리했습니다.",
      terms_body, terms_ld)
+
+# ─────────────────────────────────────────────────────────────
+# 4-2. 비공개 문의게시판 (/inquiry/) — v4.5
+# ─────────────────────────────────────────────────────────────
+inquiry_body = '''<div class="wrap page-head">
+  <p class="overline">PRIVATE INQUIRY</p>
+  <h1>비공개 문의게시판</h1>
+  <p>제휴·협업, 사이즈·코디 문의, 오류 제보를 <strong>비공개 글</strong>로 접수합니다. 작성한 문의는 <strong>글번호와 비밀번호</strong>를 아는 본인만 원문과 답변을 열람할 수 있습니다. 이메일 주소는 받지 않습니다.</p>
+</div>
+<div class="wrap inq-wrap">
+  <div class="inq-grid">
+    <section class="inq-card" aria-labelledby="inq-form-title">
+      <h2 id="inq-form-title">문의 작성</h2>
+      <form id="inq-form" class="inq-form" novalidate>
+        <div class="inq-field">
+          <label for="inq-type">유형</label>
+          <select id="inq-type" name="type">
+            <option value="partnership">제휴·협업</option>
+            <option value="size">사이즈·코디 문의</option>
+            <option value="bug">오류 제보</option>
+            <option value="etc" selected>기타</option>
+          </select>
+        </div>
+        <div class="inq-field">
+          <label for="inq-nickname">닉네임 <em>선택 · 최대 20자</em></label>
+          <input id="inq-nickname" name="nickname" type="text" maxlength="20" autocomplete="off" placeholder="익명">
+        </div>
+        <div class="inq-field">
+          <label for="inq-title">제목</label>
+          <input id="inq-title" name="title" type="text" maxlength="80" required placeholder="예) 제휴 문의드립니다">
+        </div>
+        <div class="inq-field">
+          <label for="inq-body">내용 <em><span id="inq-body-count">0</span>/2000</em></label>
+          <textarea id="inq-body" name="body" rows="8" maxlength="2000" required placeholder="문의 내용을 적어 주세요. (5자 이상)"></textarea>
+        </div>
+        <div class="inq-field">
+          <label for="inq-password">비밀번호 <em>4~16자 · 본인 글 열람용</em></label>
+          <input id="inq-password" name="password" type="password" minlength="4" maxlength="16" autocomplete="new-password" required placeholder="글 확인에 사용할 비밀번호">
+        </div>
+        <div class="inq-hp" aria-hidden="true">
+          <label for="inq-website">홈페이지</label>
+          <input id="inq-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <label class="inq-agree"><input id="inq-agree" name="agree" type="checkbox"><span>비공개 문의 접수와 답변을 위해 닉네임(선택)·제목·내용·비밀번호(복원할 수 없는 해시로 저장)를 서버에 저장하는 것에 동의합니다. <a href="/privacy/">개인정보 처리방침</a></span></label>
+        <p class="inq-error" id="inq-form-error" role="alert" hidden></p>
+        <button class="btn-primary inq-submit" id="inq-submit" type="submit">비공개 문의 접수</button>
+      </form>
+      <div class="inq-result" id="inq-created" role="status" hidden></div>
+    </section>
+
+    <aside class="inq-side">
+      <section class="inq-card" aria-labelledby="inq-check-title">
+        <h2 id="inq-check-title">내 문의 확인</h2>
+        <form id="inq-check-form" class="inq-form" novalidate>
+          <div class="inq-field">
+            <label for="inq-check-no">글번호</label>
+            <input id="inq-check-no" name="no" type="text" inputmode="numeric" autocomplete="off" placeholder="예) 12">
+          </div>
+          <div class="inq-field">
+            <label for="inq-check-pw">비밀번호</label>
+            <input id="inq-check-pw" name="password" type="password" autocomplete="off" placeholder="작성할 때 정한 비밀번호">
+          </div>
+          <p class="inq-error" id="inq-check-error" role="alert" hidden></p>
+          <button class="btn-ghost inq-check-btn" id="inq-check-submit" type="submit">문의 열람</button>
+        </form>
+        <article class="inq-view" id="inq-view" aria-live="polite" hidden></article>
+      </section>
+
+      <section class="inq-card" aria-labelledby="inq-list-title">
+        <div class="inq-list-head">
+          <h2 id="inq-list-title">최근 문의</h2>
+          <button class="inq-refresh" id="inq-refresh" type="button">새로고침</button>
+        </div>
+        <ul class="inq-list" id="inq-list"><li class="inq-empty">문의 목록을 불러오는 중…</li></ul>
+        <p class="inq-note">모든 문의는 비공개로 접수됩니다. 목록에는 유형·날짜·답변 상태만 표시되며, 원문과 답변은 글번호와 비밀번호를 아는 본인만 열람할 수 있습니다.</p>
+      </section>
+    </aside>
+  </div>
+</div>'''
+
+inquiry_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"비공개 문의게시판 | 요즘룩 (YOZM LOOK)","url":"' + SITE + '/inquiry/","inLanguage":"ko"}')
+
+page("inquiry",
+     "비공개 문의게시판 — 제휴·협업 · 사이즈·코디 문의 · 오류 제보 | 요즘룩 (YOZM LOOK)",
+     "요즘룩(YOZM LOOK) 비공개 문의게시판. 글번호와 비밀번호로 본인만 원문과 답변을 확인하는 비공개 문의 접수. 이메일 주소는 받지 않습니다.",
+     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=8" defer></script>')
+
+# ─────────────────────────────────────────────────────────────
+# 4-3. 문의게시판 관리자 (/inquiry/admin/, noindex, 메뉴 비노출)
+# ─────────────────────────────────────────────────────────────
+inquiry_admin_body = '''<div class="wrap page-head">
+  <p class="overline">ADMIN · NOINDEX</p>
+  <h1>문의게시판 관리자</h1>
+  <p>관리자 키를 입력하면 비공개 문의를 확인하고 답변을 등록할 수 있습니다. 이 페이지는 검색엔진에 노출되지 않으며 사이트 메뉴에 연결하지 않습니다.</p>
+</div>
+<div class="wrap inq-wrap">
+  <p class="inq-error" id="inq-admin-msg" role="alert" hidden></p>
+  <form id="inq-key-form" class="inq-key-form" novalidate>
+    <label class="visually-hidden" for="inq-key">관리자 키</label>
+    <input id="inq-key" type="password" autocomplete="off" placeholder="관리자 키 입력">
+    <button type="submit">문의 불러오기</button>
+  </form>
+  <div class="inq-admin-bar">
+    <span class="inq-meta" id="inq-admin-count">총 0건</span>
+    <span class="inq-admin-actions">
+      <button class="inq-refresh" id="inq-admin-refresh" type="button">새로고침</button>
+      <button class="inq-refresh" id="inq-admin-logout" type="button">키 지우기</button>
+    </span>
+  </div>
+  <div id="inq-admin-list"></div>
+  <p class="inq-note">관리자 키는 이 탭을 닫으면 지워집니다(브라우저 탭 저장소에만 임시 보관).</p>
+</div>'''
+
+page("inquiry/admin",
+     "문의게시판 관리자 | 요즘룩 (YOZM LOOK)",
+     "요즘룩 문의게시판 관리자 페이지입니다.",
+     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=8" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 5. 404

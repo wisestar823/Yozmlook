@@ -148,6 +148,37 @@ LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu python3
 - **정확한 링크만** — 확인된 `product_url` 원문 또는 모델명 그대로의 정확 검색. 넓은 검색어·추측 URL 없음
 - **가짜 제휴 코드 0건** — 제휴 파라미터 없음, 승인 시에만 교체 + 대가성 문구 자동 표시
 - **의료·외모 평가 표현 0건** — BMI·비만 판정 없이 중립 핏 안내만 사용
-- **서버 저장 0%** — 100% 브라우저 로컬. `localStorage`는 내 정보(`yozm.profile.v3`) · 선택 체크(`yozm.optional.v3`) · 내 코디 바구니(`yozm.bag.v1`)만. 방문 카운터는 집계 횟수만
+- **룩북 입력값 서버 저장 0%** — 룩북 입력·체크는 100% 브라우저 로컬. `localStorage`는 내 정보(`yozm.profile.v3`) · 선택 체크(`yozm.optional.v3`) · 내 코디 바구니(`yozm.bag.v1`)만. 방문 카운터는 집계 횟수만. **비공개 문의게시판**(`/inquiry/`, v4.5)에 작성한 글만 Cloudflare Worker+KV에 비공개로 저장(비밀번호는 PBKDF2-SHA256 단방향 해시 · 이메일 주소 미수집 · IP는 스팸 방지용으로 최대 10분 임시 보관)
 - **외부 스크립트 0건** — 분석·광고 없음, CSP `default-src 'self'` (`_headers`)
-- **공개 페이지에 개인 계정 식별자 없음** — `wisestar823` 노출 0 (카운터 Worker 주소는 동작 유지용으로 JS에만 존재, 추후 커스텀 도메인 라우트로 교체 예정)
+- **공개 페이지에 개인 계정 식별자 없음** — HTML에 `wisestar823` 노출 0 (카운터 Worker·문의게시판 API Worker 주소는 동작 유지용으로 JS 파일과 CSP 헤더에만 존재, 추후 커스텀 도메인 라우트로 교체 예정)
+- **이메일 문의 없음** — 공개 페이지에 이메일 주소·`mailto:` 링크 0건. 모든 문의는 `/inquiry/` 비공개 게시판으로 접수
+
+
+---
+
+## 8. 비공개 문의게시판 (v4.5 · 2026-12-26)
+
+이메일 문의를 없애고 **비공개 게시판 문의**로 전환했습니다.
+
+### 페이지
+- `/inquiry/` — 문의 작성(유형·닉네임(선택)·제목·내용·비밀번호 4~16자·허니팟·개인정보 동의) + **내 문의 확인**(글번호+비밀번호 → 원문·운영자 답변) + **최근 문의** 목록(비공개: 유형·날짜·답변 상태만 표시, 제목·본문·닉네임은 API가 절대 반환하지 않음)
+- `/inquiry/admin/` — 관리자 페이지(`noindex`, 사이트 메뉴·sitemap 미연결). 관리자 키를 입력하면 문의 확인·답변 등록·삭제. 키는 탭의 `sessionStorage`에만 임시 보관
+- 푸터 메뉴(전 페이지) · 소개 페이지 FAQ·버튼 · 개인정보 처리방침 2항(문의게시판 수집 항목) · sitemap에 `/inquiry/` 추가
+
+### Cloudflare Worker + KV (`yozmlook-inquiry`)
+- 소스: `worker/yozmlook-inquiry.js` (배포본은 Cloudflare 대시보드 Worker `yozmlook-inquiry` — `https://yozmlook-inquiry.wisestar823.workers.dev`)
+- KV: `INQUIRY_KV` → namespace `yozmlook-inquiry-kv` (id `849a22b00657408991c1af01a0298c21`). 기존 방문 카운터 `visit-counter` Worker/KV와 완전 분리
+- 환경 변수: `ADMIN_KEY_SHA256` = 관리자 키의 SHA-256 hex (키 원문은 Cloudflare에 저장하지 않음 · 사용자 vault named secret `YOZMLOOK_INQUIRY_ADMIN_KEY`). Worker는 `ADMIN_KEY`(평문 Secret)도 지원
+- KV 키 구조: `inq:000001`(문의 레코드 JSON) · `meta:seq`(글번호 시퀀스) · `rl:create:<ip>` / `rl:view:<ip>`(레이트리밋 타임스탬프, TTL 10분/1분)
+- 레코드: `{no, type, nickname, title, body, pw:{alg:'pbkdf2-sha256', iter:100000, salt, hash}, createdAt, status:'waiting'|'answered', reply, repliedAt}` — 비밀번호 평문 저장 없음, 응답에 `pw` 절대 미포함
+- API
+  - `GET /inquiries?limit=20` — 공개 목록(메타만)
+  - `POST /inquiries` — 작성 `{type, nickname?, title, body, password, agree:true, website(허니팟)}` → 201 `{ok, no}`
+  - `POST /inquiries/view` — `{no, password}` → 원문+답변. 틀린 비밀번호 403 `wrong_password`, 없는 글번호 404
+  - `GET /admin/inquiries` · `POST /admin/reply` · `POST /admin/delete` — 헤더 `x-admin-key` 필요(없거나 틀리면 401)
+- 스팸·악용 방지: 허니팟(`website` 값이 있으면 저장 없이 200 응답) · 서버측 길이 검증(제목 2~80자, 내용 5~2000자, 닉네임 20자, 비밀번호 4~16자 공백 불가) · IP당 작성 10분에 최대 5건 + 최소 15초 간격, 열람 시도 1분에 20회(초과 시 429 + `retryAfter`) · CORS는 `https://yozmlook.com`·`https://www.yozmlook.com`만 허용
+- CSP(`_headers`·`_serve.py`) `connect-src`에 문의 Worker 호스트 추가. `form-action 'none'` 유지(폼은 JS `fetch`로 전송)
+
+### 검증(로컬 `_verify.py`)
+- `/inquiry/`·`/inquiry/admin/` 데스크톱·모바일 HTTP 200 · 콘솔/CSP 오류 0 · 가로 오버플로 0 (문의 Worker는 스텁)
+- 정적 검사: 인라인 style/script/event 0 · 금지어 0 · HTML에 `wisestar` 0 · 전 페이지 `?v=8` · CSP 키 4종 OK · `FAILURES: 0`
