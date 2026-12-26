@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""요즘룩 (YOZM LOOK) Phase 4 (v4.5 · 100룩) — 로컬 Playwright 검증 스크립트.
+"""요즘룩 (YOZM LOOK) Phase 5 (v4.6 · 120룩) — 로컬 Playwright 검증 스크립트.
 사전: python3 _serve.py 8765 &
 실행: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu python3 _verify.py
-검증 항목(Phase 4 · v4.5 · 100룩):
+검증 항목(Phase 5 · v4.6 · 120룩):
   1) 전 페이지 × 데스크톱/모바일: HTTP 200 · 콘솔/CSP 오류 0 · 가로 오버플로 0 · 깨진 이미지 0
-  2) 첫 화면: 100컷(4:5 · 800×1000) · 여성 50/남성 50 · 카드마다 model_spec 1줄 + 하의 태그 · AI 참고 이미지 태그 · 필터 · 카운터
-  3) 엄격 필터: 성별(남 50/여 50/전체 100) · 연령(키즈 20/10대 20/20대 20/30대 20/40대+ 20) · 컨셉(데일리20/미니멀20/비즈니스20/클래식20/여친룩10/남친룩10) · 조합/빈 결과
+  2) 첫 화면: 120컷(4:5 · 800×1000 · 2026 트렌드 20컷 맨 앞) · 여성 62/남성 58 · 카드마다 model_spec 1줄 + 하의 태그 · AI 참고 이미지 태그 · 필터 · 카운터
+  3) 엄격 필터: 성별(남 58/여 62/전체 120) · 연령(키즈 20/10대 20/20대 27/30대 27/40대+ 26) · 컨셉(데일리24/미니멀25/비즈니스23/클래식23/여친룩13/남친룩12) · 조합/빈 결과
   4) 인라인 내 정보 바 성별·연령 ↔ 갤러리 필터 즉시 연동
   5) 드로어 기본: 모델 기준 사이즈(내 추천 타일 바로 위) · 에디터 핏·체형 노트 · 상단 강조 선택 5종 체크박스 · 실제 후기 보기 링크 · 쿠팡 검색 항상 맨 뒤
   6) 체크박스: 가방+향수+안경 토글 → 3행 추가 · 정확 링크 · 합계 증가 · 선택 카운터 · localStorage 유지 · 다른 룩에서도 유지
-  7) 10대 룩 선택 5종 전부 활성 · 키즈 20룩은 선글라스·벨트 해당 없음(null) 유지 · 키즈 외 80룩 선택 5종 활성
-  8) 100룩 × 860개 상품 전수: primary = catalog product_url 원문(없으면 무신사 검색) → 실제 후기 보기(#reviews / 검색 후기) → 쿠팡 검색(항상 맨 뒤)
-  9) 모바일 드로어 · 닫기 3종 · 사이즈 재계산 · 엔진 전수 (100룩)
- 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 100컷 800×1000 · ?v=10 · 키즈 20룩 · (성별×컨셉) 10×10 · robots.txt 보존
+  7) 10대 룩 선택 5종 전부 활성 · 키즈 20룩은 선글라스·벨트 해당 없음(null) 유지 · 키즈 외 100룩 선택 5종 활성
+  8) 120룩 × 1040개 상품 전수: primary = catalog product_url 원문(없으면 무신사 검색) → 실제 후기 보기(#reviews / 검색 후기) → 쿠팡 검색(항상 맨 뒤)
+  9) 모바일 드로어 · 닫기 3종 · 사이즈 재계산 · 엔진 전수 (120룩)
+ 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 120컷 800×1000 · ?v=11 · 키즈 20룩 · (성별×컨셉) 62/58 실제 집계 · ?v=11 · robots.txt 보존
 """
 import json
 import os
@@ -72,7 +72,7 @@ for _l in CATALOG["looks"]:
     _l["_age"] = AGE_FROM_GROUP.get(_l["age_group"], "all")
     _l["_concepts"] = concepts_of(_l)
 
-# Phase 4 (v4.5 · 100룩) 실데이터 기대값
+# Phase 5 (v4.6 · 120룩) 실데이터 기대값
 N_LOOKS = len(CATALOG["looks"])
 N_WOMEN = sum(1 for _l in CATALOG["looks"] if _l["gender"] == "f")
 N_MEN = sum(1 for _l in CATALOG["looks"] if _l["gender"] == "m")
@@ -81,6 +81,23 @@ N_ITEMS_URL = sum(1 for _l in CATALOG["looks"] for _v in _l["items"].values() if
 N_NULL_ROWS = sum(1 for _l in CATALOG["looks"] for _v in _l["items"].values() if _v and not _v.get("product_url"))
 AGE_EXP = {a: sum(1 for _l in CATALOG["looks"] if _l["_age"] == a) for a in ("kids", "10", "20", "30", "40")}
 CONCEPT_EXP = {c: sum(1 for _l in CATALOG["looks"] if c in _l["_concepts"]) for c in ("daily", "minimal", "business", "classic", "gf", "bf")}
+
+# Phase 5 (v4.6 · 120룩) 실제 집계 기대 매트릭스 — 기존 100룩(10×10) + 2026 트렌드 20룩
+P5_CONCEPT_MATRIX = {
+    "f": {"daily": 12, "minimal": 13, "business": 12, "classic": 12, "gf": 13},
+    "m": {"daily": 12, "minimal": 12, "business": 11, "classic": 11, "bf": 12},
+}
+P5_AGE_MATRIX = {
+    "f": {"kids": 10, "10": 10, "20": 14, "30": 14, "40": 14},
+    "m": {"kids": 10, "10": 10, "20": 13, "30": 13, "40": 12},
+}
+P5_IDS = [
+    "t26_f_01_street", "t26_f_02_cafe", "t26_f_03_minimal", "t26_f_04_classic",
+    "t26_f_05_business", "t26_f_06_classic", "t26_f_07_business", "t26_f_08_minimal",
+    "t26_f_09_daily", "t26_f_10_gf", "t26_f_11_gf", "t26_f_12_gf",
+    "t26_m_01_street", "t26_m_02_minimal", "t26_m_03_daily", "t26_m_04_classic",
+    "t26_m_05_minimal", "t26_m_06_business", "t26_m_07_bf", "t26_m_08_bf",
+]
 
 
 def ids_for(gender=None, age=None, concept=None):
@@ -331,7 +348,7 @@ def main():
             page.wait_for_timeout(1100)
             g = page.evaluate(GALLERY_PROBE)
             fold_ok = bool(
-                g["count"] == N_LOOKS and N_LOOKS == 100 and g["broken"] == 0 and g["overflow"] <= 0
+                g["count"] == N_LOOKS and N_LOOKS == 120 and g["broken"] == 0 and g["overflow"] <= 0
                 and g["bodyBg"] == "rgb(255, 255, 255)" and g["headerBg"] in ("rgb(255, 255, 255)", "rgba(255, 255, 255, 0.96)")
                 and g["firstTop"] is not None and g["firstTop"] < vp["height"]
                 and g["firstBottom"] is not None and g["firstBottom"] <= vp["height"]
@@ -347,7 +364,7 @@ def main():
                 and g["filterGroups"].get("age") == ["all", "kids", "10", "20", "30", "40"]
                 and g["filterGroups"].get("concept") == ["all", "daily", "minimal", "business", "classic", "gf", "bf"]
                 and g["activePills"] == {"gender": "all", "age": "all", "concept": "all"}
-                and g["countLabel"].startswith("100")
+                and g["countLabel"].startswith("120")
             )
             report["fold"][vp_name] = {**g, "errors": list(errs), "fold_ok": fold_ok}
 
@@ -369,7 +386,7 @@ def main():
                     ok = ok and info["genders"].count("m") == N_MEN and info["genders"].count("f") == N_WOMEN
                 flt["gender_" + code] = {"ok": bool(ok), **info}
             # 연령 (키즈 20 · 10대 20 · 20대 20 · 30대 20 · 40대+ 20)
-            assert AGE_EXP == {"kids": 20, "10": 20, "20": 20, "30": 20, "40": 20}, AGE_EXP
+            assert AGE_EXP == {"kids": 20, "10": 20, "20": 27, "30": 27, "40": 26}, AGE_EXP
             for code, exp in (("kids", AGE_EXP["kids"]), ("10", AGE_EXP["10"]), ("20", AGE_EXP["20"]), ("30", AGE_EXP["30"]), ("40", AGE_EXP["40"]), ("all", N_LOOKS)):
                 page.locator('.pill[data-fk="age"][data-fv="%s"]' % code).click()
                 page.wait_for_timeout(160)
@@ -383,7 +400,7 @@ def main():
                     ok = ok and all(x == code for x in info["ages"])
                 flt["age_" + code] = {"ok": bool(ok), **info}
             # 컨셉 — 카탈로그에서 기대값을 직접 계산 (데일리 20 · 미니멀 20 · 비즈니스 20 · 클래식 20 · 여친룩 10 · 남친룩 10)
-            assert CONCEPT_EXP == {"daily": 20, "minimal": 20, "business": 20, "classic": 20, "gf": 10, "bf": 10}, CONCEPT_EXP
+            assert CONCEPT_EXP == {"daily": 24, "minimal": 25, "business": 23, "classic": 23, "gf": 13, "bf": 12}, CONCEPT_EXP
             for code, exp in (("daily", CONCEPT_EXP["daily"]), ("minimal", CONCEPT_EXP["minimal"]), ("business", CONCEPT_EXP["business"]), ("classic", CONCEPT_EXP["classic"]), ("gf", CONCEPT_EXP["gf"]), ("bf", CONCEPT_EXP["bf"]), ("all", N_LOOKS)):
                 page.locator('.pill[data-fk="concept"][data-fv="%s"]' % code).click()
                 page.wait_for_timeout(160)
@@ -412,7 +429,7 @@ def main():
             page.locator('.pill[data-fk="concept"][data-fv="gf"]').click()
             page.wait_for_timeout(150)
             gf_ids = page.evaluate("() => Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id)")
-            flt["concept_gf_ids"] = {"ok": gf_ids == ids_for(None, None, "gf") and len(gf_ids) == 10 and all(x.startswith("f_") for x in gf_ids), "ids": gf_ids}
+            flt["concept_gf_ids"] = {"ok": gf_ids == ids_for(None, None, "gf") and len(gf_ids) == 13 and all(LOOKS[x]["gender"] == "f" for x in gf_ids), "ids": gf_ids}
             reset_filters(page)
             page.locator('.pill[data-fk="gender"][data-fv="m"]').click()
             page.locator('.pill[data-fk="age"][data-fv="kids"]').click()
@@ -484,11 +501,11 @@ def main():
             ib["pill_m_radio"] == "m" and ib["pill_m_count"] == N_MEN
             and ib["radio_f"]["count"] == N_WOMEN and all(x == "f" for x in ib["radio_f"]["genders"]) and ib["radio_f"]["active"] == "f"
             and ib["radio_f"]["stored"]["g"] == "f"
-            and ib["age_20_f"]["count"] == 10 and ib["age_20_f"]["ids"] == ids_for("f", "20")
+            and ib["age_20_f"]["count"] == P5_AGE_MATRIX["f"]["20"] and ib["age_20_f"]["ids"] == ids_for("f", "20")
             and ib["age_20_f"]["activeAge"] == "20" and ib["age_20_f"]["stored"]["age"] == "20"
             and ib["profile_saved"] == {"g": "f", "age": "20", "h": 162, "w": 50, "f": "relaxed"}
             and "162cm" in ib["my_size_line"] and "여성" not in ib["my_size_line"] and "상의" in ib["my_size_line"]
-            and ib["after_reload"]["count"] == 10 and ib["after_reload"]["radio"] == "f" and ib["after_reload"]["age"] == "20"
+            and ib["after_reload"]["count"] == P5_AGE_MATRIX["f"]["20"] and ib["after_reload"]["radio"] == "f" and ib["after_reload"]["age"] == "20"
             and ib["after_reload"]["h"] == "162" and ib["after_reload"]["activeGender"] == "f" and ib["after_reload"]["activeAge"] == "20"
             and ib["restored_count"] == N_LOOKS
         )
@@ -1036,8 +1053,8 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v8_all_html": all(all("?v=10" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9) for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=10" in index_html,
+        "v11_all_html": all(all("?v=11" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10) for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=11" in index_html,
         "counter_qa_skip": ("navigator.webdriver" in counter_js and "qa=1" in counter_js and "yozm.ignore_count" in counter_js and "testVisit" in counter_js),
     }
     static["catalog"] = {
@@ -1049,13 +1066,14 @@ def main():
         "forbidden_in_catalog": [w for w in forbidden if w.lower() in json.dumps(CATALOG, ensure_ascii=False).lower()],
         "kids_present": sorted(l["id"] for l in CATALOG["looks"] if "kids" in l["id"].lower()) == sorted(l["id"] for l in CATALOG["looks"] if l["_age"] == "kids") and sum(1 for l in CATALOG["looks"] if l["_age"] == "kids") == 20,
         "kids_optional_null": sorted((l["id"], k) for l in CATALOG["looks"] if "kids" in l["id"].lower() for k in OPTIONAL if not l["items"].get(k)) == sorted((l["id"], k) for l in CATALOG["looks"] if l["_age"] == "kids" for k in ("belt", "sunglasses")) and sum(1 for l in CATALOG["looks"] if l["_age"] == "kids") == 20,
-        "concept_matrix_10x10": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and c in l["_concepts"]) == 10 for g in ("f", "m") for c in (("daily", "minimal", "business", "classic", "gf") if g == "f" else ("daily", "minimal", "business", "classic", "bf"))) and all(len(l["_concepts"]) == 1 for l in CATALOG["looks"]),
-        "age_matrix_10x10": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and l["_age"] == a) == 10 for g in ("f", "m") for a in ("kids", "10", "20", "30", "40")),
+        "concept_matrix_p5": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and c in l["_concepts"]) == n for g, row in P5_CONCEPT_MATRIX.items() for c, n in row.items()) and all(len(l["_concepts"]) == 1 for l in CATALOG["looks"]),
+        "age_matrix_p5": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and l["_age"] == a) == n for g, row in P5_AGE_MATRIX.items() for a, n in row.items()),
+        "p5_first_20": CATALOG_ORDER[:20] == P5_IDS and sum(1 for x in CATALOG_ORDER if x.startswith("t26_")) == 20 and len(set(CATALOG_ORDER)) == 120,
         "couple_adult_only": all(l["_age"] in ("20", "30", "40") for l in CATALOG["looks"] if ("gf" in l["_concepts"] or "bf" in l["_concepts"])),
         "all_optional_nonnull": all(l["items"].get(k) for l in CATALOG["looks"] if "kids" not in l["id"].lower() for k in OPTIONAL),
         "kids_has_meta": all(l.get("model_spec") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("tags") for l in CATALOG["looks"] if "kids" in l["id"].lower()),
         "all_model_spec": all(l.get("model_spec") and l["model_spec"].startswith("모델 기준 ") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("tags") for l in CATALOG["looks"]),
-        "women_gt_men_by_3": N_WOMEN == 50 and N_MEN == 50,
+        "women62_men58": N_WOMEN == 62 and N_MEN == 58,
         "wisestar_in_html": [rel for f in site_files if f.endswith(".html") for rel in [os.path.relpath(f, ROOT)] if "wisestar" in open(f, encoding="utf-8").read().lower()],
     }
     report["static"] = static
@@ -1105,13 +1123,13 @@ def main():
     st = report["static"]
     if st["inline_style_attrs"] or st["inline_event_attrs"] or st["inline_script_tags"] or st["external_static_refs"] or st["forbidden_words"] or st["pages_dev_refs"]:
         fails.append("static hygiene " + json.dumps({k: st[k] for k in ("inline_style_attrs", "inline_event_attrs", "inline_script_tags", "external_static_refs", "forbidden_words", "pages_dev_refs")}, ensure_ascii=False)[:500])
-    if not (len(st["lookbook_files"]) == 100 and all(v == [800, 1000] for v in st["lookbook_files"].values())):
+    if not (len(st["lookbook_files"]) == 120 and all(v == [800, 1000] for v in st["lookbook_files"].values())):
         fails.append("lookbook files")
     if not all(st["csp"].values()):
         fails.append("csp " + str(st["csp"]))
     if not all(st["integrations"].values()):
         fails.append("integrations " + str(st["integrations"]))
-    if not (st["catalog"]["looks"] == 100 and st["catalog"]["items_total"] == 860 and st["catalog"]["with_url"] == 836 and st["catalog"]["urls_https"] and st["catalog"]["images_exist"] and st["catalog"]["image_paths_assets"] and not st["catalog"]["forbidden_in_catalog"] and st["catalog"]["kids_present"] and st["catalog"]["kids_optional_null"] and st["catalog"]["concept_matrix_10x10"] and st["catalog"]["age_matrix_10x10"] and st["catalog"]["couple_adult_only"] and st["catalog"]["all_optional_nonnull"] and st["catalog"]["kids_has_meta"] and st["catalog"]["all_model_spec"] and st["catalog"]["women_gt_men_by_3"] and not st["catalog"]["wisestar_in_html"]):
+    if not (st["catalog"]["looks"] == 120 and st["catalog"]["items_total"] == 1040 and st["catalog"]["with_url"] == 1015 and st["catalog"]["urls_https"] and st["catalog"]["images_exist"] and st["catalog"]["image_paths_assets"] and not st["catalog"]["forbidden_in_catalog"] and st["catalog"]["kids_present"] and st["catalog"]["kids_optional_null"] and st["catalog"]["concept_matrix_p5"] and st["catalog"]["age_matrix_p5"] and st["catalog"]["p5_first_20"] and st["catalog"]["couple_adult_only"] and st["catalog"]["all_optional_nonnull"] and st["catalog"]["kids_has_meta"] and st["catalog"]["all_model_spec"] and st["catalog"]["women62_men58"] and not st["catalog"]["wisestar_in_html"]):
         fails.append("catalog " + str(st["catalog"]))
 
     out_path = os.path.join(ROOT, "_verify_report.json")
@@ -1143,7 +1161,7 @@ def main():
     print(report["belt_null"])
     print("=== KIDS RESTORED (Phase 3) ===")
     print(report.get("kids_restore"))
-    print("=== ALL LOOKS (860 items) ===")
+    print("=== ALL LOOKS (1040 items) ===")
     print(" ok=", report["all_looks"]["ok"], "looks=", len(report["all_looks"]["looks"]), "rows=", sum(x["rows"] for x in report["all_looks"]["looks"]), "bad=", [x for x in report["all_looks"]["looks"] if not x["ok"]], "errors=", report["all_looks"]["errors"])
     print("=== BUY ORDER (쿠팡 맨 뒤) ===")
     print(" ok=", report["buy_order"]["ok"], "rows=", report["buy_order"]["rows"], "order_ok=", report["buy_order"]["order_ok"], "null_rows=", report["buy_order"]["null_rows"], "bad=", report["buy_order"]["bad"][:3])
