@@ -85,7 +85,7 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scr
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg?v=8" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/style.css?v=9">
 <script src="/assets/config.js?v=8" defer></script>
 <script src="/assets/app.js?v=8" defer></script>
 <script src="/assets/counter.js?v=8" defer></script>{extra_scripts}{ld}

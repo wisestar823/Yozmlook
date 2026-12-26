@@ -1016,7 +1016,7 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v8_all_html": all(all("?v=8" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7) for v in vs) for vs in static["asset_versions"].values()),
+        "v8_all_html": all(all(("?v=8" in v or "?v=9" in v) for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7) for v in vs) for vs in static["asset_versions"].values()),
         "index_has_data_js": "/assets/data.js?v=8" in index_html,
         "counter_qa_skip": ("navigator.webdriver" in counter_js and "qa=1" in counter_js and "yozm.ignore_count" in counter_js and "testVisit" in counter_js),
     }
