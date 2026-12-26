@@ -728,7 +728,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=8'; /* Phase 3 룩북 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=10'; /* Phase 4 룩북 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     return l;
   }

@@ -34,6 +34,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 class Reuse(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
+    request_queue_size = 128  # 100컷 갤러리 동시 요청 대응
+    daemon_threads = True
 
 
 if __name__ == "__main__":

@@ -84,11 +84,11 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scr
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg?v=8" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=9">
-<script src="/assets/config.js?v=8" defer></script>
-<script src="/assets/app.js?v=8" defer></script>
-<script src="/assets/counter.js?v=8" defer></script>{extra_scripts}{ld}
+<link rel="icon" href="/favicon.svg?v=10" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=10">
+<script src="/assets/config.js?v=10" defer></script>
+<script src="/assets/app.js?v=10" defer></script>
+<script src="/assets/counter.js?v=10" defer></script>{extra_scripts}{ld}
 </head>
 <body>
 {header(active)}
@@ -210,7 +210,7 @@ size_guide_body = f'''<div class="wrap page-head">
   </ul>
 
   <h2>6. 내 추천 사이즈 바로 보기</h2>
-  <p>홈의 48컷 룩북에서 사진을 선택하면 상의·하의·신발 추천 사이즈와 실제 상품 구성 스펙·정확한 구매 링크·예상 합계를 바로 확인할 수 있습니다.</p>
+  <p>홈의 100컷 룩북에서 사진을 선택하면 상의·하의·신발 추천 사이즈와 실제 상품 구성 스펙·정확한 구매 링크·예상 합계를 바로 확인할 수 있습니다.</p>
   <div class="cta-row">
     <a class="btn-primary" href="/#lookbook">룩북 보기 <span aria-hidden="true">→</span></a>
     <a class="btn-ghost" href="/about/">요즘룩 소개</a>
@@ -233,12 +233,12 @@ page("size-guide",
 about_body = f'''<div class="wrap page-head">
   <p class="overline">ABOUT</p>
   <h1>요즘룩 (YOZM LOOK)</h1>
-  <p>48컷의 실착 룩북에서 마음에 드는 코디를 고르면, 내 키·몸무게에 맞는 추천 사이즈와 실제 판매 상품으로 구성된 스펙·정확한 구매 링크·예상 합계를 한 번에 보여 주는 패션 가이드입니다.</p>
+  <p>100컷의 실착 룩북에서 마음에 드는 코디를 고르면, 내 키·몸무게에 맞는 추천 사이즈와 실제 판매 상품으로 구성된 스펙·정확한 구매 링크·예상 합계를 한 번에 보여 주는 패션 가이드입니다.</p>
 </div>
 <div class="wrap prose">
   <h2>이렇게 동작합니다</h2>
   <ul>
-    <li><strong>48컷 룩북 먼저</strong> — 여성 33컷 · 남성 15컷(키즈 · 10대 15세~ · 20대 · 30대 · 40대+)의 착용 모습을 갤러리로 먼저 보여 줍니다. 여성 주타깃 룩북으로 치마 길이별(미니·미디·롱)·바지 종류별(와이드·부츠컷·스트레이트) 구성을 다양하게 담았습니다.</li>
+    <li><strong>100컷 룩북 먼저</strong> — 여성 50컷 · 남성 50컷(키즈 · 10대 15세~ · 20대 · 30대 · 40대+)의 착용 모습을 갤러리로 먼저 보여 줍니다. 성별마다 데일리·미니멀·비즈니스·클래식·여친룩(남성은 남친룩) 컨셉별 10컷씩, 연령별로도 고르게 담았습니다.</li>
     <li><strong>엄격 필터</strong> — 성별(전체·남성·여성) · 연령(전체·키즈·10대 (15세~)·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식·여친룩·남친룩)을 고르면 조건에 맞는 룩만 보여 줍니다. 상단 성별·연령 설정도 같은 필터와 바로 연동됩니다.</li>
     <li><strong>사진 선택 → 상세 스펙</strong> — 사진을 누르면 추천 사이즈, 3색 팔레트와 스타일 노트, 기본 4종(아우터·상의·하의·신발)의 브랜드·모델명·색상·핏·추정가·정확한 상품 링크를 보여 줍니다.</li>
     <li><strong>선택 아이템 체크박스</strong> — 악세서리 · 안경/선글라스 · 가방 · 향수 · 벨트는 기본으로 꺼져 있고 상품 행 바로 위에 크게 표시됩니다. 체크하면 해당 상품이 나타나며 예상 합계에 더해지고, 체크 상태는 브라우저에 저장되어 다른 룩에서도 유지됩니다.</li>
@@ -248,9 +248,9 @@ about_body = f'''<div class="wrap page-head">
 
   <h2>숫자로 보는 요즘룩</h2>
   <ul>
-    <li>룩북 컷 <strong>48컷</strong> — 여성 33컷 · 남성 15컷 (키즈 · 10대 15세~ · 20대 · 30대 · 40대+)</li>
-    <li>구성 상품 <strong>428개</strong> — 아우터 · 상의 · 하의 · 신발 + 선택 5종(악세서리·안경/선글라스·가방·향수·벨트). 48룩 중 키즈 2룩(선글라스·벨트 해당 없음)을 제외한 전 룩에서 선택 5종 활성화</li>
-    <li>확인된 상품 페이지 링크 <strong>423개</strong> — 나머지 5개는 모델명 그대로 정확 검색으로 연결, 모든 상품 행에 <strong>실제 후기 보기</strong>(원사이트 후기 탭) 링크와 <strong>쿠팡 검색</strong>(맨 뒤) 버튼</li>
+    <li>룩북 컷 <strong>100컷</strong> — 여성 50컷 · 남성 50컷 (키즈 · 10대 15세~ · 20대 · 30대 · 40대+ 연령별 각 10컷, 컨셉별 각 10컷)</li>
+    <li>구성 상품 <strong>860개</strong> — 아우터 · 상의 · 하의 · 신발 + 선택 5종(악세서리·안경/선글라스·가방·향수·벨트). 100룩 중 키즈 20룩(선글라스·벨트 해당 없음)을 제외한 전 룩에서 선택 5종 활성화</li>
+    <li>확인된 상품 페이지 링크 <strong>836개</strong>(행 기준) — 나머지 24개 행(상품 5종)은 모델명 그대로 정확 검색으로 연결, 모든 상품 행에 <strong>실제 후기 보기</strong>(원사이트 후기 탭) 링크와 <strong>쿠팡 검색</strong>(맨 뒤) 버튼</li>
     <li>모델 기준 사이즈 — 각 룩 카드와 드로어에 AI 룩북 피규어의 참고 사이즈(키·몸무게·상의/하의)를 표시해 내 추천 사이즈와 바로 비교할 수 있습니다.</li>
   </ul>
 
@@ -259,7 +259,7 @@ about_body = f'''<div class="wrap page-head">
     <li><strong>공식 사진·로고 미사용</strong> — 브랜드 공식 쇼핑몰 이미지를 사용하지 않습니다. 룩북은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품의 색상·디테일과 다를 수 있습니다.</li>
     <li><strong>의료·외모 평가 표현 없음</strong> — BMI·비만 판정 같은 표현 없이 중립적인 핏 안내(슬림 · 스탠다드 · 여유 · 오버핏)만 사용합니다.</li>
     <li><strong>룩북 입력값은 서버 저장 없음</strong> — 키·몸무게·성별·연령과 체크 상태는 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다. 비공개 문의게시판(/inquiry/)에 작성한 글만 서버에 비공개로 저장됩니다.</li>
-    <li><strong>정확한 링크</strong> — 각 상품은 확인된 상품 페이지(product_url)로 연결하고, 딥링크가 없는 4개 상품만 모델명 그대로의 정확 검색으로 연결합니다. 넓은 검색어나 추측성 주소는 쓰지 않습니다.</li>
+    <li><strong>정확한 링크</strong> — 각 상품은 확인된 상품 페이지(product_url)로 연결하고, 딥링크가 없는 5개 상품만 모델명 그대로의 정확 검색으로 연결합니다. 넓은 검색어나 추측성 주소는 쓰지 않습니다.</li>
     <li><strong>정직한 링크 안내</strong> — 현재 모든 구매 링크는 제휴 수수료가 없는 일반 링크입니다. 제휴 프로그램 승인 시에만 제휴 링크로 교체하고 대가성 문구를 표시합니다.</li>
     <li><strong>가격은 추정치</strong> — 표시 가격은 확인 시점 기준 추정/정찰가입니다. 실제 가격·재고는 판매처에서 확인하세요.</li>
   </ul>
@@ -356,7 +356,7 @@ terms_body = f'''<div class="wrap page-head">
   <p>본 약관은 요즘룩 (YOZM LOOK)(이하 “서비스”)이 제공하는 룩북·코디·사이즈 추천 정보와 관련하여 서비스와 이용자의 권리·의무를 정합니다.</p>
 
   <h2>2. 서비스 내용</h2>
-  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 48컷 룩북의 추천 사이즈, 실제 상품으로 구성된 스펙(기본 4종 + 선택 5종)과 상품 링크·예상 합계를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다. 또한 비공개 문의게시판(/inquiry/)에서 제휴·협업, 사이즈·코디 문의, 오류 제보 등을 접수하고 답변합니다.</p>
+  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 100컷 룩북의 추천 사이즈, 실제 상품으로 구성된 스펙(기본 4종 + 선택 5종)과 상품 링크·예상 합계를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다. 또한 비공개 문의게시판(/inquiry/)에서 제휴·협업, 사이즈·코디 문의, 오류 제보 등을 접수하고 답변합니다.</p>
 
   <h2>3. 추천 정보의 한계</h2>
   <ul>
@@ -479,7 +479,7 @@ inquiry_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"비공
 page("inquiry",
      "비공개 문의게시판 — 제휴·협업 · 사이즈·코디 문의 · 오류 제보 | 요즘룩 (YOZM LOOK)",
      "요즘룩(YOZM LOOK) 비공개 문의게시판. 글번호와 비밀번호로 본인만 원문과 답변을 확인하는 비공개 문의 접수. 이메일 주소는 받지 않습니다.",
-     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=8" defer></script>')
+     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=10" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 4-3. 문의게시판 관리자 (/inquiry/admin/, noindex, 메뉴 비노출)
@@ -510,7 +510,7 @@ inquiry_admin_body = '''<div class="wrap page-head">
 page("inquiry/admin",
      "문의게시판 관리자 | 요즘룩 (YOZM LOOK)",
      "요즘룩 문의게시판 관리자 페이지입니다.",
-     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=8" defer></script>')
+     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=10" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 5. 404
