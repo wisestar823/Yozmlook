@@ -259,6 +259,8 @@ GALLERY_PROBE = """() => {
     infoFields: document.querySelectorAll('#info-form [data-pf]').length,
     filterGroups: groups,
     activePills: active,
+    infoGender: (() => { const r = document.querySelector('#info-form input[type=radio]:checked'); return r ? r.value : null; })(),
+    infoAge: (() => { const a = document.querySelector('#info-form [data-pf="a"]'); return a ? a.value : null; })(),
     countLabel: (document.getElementById('look-count') || {}).textContent || '',
     counter: (document.getElementById('site-counter') || {}).textContent || '',
     emptyEls: document.querySelectorAll('#look-grid .look-empty').length,
@@ -382,8 +384,10 @@ BAG_PROBE = """() => {
 
 
 def reset_filters(page):
-    for k in ("gender", "age", "concept"):
-        page.locator('.pill[data-fk="%s"][data-fv="all"]' % k).click()
+    # 성별·연령은 내 정보 바(단일 진입점), 컨셉만 pill 행
+    page.locator('#info-form input[type=radio][value="u"]').check(force=True)
+    page.select_option('#info-form [data-pf="a"]', "all")
+    page.locator('.pill[data-fk="concept"][data-fv="all"]').click()
     page.wait_for_timeout(120)
 
 
@@ -462,10 +466,11 @@ def main():
                 and all(x == [800, 1000] for x in g["imgNatural"])
                 and all(0.795 <= r <= 0.805 for r in g["imgRendered"])
                 and g["counter"] == "오늘 12 · 누적 345"
-                and g["filterGroups"].get("gender") == ["all", "m", "f"]
-                and g["filterGroups"].get("age") == ["all", "kids", "10", "20", "30", "40"]
+                and g["filterGroups"].get("gender") is None
+                and g["filterGroups"].get("age") is None
                 and g["filterGroups"].get("concept") == ["all", "daily", "minimal", "business", "classic", "gf", "bf"]
-                and g["activePills"] == {"gender": "all", "age": "all", "concept": "all"}
+                and g["activePills"] == {"concept": "all"}
+                and g["infoGender"] == "u" and g["infoAge"] == "all"
                 and g["countLabel"].startswith("243")
             )
             report["fold"][vp_name] = {**g, "lazy_state": lazy_state, "lazy_all_loaded": lazy_ok, "errors": list(errs), "fold_ok": fold_ok}
@@ -473,15 +478,16 @@ def main():
             flt = {}
             # 성별 (여성 50 · 남성 50 · 전체 100)
             for code, exp in (("m", N_MEN), ("f", N_WOMEN), ("all", N_LOOKS)):
-                page.locator('.pill[data-fk="gender"][data-fv="%s"]' % code).click()
+                ui_g = "u" if code == "all" else code
+                page.locator('#info-form input[type=radio][value="%s"]' % ui_g).check(force=True)
                 page.wait_for_timeout(160)
                 info = page.evaluate("""() => ({
                   count: document.querySelectorAll('#look-grid .look-card').length,
                   genders: Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.gender),
-                  pressed: document.querySelector('.pill[data-fk="gender"][data-fv="' + window.YOZM_APP.getFilters().gender + '"]').getAttribute('aria-pressed'),
+                  checked: (document.querySelector('#info-form input[type=radio]:checked') || {}).value,
                   countLabel: document.getElementById('look-count').textContent
                 })""")
-                ok = info["count"] == exp and info["pressed"] == "true" and info["countLabel"].startswith(str(exp))
+                ok = info["count"] == exp and info["checked"] == ui_g and info["countLabel"].startswith(str(exp))
                 if code != "all":
                     ok = ok and all(x == code for x in info["genders"])
                 else:
@@ -490,14 +496,15 @@ def main():
             # 연령 (키즈 20 · 10대 20 · 20대 20 · 30대 20 · 40대+ 20)
             assert AGE_EXP == {"kids": 20, "10": 20, "20": 93, "30": 83, "40": 27}, AGE_EXP
             for code, exp in (("kids", AGE_EXP["kids"]), ("10", AGE_EXP["10"]), ("20", AGE_EXP["20"]), ("30", AGE_EXP["30"]), ("40", AGE_EXP["40"]), ("all", N_LOOKS)):
-                page.locator('.pill[data-fk="age"][data-fv="%s"]' % code).click()
+                page.select_option('#info-form [data-pf="a"]', code)
                 page.wait_for_timeout(160)
                 info = page.evaluate("""() => ({
                   count: document.querySelectorAll('#look-grid .look-card').length,
                   ages: Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.age),
+                  ageVal: (document.querySelector('#info-form [data-pf="a"]') || {}).value,
                   countLabel: document.getElementById('look-count').textContent
                 })""")
-                ok = info["count"] == exp and info["countLabel"].startswith(str(exp))
+                ok = info["count"] == exp and info["ageVal"] == code and info["countLabel"].startswith(str(exp))
                 if code != "all":
                     ok = ok and all(x == code for x in info["ages"])
                 flt["age_" + code] = {"ok": bool(ok), **info}
@@ -516,13 +523,13 @@ def main():
                     ok = ok and all(code in x.split() for x in info["concepts"])
                 flt["concept_" + code] = {"ok": bool(ok), **info}
             # 조합 + 빈 결과 (Phase 4: 100룩이므로 기대 id 목록은 카탈로그에서 동적 계산)
-            page.locator('.pill[data-fk="gender"][data-fv="m"]').click()
-            page.locator('.pill[data-fk="age"][data-fv="20"]').click()
+            page.locator('#info-form input[type=radio][value="m"]').check(force=True)
+            page.select_option('#info-form [data-pf="a"]', "20")
             page.wait_for_timeout(150)
             comb = page.evaluate("() => Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id)")
             flt["combo_m_20"] = {"ok": comb == ids_for("m", "20"), "ids": comb}
             reset_filters(page)
-            page.locator('.pill[data-fk="gender"][data-fv="f"]').click()
+            page.locator('#info-form input[type=radio][value="f"]').check(force=True)
             page.locator('.pill[data-fk="concept"][data-fv="classic"]').click()
             page.wait_for_timeout(150)
             comb2 = page.evaluate("() => Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id)")
@@ -533,14 +540,13 @@ def main():
             gf_ids = page.evaluate("() => Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id)")
             flt["concept_gf_ids"] = {"ok": gf_ids == ids_for(None, None, "gf") and len(gf_ids) == 38 and all(LOOKS[x]["gender"] == "f" for x in gf_ids), "ids": gf_ids}
             reset_filters(page)
-            page.locator('.pill[data-fk="gender"][data-fv="m"]').click()
-            page.locator('.pill[data-fk="age"][data-fv="kids"]').click()
+            page.locator('#info-form input[type=radio][value="m"]').check(force=True)
+            page.select_option('#info-form [data-pf="a"]', "kids")
             page.locator('.pill[data-fk="concept"][data-fv="bf"]').click()
             page.wait_for_timeout(150)
             empty = page.evaluate("() => ({cards: document.querySelectorAll('#look-grid .look-card').length, empty: document.querySelectorAll('#look-grid .look-empty').length, count: document.getElementById('look-count').textContent})")
             flt["empty_combo"] = {"ok": empty["cards"] == 0 and empty["empty"] == 1 and empty["count"].startswith("0"), **empty}
             reset_filters(page)
-            page.locator('.pill[data-fk="gender"][data-fv="all"]').click()
             page.wait_for_timeout(150)
             after = page.evaluate("() => document.querySelectorAll('#look-grid .look-card').length")
             flt["reset_all"] = {"ok": after == N_LOOKS, "count": after}
@@ -581,7 +587,7 @@ def main():
             page.fill('#look-search', '')
             page.wait_for_timeout(100)
             # 필터 AND 결합: 여성 + 검색어
-            page.locator('.pill[data-fk="gender"][data-fv="f"]').click()
+            page.locator('#info-form input[type=radio][value="f"]').check(force=True)
             page.wait_for_timeout(120)
             page.fill('#look-search', '패딩')
             page.wait_for_timeout(140)
@@ -589,7 +595,7 @@ def main():
             exp_ids = ids_for_search("패딩", gender="f")
             sq["and_f_padding"] = {"ok": bool(r["ids"] == exp_ids and 0 < len(exp_ids) < len(ids_for_search("패딩")) and r["overflow"] <= 0), "count": len(r["ids"]), "exp": len(exp_ids)}
             # 연령·컨셉 AND 결합: 20대 + 여성 + '데님'
-            page.locator('.pill[data-fk="age"][data-fv="20"]').click()
+            page.select_option('#info-form [data-pf="a"]', "20")
             page.wait_for_timeout(120)
             page.fill('#look-search', '데님')
             page.wait_for_timeout(140)
@@ -626,7 +632,7 @@ def main():
         page.goto(BASE + "/", wait_until="load")
         page.wait_for_timeout(900)
         ib = {}
-        page.locator('.pill[data-fk="gender"][data-fv="m"]').click()
+        page.locator('#info-form input[type=radio][value="m"]').check(force=True)
         page.wait_for_timeout(150)
         ib["pill_m_radio"] = page.evaluate("document.querySelector('#info-form input[type=radio]:checked').value")
         ib["pill_m_count"] = page.evaluate("document.querySelectorAll('#look-grid .look-card').length")
@@ -635,7 +641,7 @@ def main():
         ib["radio_f"] = page.evaluate("""() => ({
           count: document.querySelectorAll('#look-grid .look-card').length,
           genders: Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.gender),
-          active: document.querySelector('.pill[data-fk="gender"][aria-pressed="true"]').dataset.fv,
+          active: document.querySelector('#info-form input[type=radio]:checked').value,
           stored: JSON.parse(localStorage.getItem('yozm.profile.v3'))
         })""")
         page.select_option('#info-form [data-pf="a"]', "20")
@@ -643,7 +649,7 @@ def main():
         ib["age_20_f"] = page.evaluate("""() => ({
           count: document.querySelectorAll('#look-grid .look-card').length,
           ids: Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id),
-          activeAge: document.querySelector('.pill[data-fk="age"][aria-pressed="true"]').dataset.fv,
+          activeAge: document.querySelector('#info-form [data-pf="a"]').value,
           stored: JSON.parse(localStorage.getItem('yozm.profile.v3'))
         })""")
         page.fill('#info-form [data-pf="h"]', "162")
@@ -662,8 +668,8 @@ def main():
           radio: document.querySelector('#info-form input[type=radio]:checked').value,
           age: document.querySelector('#info-form [data-pf="a"]').value,
           h: document.querySelector('#info-form [data-pf="h"]').value,
-          activeGender: document.querySelector('.pill[data-fk="gender"][aria-pressed="true"]').dataset.fv,
-          activeAge: document.querySelector('.pill[data-fk="age"][aria-pressed="true"]').dataset.fv
+          activeGender: document.querySelector('#info-form input[type=radio]:checked').value,
+          activeAge: document.querySelector('#info-form [data-pf="a"]').value
         })""")
         # 전체로 복원
         page.locator('#info-form input[type=radio][value="u"]').check(force=True)
@@ -968,11 +974,11 @@ def main():
         page.screenshot(path=os.path.join(SHOTS, "v43_bag_desk.png"))
         b0_ok = bool(
             b0["open"] and b0["count"] == "3" and "내 코디 바구니" in b0["title"]
-            and "자동 추가되진 않아요" in b0["note"] and "새 탭으로 순서대로 열어" in b0["note"]
+            and "각 상품은 판매처" in b0["note"] and "장바구니·결제창으로 이동해 결제합니다" in b0["note"]
             and b0["pref"] == "기본 판매처"
             and [(g["store"], g["items"]) for g in b0["groups"]] == [("무신사", 2), ("29CM", 1)]
             and len(b0["items"]) == 3 and b0["total"] == fmt_krw(exp_total3)
-            and b0["nextLabel"] == "다음 상품 열기 (1/3)" and not b0["nextDisabled"] and not b0["clearDisabled"]
+            and b0["nextLabel"] == "다음 상품 이동 (남은 3개) →" and not b0["nextDisabled"] and not b0["clearDisabled"]
             and b0["headerBtn"] == "바구니 (3)"
             and all(it["links"][-1]["label"].startswith("쿠팡 검색") for it in b0["items"])
             and all("coupang.com" in it["links"][-1]["href"] for it in b0["items"])
@@ -996,7 +1002,7 @@ def main():
         page.wait_for_timeout(700)
         b2 = page.evaluate(BAG_PROBE)
         b2_ok = bool(len(popups) == 1 and sum(1 for it in b2["items"] if it["opened"]) == 1 and b2["items"][0]["opened"]
-                    and "✓ 열었음" in b2["items"][0]["meta"] and b2["nextLabel"] == "다음 상품 열기 (2/3)")
+                    and "✓ 열었음" in b2["items"][0]["meta"] and b2["nextLabel"] == "다음 상품 이동 (남은 2개) →")
         bag["steps"]["next_open"] = {"popups": list(popups), "opened": [it["key"] for it in b2["items"] if it["opened"]], "nextLabel": b2["nextLabel"], "ok": b2_ok}
         # 6) 상품 하나 삭제 (×) → 남은 2개 · 합계 갱신 · 헤더 배지 2
         page.locator('#bag-drawer [data-bag-remove]').first.click()
@@ -1145,10 +1151,10 @@ def main():
         }""")
         page.wait_for_timeout(1200)
         page.screenshot(path=os.path.join(SHOTS, "v3_home_desk_full.png"), full_page=True)
-        page.locator('.pill[data-fk="gender"][data-fv="f"]').click()
+        page.locator('#info-form input[type=radio][value="f"]').check(force=True)
         page.wait_for_timeout(500)
         page.screenshot(path=os.path.join(SHOTS, "v3_female_filter_desk.png"))
-        page.locator('.pill[data-fk="gender"][data-fv="all"]').click()
+        page.locator('#info-form input[type=radio][value="u"]').check(force=True)
         page.wait_for_timeout(300)
         for slug, name in (("/size-guide/", "v3_size_guide_desk.png"), ("/about/", "v3_about_desk.png"), ("/privacy/", "v3_privacy_desk.png"), ("/terms/", "v3_terms_desk.png"), ("/404.html", "v3_404_desk.png")):
             page.goto(BASE + slug, wait_until="load")
@@ -1247,8 +1253,8 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v16_all_html": all(all("?v=16" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15) for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=16" in index_html,
+        "v17_all_html": all(all("?v=17" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16) for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=17" in index_html,
         "index_count_243": 'id="look-count" aria-live="polite">243 LOOKS<' in index_html,
         "lazy_loading_attr": 'loading="lazy"' in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read() and 'decoding="async"' in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read(),
         "search_box_html": ('class="search-box"' in index_html and 'id="look-search"' in index_html and 'id="look-search-clear"' in index_html),

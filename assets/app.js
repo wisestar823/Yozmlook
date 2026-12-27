@@ -729,7 +729,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=16'; /* Phase 9 v10 3컷(243룩) 룩북 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=17'; /* Phase 10 UX 개선(바구니 동선) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -937,7 +937,11 @@
     } else {
       grid.innerHTML = list.map(function (l) {
         const alt = l.title + ' — ' + (l.subtitle || '') + ' (AI 스타일 참고 이미지)';
-        const tags = Array.isArray(l.tags) && l.tags.length ? '<ul class="look-tags" aria-label="하의·스타일 태그">' + l.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '';
+        /* 카드에는 태그 최대 3개 + 나머지 개수(+N)만 — 검색(#look-search)은 l.tags 전체 그대로 사용 */
+        const fullTags = Array.isArray(l.tags) ? l.tags : [];
+        const shownTags = fullTags.slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+        const moreTags = fullTags.length > 3 ? '<li class="look-tags-more">+' + (fullTags.length - 3) + '</li>' : '';
+        const tags = fullTags.length ? '<ul class="look-tags" aria-label="하의·스타일 태그">' + shownTags + moreTags + '</ul>' : '';
         const modelLine = l.model_spec ? '<p class="look-size look-model">' + esc(modelSpecShort(l.model_spec)) + '</p>' : '';
         return '<article class="look-card" data-id="' + esc(l.id) + '" data-gender="' + esc(l.gender) + '" data-age="' + esc(l.ageKey) + '" data-concepts="' + esc(l.concepts.join(' ')) + '">' +
           '<button class="look-btn" type="button" data-open="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 상세 스펙 보기') + '">' +
@@ -1076,8 +1080,11 @@
       '</div>' +
       '</section>' +
       '<div class="total-bar" id="dyn-total" aria-live="polite">' +
+      '<div class="total-info">' +
       '<div class="total-label"><span>예상 합계 <em class="total-price-note">예상가 · 확인일 기준</em></span><em id="total-scope"></em></div>' +
       '<strong class="total-value" id="total-value"></strong>' +
+      '</div>' +
+      '<button type="button" class="total-bag" id="drawer-bag-btn" data-open-bag aria-label="바구니 보기">바구니 (0)</button>' +
       '</div>' +
       '<p class="drawer-disclaimer">' + esc(notice) + ' 실제 판매가·재고는 판매처 기준입니다. ' + esc(affiliateNoticeText()) + '</p>' +
       '</div></div></div></div>';
@@ -1096,8 +1103,9 @@
       '<div class="spec-side">' +
       (sizeChip ? '<span class="size-chip">' + esc(sizeChip) + '</span>' : '') +
       '<span class="spec-price">' + esc(fmtKRW(item.est_price_krw)) + '</span>' +
+      '</div>' +
       buyRowHTML(item, lookId, slot) +
-      '</div></li>';
+      '</li>';
   }
 
   /* 정확 상품 링크(product_url) + 대체용 정확 검색(exact_search_query) — 넓은 검색어·추측 URL 없음
@@ -1218,6 +1226,16 @@
     if (cnt) cnt.textContent = optCountText(l);
     updateTotal(l);
     syncBagButtons();
+    syncDrawerBagBtn();
+  }
+
+  function syncDrawerBagBtn() {
+    const btn = document.getElementById('drawer-bag-btn');
+    if (!btn) return;
+    const n = bagCount();
+    btn.textContent = n > 0 ? '바구니 (' + n + ') →' : '바구니 (0)';
+    btn.classList.toggle('has-items', n > 0);
+    btn.setAttribute('aria-label', '바구니 보기 — ' + n + '개 담김');
   }
 
   function syncDrawerProfile() {
@@ -1254,6 +1272,29 @@
   let bagItems = [];
   let bagPref = 'primary';
   let bagOpen = false;
+  let bagBackLookId = null;
+  let toastTimer = null;
+
+  /* + 담기 직후 토스트 — '바구니에 담겼어요 (N)' + '열기 →' 바로가기 (3.8초 유지) */
+  function showBagToast(n) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.innerHTML = '<span class="toast-msg">바구니에 담겼어요 (' + n + ')</span>' +
+      '<button type="button" class="toast-go" data-toast-open-bag>열기 →</button>';
+    t.classList.add('show', 'toast-bag');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 3800);
+  }
+  function hideToast() {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    clearTimeout(toastTimer);
+    t.classList.remove('show');
+    toastTimer = setTimeout(function () {
+      if (t.classList.contains('show')) return;
+      t.innerHTML = '';
+    }, 260);
+  }
 
   function bagKey(lookId, slot) { return String(lookId) + ':' + String(slot); }
   function bagLoad() {
@@ -1312,6 +1353,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.textContent = on ? '담김 ✓' : '+ 담기';
     });
+    syncDrawerBagBtn();
   }
   function bagHTML() {
     const list = bagResolved();
@@ -1346,14 +1388,16 @@
               '</div></li>';
           }).join('') + '</ul></section>';
       }).join('');
-    const nextLabel = !list.length ? '다음 상품 열기' : (unopened ? '다음 상품 열기 (' + (list.length - unopened + 1) + '/' + list.length + ')' : '모두 열었어요 ✓');
+    const nextLabel = !list.length ? '다음 상품 이동' : (unopened ? '다음 상품 이동 (남은 ' + unopened + '개) →' : '모두 열었어요');
+    const backBtn = bagBackLookId ? '<button class="bag-back-look" type="button" data-bag-back-look>← 룩으로</button>' : '';
     return '<div class="drawer-panel bag-panel" role="document">' +
       '<button class="drawer-close bag-close" type="button" aria-label="바구니 닫기">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="bag-head">' +
+      backBtn +
       '<p class="drawer-kicker">MY LOOK BAG · 내 코디 바구니</p>' +
       '<h2 class="drawer-title" id="bag-title">내 코디 바구니 <span class="bag-head-count">' + list.length + '개</span></h2>' +
-      '<p class="bag-note">외부 쇼핑몰 결제창에 자동 추가되진 않아요 — 아래 버튼으로 담아 둔 상품만 새 탭으로 순서대로 열어 바로 결제하세요.</p>' +
+      '<p class="bag-note">각 상품은 판매처(무신사·29CM·쿠팡 등) 장바구니·결제창으로 이동해 결제합니다.</p>' +
       '<div class="bag-pref-row" role="group" aria-label="열 상점 선택">' +
       '<span class="bag-pref-label">열 상점</span>' +
       '<button type="button" class="bag-pref-btn' + (bagPref === 'primary' ? ' is-active' : '') + '" data-bag-pref="primary" aria-pressed="' + (bagPref === 'primary') + '">기본 판매처</button>' +
@@ -1379,6 +1423,13 @@
     d.onclick = function (ev) {
       const t = ev.target;
       if (t.closest('.bag-close')) { closeBag(); return; }
+      if (t.closest('[data-bag-back-look]')) {
+        const backId = bagBackLookId;
+        bagBackLookId = null;
+        closeBag();
+        if (backId) setTimeout(function () { openDrawer(backId); }, 240);
+        return;
+      }
       const rm = t.closest('[data-bag-remove]');
       if (rm) {
         const k = rm.getAttribute('data-bag-remove');
@@ -1409,15 +1460,24 @@
   function toggleBagItem(lookId, slot) {
     const k = bagKey(lookId, slot);
     const i = bagItems.findIndex(function (x) { return bagKey(x.lookId, x.slot) === k; });
-    if (i === -1) bagItems.push({ lookId: lookId, slot: slot, opened: false });
-    else bagItems.splice(i, 1);
-    bagSave(); updateBagBadge(); syncBagButtons(); renderBag();
+    if (i === -1) {
+      bagItems.push({ lookId: lookId, slot: slot, opened: false });
+      bagSave(); updateBagBadge(); syncBagButtons(); renderBag();
+      showBagToast(bagCount());
+    } else {
+      bagItems.splice(i, 1);
+      bagSave(); updateBagBadge(); syncBagButtons(); renderBag();
+      hideToast();
+    }
   }
-  function openBag() {
+  function openBag(fromLookId) {
     const d = document.getElementById('bag-drawer');
     const bd = document.getElementById('bag-backdrop');
     if (!d || !bd) return;
+    const currentLook = (typeof fromLookId === 'string' && findLook(fromLookId)) ? fromLookId : drawerId;
     if (drawerId) closeDrawer();
+    bagBackLookId = currentLook || null;
+    hideToast();
     bagOpen = true;
     d.innerHTML = bagHTML();
     d.hidden = false; bd.hidden = false;
@@ -1433,6 +1493,7 @@
     const bd = document.getElementById('bag-backdrop');
     if (!d || d.hidden) return;
     bagOpen = false;
+    bagBackLookId = null;
     d.classList.remove('is-open');
     if (bd) bd.classList.remove('is-open');
     document.body.classList.remove('drawer-open');
@@ -1514,6 +1575,8 @@
     drawer.onclick = function (ev) {
       const add = ev.target.closest ? ev.target.closest('[data-bag-add]') : null;
       if (add && drawerId) { toggleBagItem(drawerId, add.getAttribute('data-bag-add')); return; }
+      const openBagBtn = ev.target.closest ? ev.target.closest('[data-open-bag]') : null;
+      if (openBagBtn) { const ret = drawerId; openBag(ret || undefined); return; }
       if (ev.target === drawer) closeDrawer();
     };
   }
@@ -1604,9 +1667,13 @@
     const bd = document.getElementById('drawer-backdrop');
     if (bd) bd.addEventListener('click', closeDrawer);
     const bagBtn = document.getElementById('bag-open-btn');
-    if (bagBtn) bagBtn.addEventListener('click', openBag);
+    if (bagBtn) bagBtn.addEventListener('click', function () { openBag(); });
     const bagBd = document.getElementById('bag-backdrop');
     if (bagBd) bagBd.addEventListener('click', closeBag);
+    const toastEl = document.getElementById('toast');
+    if (toastEl) toastEl.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('[data-toast-open-bag]')) { hideToast(); openBag(); }
+    });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && drawerId) { ev.preventDefault(); closeDrawer(); }
       else if (ev.key === 'Escape' && bagOpen) { ev.preventDefault(); closeBag(); }
@@ -1726,7 +1793,7 @@
     removeFromBag: function (lookId, slot) { if (bagHas(lookId, slot)) toggleBagItem(lookId, slot); },
     clearBag: function () { bagItems = []; bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); },
     setBagPref: function (p) { bagPref = p === 'coupang' ? 'coupang' : 'primary'; bagSave(); renderBag(); },
-    openBag: openBag,
+    openBag: function () { openBag(); },
     closeBag: closeBag,
     isBagOpen: function () { return bagOpen; },
     updateBagBadge: updateBagBadge

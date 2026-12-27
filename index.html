@@ -18,12 +18,12 @@
 <meta name="twitter:description" content="243컷 룩북을 먼저 보고, 고르면 추천 사이즈와 실제 상품 구성·구매 링크를 바로.">
 <meta name="theme-color" content="#ffffff">
 <meta name="naver-site-verification" content="dd33c195a09f39bf6cfb75d05e586ad3a55fbab8" />
-<link rel="icon" href="/favicon.svg?v=16" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=16">
-<script src="/assets/config.js?v=16" defer></script>
-<script src="/assets/data.js?v=16" defer></script>
-<script src="/assets/app.js?v=16" defer></script>
-<script src="/assets/counter.js?v=16" defer></script>
+<link rel="icon" href="/favicon.svg?v=17" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=17">
+<script src="/assets/config.js?v=17" defer></script>
+<script src="/assets/data.js?v=17" defer></script>
+<script src="/assets/app.js?v=17" defer></script>
+<script src="/assets/counter.js?v=17" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://yozmlook.com/#website","url":"https://yozmlook.com/","name":"요즘룩 (YOZM LOOK)","alternateName":"YOZM LOOK","inLanguage":"ko","description":"실착 룩북으로 요즘 코디를 먼저 보고, 선택하면 내 사이즈와 실제 상품 구성 스펙·구매 링크를 보여 주는 에디토리얼 패션 가이드."},{"@type":"WebApplication","@id":"https://yozmlook.com/#app","name":"요즘룩 룩북·사이즈 추천","url":"https://yozmlook.com/","applicationCategory":"LifestyleApplication","operatingSystem":"All","browserRequirements":"Modern browser with JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"inLanguage":"ko","isAccessibleForFree":true},{"@type":"FAQPage","@id":"https://yozmlook.com/#faq","mainEntity":[{"@type":"Question","name":"룩북 사진은 실제 판매 상품인가요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 모든 룩북 사진은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 구성 스펙의 상품은 실제 판매 중인 모델을 확인해 연결한 추천 조합입니다."}},{"@type":"Question","name":"키와 몸무게만으로 사이즈가 정확한가요?","acceptedAnswer":{"@type":"Answer","text":"일반 체형 기준 참고용 추정치입니다. 브랜드·시즌·제품별 실측 차이가 있어 브랜드 상세페이지의 실측표와 함께 확인하는 것을 권장합니다."}},{"@type":"Question","name":"구매 링크는 제휴 링크인가요?","acceptedAnswer":{"@type":"Answer","text":"현재 모든 구매 링크는 제휴 수수료가 없는 일반 상품 링크·검색 링크입니다. 제휴 프로그램 승인 시 제휴 링크로 교체하고 대가성 문구를 표시합니다."}}]}]}
 </script>
@@ -89,7 +89,7 @@
     </form>
   </section>
 
-  <!-- 룩북 필터 바: 성별 · 연령 · 컨셉 (엄격 필터 — 고른 조건에 맞는 룩만 표시) -->
+  <!-- 룩북 필터 바: 컨셉 + 검색 (성별·연령은 위 내 정보 바에서 한 번만 선택 — 중복 제거) -->
   <section class="filter-bar" aria-label="룩북 필터">
     <div class="wrap filter-inner">
       <div class="search-box" role="search" aria-label="룩북 키워드 검색">
@@ -98,25 +98,6 @@
         <button class="search-clear" id="look-search-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
       </div>
       <div class="fgroups">
-        <div class="fgroup" role="group" aria-label="성별 필터">
-          <span class="fgroup-label">성별</span>
-          <div class="pills">
-            <button class="pill is-active" type="button" data-fk="gender" data-fv="all" aria-pressed="true">전체</button>
-            <button class="pill" type="button" data-fk="gender" data-fv="m" aria-pressed="false">남성</button>
-            <button class="pill" type="button" data-fk="gender" data-fv="f" aria-pressed="false">여성</button>
-          </div>
-        </div>
-        <div class="fgroup" role="group" aria-label="연령 필터">
-          <span class="fgroup-label">연령</span>
-          <div class="pills">
-            <button class="pill is-active" type="button" data-fk="age" data-fv="all" aria-pressed="true">전체</button>
-            <button class="pill" type="button" data-fk="age" data-fv="kids" aria-pressed="false">키즈</button>
-            <button class="pill" type="button" data-fk="age" data-fv="10" aria-pressed="false">10대 (15세~)</button>
-            <button class="pill" type="button" data-fk="age" data-fv="20" aria-pressed="false">20대</button>
-            <button class="pill" type="button" data-fk="age" data-fv="30" aria-pressed="false">30대</button>
-            <button class="pill" type="button" data-fk="age" data-fv="40" aria-pressed="false">40대+</button>
-          </div>
-        </div>
         <div class="fgroup" role="group" aria-label="컨셉 필터">
           <span class="fgroup-label">컨셉</span>
           <div class="pills">
