@@ -729,7 +729,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=14'; /* Phase 7 v7 스커트 10종 룩북 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=15'; /* Phase 8 v8 100컷(240룩) 룩북 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -942,7 +942,7 @@
         return '<article class="look-card" data-id="' + esc(l.id) + '" data-gender="' + esc(l.gender) + '" data-age="' + esc(l.ageKey) + '" data-concepts="' + esc(l.concepts.join(' ')) + '">' +
           '<button class="look-btn" type="button" data-open="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 상세 스펙 보기') + '">' +
           '<div class="look-media">' +
-          '<img class="look-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(alt) + '" loading="eager" decoding="async">' +
+          '<img class="look-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(alt) + '" loading="lazy" decoding="async">' +
           '<span class="look-tag">AI 참고 이미지</span>' +
           '</div>' +
           '<div class="look-cap">' +

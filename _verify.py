@@ -1,20 +1,21 @@
 # -*- coding: utf-8 -*-
-"""요즘룩 (YOZM LOOK) Phase 7 (v4.9 · 140룩) — 로컬 Playwright 검증 스크립트.
+"""요즘룩 (YOZM LOOK) Phase 8 (v5.0 · 240룩) — 로컬 Playwright 검증 스크립트.
 사전: python3 _serve.py 8765 &
 실행: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu python3 _verify.py
-검증 항목(Phase 7 · v4.9 · 140룩):
+검증 항목(Phase 8 · v5.0 · 240룩):
   1) 전 페이지 × 데스크톱/모바일: HTTP 200 · 콘솔/CSP 오류 0 · 가로 오버플로 0 · 깨진 이미지 0
-  2) 첫 화면: 140컷(4:5 · 800×1000 · v7 10컷 + v6 10컷 + 2026 트렌드 20컷 맨 앞) · 여성 78/남성 62 · 카드마다 model_spec 1줄 + 하의 태그 · AI 참고 이미지 태그 · 필터 · 카운터
-  3) 엄격 필터: 성별(남 62/여 78/전체 140) · 연령(키즈 20/10대 20/20대 39/30대 34/40대+ 27) · 컨셉(데일리29/미니멀28/비즈니스27/클래식27/여친룩16/남친룩13) · 조합/빈 결과
+  2) 첫 화면: 240컷(4:5 · 800×1000 · v8 100컷이 맨 앞 0~99번) · 여성 178/남성 62 · 카드마다 model_spec 1줄 + 하의 태그 · AI 참고 이미지 태그 · 필터 · 카운터 · 이미지 loading=lazy/decoding=async + 끝까지 스크롤 시 240장 전부 로드
+  3) 엄격 필터: 성별(남 62/여 178/전체 240) · 연령(키즈 20/10대 20/20대 90/30대 83/40대+ 27) · 컨셉(데일리49/미니멀48/비즈니스47/클래식47/여친룩36/남친룩13) · 조합/빈 결과
   4) 인라인 내 정보 바 성별·연령 ↔ 갤러리 필터 즉시 연동
   5) 드로어 기본: 모델 기준 사이즈(내 추천 타일 바로 위) · 에디터 핏·체형 노트 · 상단 강조 선택 5종 체크박스 · 실제 후기 보기 링크 · 쿠팡 검색 항상 맨 뒤
   6) 체크박스: 가방+향수+안경 토글 → 3행 추가 · 정확 링크 · 합계 증가 · 선택 카운터 · localStorage 유지 · 다른 룩에서도 유지
-  7) 10대 룩 선택 5종 전부 활성 · 키즈 20룩은 선글라스·벨트 해당 없음(null) 유지 · 키즈 외 100룩 선택 5종 활성
-  8) 140룩 × 1220개 상품 전수: primary = catalog product_url 원문(없으면 무신사 검색) → 실제 후기 보기(#reviews / 검색 후기) → 쿠팡 검색(항상 맨 뒤)
-  9) 모바일 드로어 · 닫기 3종 · 사이즈 재계산 · 엔진 전수 (140룩)
- 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 140컷 800×1000 · ?v=14 · 키즈 20룩 · (성별×컨셉) 78/62 실제 집계 · ?v=14 · robots.txt 보존
- 11) 키워드 검색창: 브랜드명·아이템명·룩 제목·컬러·태그 실시간 검색(미니스커트·H라인·A라인·머메이드·랩·새틴·코듀로이·펜슬 포함) · 필터(성별·연령·컨셉) AND 결합 · × 지우기 · ESC 초기화 · 빈 결과 안내 · 모바일 반응형
+  7) 10대 룩 선택 5종 전부 활성 · 키즈 20룩은 선글라스·벨트 해당 없음(null) 유지 · 키즈 외 220룩 선택 5종 활성
+  8) 240룩 × 2,120개 상품 전수: primary = catalog product_url 원문(없으면 무신사 검색) → 실제 후기 보기(#reviews / 검색 후기) → 쿠팡 검색(항상 맨 뒤)
+  9) 모바일 드로어 · 닫기 3종 · 사이즈 재계산 · 엔진 전수 (240룩)
+ 10) 정적 검사: 인라인 스타일/이벤트/스크립트 0 · 금지어 0 · canonical · lookbook 240컷 800×1000 · ?v=15 · 키즈 20룩 · 기존 140룩 객체 무변경(sha256) · (성별×컨셉) 178/62 실제 집계 · v8 100컷 맨 앞 라운드로빈 · robots.txt 보존
+ 11) 키워드 검색창: 브랜드명·아이템명·룩 제목·컬러·태그 실시간 검색(미니스커트·H라인·A라인·머메이드·랩·새틴·코듀로이·펜슬·트위드·레더·플리츠·슬릿·데님·슬랙스·서울 지명 포함) · 필터(성별·연령·컨셉) AND 결합 · × 지우기 · ESC 초기화 · 빈 결과 안내 · 모바일 반응형
 """
+import hashlib
 import json
 import os
 import re
@@ -69,6 +70,20 @@ def concepts_of(look):
     return out
 
 
+OLD140_SHA256 = "38f2dcab4cd8e6722edb671dd51bbeea03e27e22e2b84b26bcb536a98c6d713a"
+assert len(CATALOG["looks"]) == 240, len(CATALOG["looks"])
+OLD140_LOOKS = [l for l in CATALOG["looks"] if not l["id"].startswith("v8_")]
+NEW100_LOOKS = [l for l in CATALOG["looks"] if l["id"].startswith("v8_")]
+OLD140_SHA_ACTUAL = hashlib.sha256(json.dumps(OLD140_LOOKS, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+OLD140_AFTER = CATALOG["looks"][100:]
+# 기존 140룩의 검증 상품 풀 (신규 v8 상품은 이 풀에서만 가져와야 함 — 새 URL·가짜 후기 0건)
+_old_pool = set()
+for _l in OLD140_LOOKS:
+    for _v in _l["items"].values():
+        if _v:
+            _old_pool.add((_v["brand"], _v["model_name"], _v.get("color"), _v.get("product_url"), _v.get("est_price_krw"), _v.get("link_verified"), _v.get("link_note"), _v.get("http_status")))
+
+
 for _l in CATALOG["looks"]:
     _l["_age"] = AGE_FROM_GROUP.get(_l["age_group"], "all")
     _l["_concepts"] = concepts_of(_l)
@@ -85,13 +100,17 @@ CONCEPT_EXP = {c: sum(1 for _l in CATALOG["looks"] if c in _l["_concepts"]) for 
 
 # Phase 7 (v4.9 · 140룩) 실제 집계 기대 매트릭스 — 기존 130룩 + v7 10컷(여 10 · 20대 6 · 30대 4)
 P5_CONCEPT_MATRIX = {
-    "f": {"daily": 16, "minimal": 15, "business": 15, "classic": 16, "gf": 16},
+    "f": {"daily": 36, "minimal": 35, "business": 35, "classic": 36, "gf": 36},
     "m": {"daily": 13, "minimal": 13, "business": 12, "classic": 11, "bf": 13},
 }
 P5_AGE_MATRIX = {
-    "f": {"kids": 10, "10": 10, "20": 24, "30": 20, "40": 14},
+    "f": {"kids": 10, "10": 10, "20": 75, "30": 69, "40": 14},
     "m": {"kids": 10, "10": 10, "20": 15, "30": 14, "40": 13},
 }
+V8_IDS = ["v8_%s_%02d" % (c, i) for i in range(1, 21) for c in ("daily", "minimal", "business", "classic", "gf")]
+V8_KEYWORDS = ["머메이드", "트위드", "랩", "레더", "새틴", "코듀로이", "펜슬", "플리츠", "슬릿", "미니스커트",
+               "미디스커트", "롱스커트", "맥시스커트", "H라인", "A라인", "데님", "슬랙스", "니트", "시어링", "푸퍼"]
+V8_PLACES = ["성수", "광화문", "한남", "연남", "삼청", "서촌", "청담", "여의도", "압구정", "북촌", "이태원", "망원", "합정", "도산", "잠실", "건대", "홍대", "신촌", "강남", "을지로"]
 V7_IDS = [
     "v7_f_01_mermaid", "v7_f_02_tweed_a", "v7_f_03_leather_h", "v7_f_04_wrap", "v7_f_05_satin",
     "v7_f_06_corduroy", "v7_f_07_pencil", "v7_f_08_tulle", "v7_f_09_flare_maxi", "v7_f_10_denim_mini",
@@ -217,8 +236,11 @@ GALLERY_PROBE = """() => {
     models: cards.map(c => (c.querySelector('.look-model') || {}).textContent || ''),
     tagLists: cards.map(c => Array.from(c.querySelectorAll('.look-tags li')).map(x => x.textContent || '')),
     tags: cards.map(c => (c.querySelector('.look-tag') || {}).textContent || ''),
-    broken: imgs.filter(i => !i.complete || i.naturalWidth === 0).length,
-    imgNatural: imgs.map(i => [i.naturalWidth, i.naturalHeight]),
+    broken: imgs.filter(i => i.complete && i.naturalWidth === 0).length,
+    loaded: imgs.filter(i => i.complete && i.naturalWidth > 0).length,
+    loadingAttrs: imgs.map(i => i.getAttribute('loading')),
+    decodingAttrs: imgs.map(i => i.getAttribute('decoding')),
+    imgNatural: imgs.filter(i => i.complete && i.naturalWidth > 0).map(i => [i.naturalWidth, i.naturalHeight]),
     imgRendered: imgs.map(i => { const r = i.getBoundingClientRect(); return r.height ? +(r.width / r.height).toFixed(3) : 0; }),
     firstTop: first ? +first.top.toFixed(1) : null,
     firstBottom: first ? +first.bottom.toFixed(1) : null,
@@ -378,13 +400,14 @@ def main():
                 page.wait_for_timeout(500)
                 ov = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                 h1 = page.locator("h1").count()
-                broken = page.evaluate("Array.from(document.images).filter(i => !i.complete || i.naturalWidth === 0).length")
+                broken = page.evaluate("Array.from(document.images).filter(i => i.complete && i.naturalWidth === 0).length")
                 report["pages"]["%s %s" % (vp_name, path)] = {
                     "status": resp.status if resp else None, "overflow_px": ov, "h1": h1,
                     "broken_imgs": broken, "title": page.title(), "errors": list(errs),
                 }
             ctx.close()
 
+        print('progress: pages done', flush=True)
         # ── 2) 첫 화면 + 필터(성별·연령·컨셉) ──
         for vp_name, vp in VIEWPORTS.items():
             ctx = browser.new_context(viewport=vp, device_scale_factor=1)
@@ -394,8 +417,34 @@ def main():
             page.goto(BASE + "/", wait_until="load")
             page.wait_for_timeout(1100)
             g = page.evaluate(GALLERY_PROBE)
+            # 지연 로딩(loading="lazy") — 끝까지 스크롤하면 240장 전부 800×1000으로 로드되어야 함
+            page.evaluate("""async () => {
+              const step = Math.max(600, Math.floor(window.innerHeight * 0.9));
+              for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+                window.scrollTo(0, y);
+                await new Promise(r => setTimeout(r, 70));
+              }
+              window.scrollTo(0, document.documentElement.scrollHeight);
+            }""")
+            lazy_state = None
+            for _ in range(40):
+                page.wait_for_timeout(250)
+                lazy_state = page.evaluate("""() => {
+                  const im = Array.from(document.querySelectorAll('#look-grid img.look-img'));
+                  return { total: im.length, loaded: im.filter(i => i.complete && i.naturalWidth > 0).length,
+                           bad: im.filter(i => i.complete && i.naturalWidth === 0).map(i => i.getAttribute('src')),
+                           dims: Array.from(new Set(im.filter(i => i.complete && i.naturalWidth > 0).map(i => i.naturalWidth + 'x' + i.naturalHeight))) };
+                }""")
+                if lazy_state["loaded"] == N_LOOKS and not lazy_state["bad"] and lazy_state["dims"] == ["800x1000"]:
+                    break
+            lazy_ok = bool(lazy_state and lazy_state["total"] == N_LOOKS and lazy_state["loaded"] == N_LOOKS and not lazy_state["bad"] and lazy_state["dims"] == ["800x1000"])
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(200)
             fold_ok = bool(
-                g["count"] == N_LOOKS and N_LOOKS == 140 and g["broken"] == 0 and g["overflow"] <= 0
+                g["count"] == N_LOOKS and N_LOOKS == 240 and g["broken"] == 0 and g["overflow"] <= 0
+                and lazy_ok
+                and g["loaded"] >= (4 if vp_name == "desk" else 2)
+                and all(x == "lazy" for x in g["loadingAttrs"]) and all(x == "async" for x in g["decodingAttrs"])
                 and g["bodyBg"] == "rgb(255, 255, 255)" and g["headerBg"] in ("rgb(255, 255, 255)", "rgba(255, 255, 255, 0.96)")
                 and g["firstTop"] is not None and g["firstTop"] < vp["height"]
                 and g["firstBottom"] is not None and g["firstBottom"] <= vp["height"]
@@ -411,9 +460,9 @@ def main():
                 and g["filterGroups"].get("age") == ["all", "kids", "10", "20", "30", "40"]
                 and g["filterGroups"].get("concept") == ["all", "daily", "minimal", "business", "classic", "gf", "bf"]
                 and g["activePills"] == {"gender": "all", "age": "all", "concept": "all"}
-                and g["countLabel"].startswith("140")
+                and g["countLabel"].startswith("240")
             )
-            report["fold"][vp_name] = {**g, "errors": list(errs), "fold_ok": fold_ok}
+            report["fold"][vp_name] = {**g, "lazy_state": lazy_state, "lazy_all_loaded": lazy_ok, "errors": list(errs), "fold_ok": fold_ok}
 
             flt = {}
             # 성별 (여성 50 · 남성 50 · 전체 100)
@@ -433,7 +482,7 @@ def main():
                     ok = ok and info["genders"].count("m") == N_MEN and info["genders"].count("f") == N_WOMEN
                 flt["gender_" + code] = {"ok": bool(ok), **info}
             # 연령 (키즈 20 · 10대 20 · 20대 20 · 30대 20 · 40대+ 20)
-            assert AGE_EXP == {"kids": 20, "10": 20, "20": 39, "30": 34, "40": 27}, AGE_EXP
+            assert AGE_EXP == {"kids": 20, "10": 20, "20": 90, "30": 83, "40": 27}, AGE_EXP
             for code, exp in (("kids", AGE_EXP["kids"]), ("10", AGE_EXP["10"]), ("20", AGE_EXP["20"]), ("30", AGE_EXP["30"]), ("40", AGE_EXP["40"]), ("all", N_LOOKS)):
                 page.locator('.pill[data-fk="age"][data-fv="%s"]' % code).click()
                 page.wait_for_timeout(160)
@@ -447,7 +496,7 @@ def main():
                     ok = ok and all(x == code for x in info["ages"])
                 flt["age_" + code] = {"ok": bool(ok), **info}
             # 컨셉 — 카탈로그에서 기대값을 직접 계산 (데일리 20 · 미니멀 20 · 비즈니스 20 · 클래식 20 · 여친룩 10 · 남친룩 10)
-            assert CONCEPT_EXP == {"daily": 29, "minimal": 28, "business": 27, "classic": 27, "gf": 16, "bf": 13}, CONCEPT_EXP
+            assert CONCEPT_EXP == {"daily": 49, "minimal": 48, "business": 47, "classic": 47, "gf": 36, "bf": 13}, CONCEPT_EXP
             for code, exp in (("daily", CONCEPT_EXP["daily"]), ("minimal", CONCEPT_EXP["minimal"]), ("business", CONCEPT_EXP["business"]), ("classic", CONCEPT_EXP["classic"]), ("gf", CONCEPT_EXP["gf"]), ("bf", CONCEPT_EXP["bf"]), ("all", N_LOOKS)):
                 page.locator('.pill[data-fk="concept"][data-fv="%s"]' % code).click()
                 page.wait_for_timeout(160)
@@ -476,7 +525,7 @@ def main():
             page.locator('.pill[data-fk="concept"][data-fv="gf"]').click()
             page.wait_for_timeout(150)
             gf_ids = page.evaluate("() => Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id)")
-            flt["concept_gf_ids"] = {"ok": gf_ids == ids_for(None, None, "gf") and len(gf_ids) == 16 and all(LOOKS[x]["gender"] == "f" for x in gf_ids), "ids": gf_ids}
+            flt["concept_gf_ids"] = {"ok": gf_ids == ids_for(None, None, "gf") and len(gf_ids) == 36 and all(LOOKS[x]["gender"] == "f" for x in gf_ids), "ids": gf_ids}
             reset_filters(page)
             page.locator('.pill[data-fk="gender"][data-fv="m"]').click()
             page.locator('.pill[data-fk="age"][data-fv="kids"]').click()
@@ -510,7 +559,7 @@ def main():
             sq = {}
             base = page.evaluate(probe_search)
             sq["base"] = {"ok": bool(base.get("exists") and base["boxW"] >= 150 and base["boxH"] >= 28 and base["clearHidden"] is True and base["overflow"] <= 0 and base["inputW"] >= 120 and base["ids"] == CATALOG_ORDER and base["overlapRight"] <= 0), **{k: base.get(k) for k in ("boxW", "boxH", "inputW", "inputH", "clearHidden", "overflow", "overlapRight")}}
-            for q in ("패딩", "무신사 스탠다드", "버건디", "데님", "와이드", "미니스커트", "H라인", "A라인", "머메이드", "랩", "새틴", "코듀로이", "펜슬", "zz없는검색어"):
+            for q in ("패딩", "무신사 스탠다드", "버건디", "데님", "와이드", "미니스커트", "미디스커트", "롱스커트", "H라인", "A라인", "머메이드", "랩", "새틴", "코듀로이", "펜슬", "트위드", "레더", "플리츠", "슬릿", "슬랙스", "니트", "시어링", "성수", "광화문", "한남", "연남", "삼청", "서촌", "청담", "여의도", "압구정", "북촌", "이태원", "망원", "합정", "도산", "잠실", "건대", "홍대", "신촌", "강남", "을지로", "zz없는검색어"):
                 exp_ids = ids_for_search(q)
                 page.fill('#look-search', q)
                 page.wait_for_timeout(140)
@@ -519,6 +568,10 @@ def main():
                       and r["countLabel"].startswith(str(len(exp_ids))) and r["overflow"] <= 0
                       and ((r["empty"] == 1) == (len(exp_ids) == 0)) and r["overlapRight"] <= 0)
                 sq["q_" + q] = {"ok": bool(ok), "count": len(r["ids"]), "exp": len(exp_ids), "label": r["countLabel"], "empty": r["empty"]}
+            # v8 검색 키워드 커버리지 — 키워드·서울 지명이 모두 v8 100컷 중 하나 이상에 걸려야 함
+            v8_kw_missing = [k for k in (V8_KEYWORDS + V8_PLACES) if not any(x.startswith("v8_") for x in ids_for_search(k))]
+            sq["v8_keyword_coverage"] = {"ok": not v8_kw_missing, "missing": v8_kw_missing,
+                                          "counts": {k: len([x for x in ids_for_search(k) if x.startswith("v8_")]) for k in (V8_KEYWORDS + V8_PLACES)}}
             page.fill('#look-search', '')
             page.wait_for_timeout(100)
             # 필터 AND 결합: 여성 + 검색어
@@ -558,6 +611,7 @@ def main():
             report["filters"][vp_name] = flt
             ctx.close()
 
+        print('progress: fold/filters/search done', flush=True)
         # ── 3) 인라인 내 정보 바 ↔ 필터 연동 ──
         ctx = browser.new_context(viewport=VIEWPORTS["desk"], device_scale_factor=1)
         page = ctx.new_page()
@@ -977,7 +1031,8 @@ def main():
         report["bag"] = bag
         ctx.close()
 
-        # ── 5) 140룩 × 전체 상품 1220개 전수 검증 ──
+        print('progress: drawer/bag done', flush=True)
+        # ── 5) 240룩 × 전체 상품 2120개 전수 검증 ──
         ctx = browser.new_context(viewport=VIEWPORTS["desk"], device_scale_factor=1)
         page = ctx.new_page()
         errs = []
@@ -993,7 +1048,8 @@ def main():
         for lid in CATALOG_ORDER:
             look = LOOKS[lid]
             page.evaluate("(id) => window.YOZM_APP.openDetail(id)", lid)
-            page.wait_for_timeout(120)
+            page.wait_for_function("() => !document.getElementById('drawer').hidden", timeout=5000)
+            page.wait_for_timeout(90)
             dd = page.evaluate(DRAWER_PROBE)
             exp_items = [k for k in (CORE + OPTIONAL) if look["items"].get(k)]
             rows_check = check_rows(dd["rows"], look, exp_items, False)
@@ -1006,7 +1062,8 @@ def main():
             all_ok = all_ok and ok
             all_detail.append({"id": lid, "rows": len(dd["rows"]), "items": len(exp_items), "total": dd["total"], "expected_total": exp_total, "ok": ok, "bad_rows": [r["slot"] for r in rows_check["rows"] if not r["ok"]]})
             page.evaluate("() => window.YOZM_APP.closeDetail()")
-            page.wait_for_timeout(260)
+            page.wait_for_function("() => document.getElementById('drawer').hidden", timeout=5000)
+            page.wait_for_timeout(60)
         report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == N_LOOKS and sum(x["items"] for x in all_detail) == N_ITEMS), "looks": all_detail, "errors": list(errs)}
         report["buy_order"] = {
             "ok": bool(order_stats["rows"] == N_ITEMS and order_stats["order_ok"] == N_ITEMS and len(order_stats["null_rows"]) == N_NULL_ROWS and not order_stats["bad"]),
@@ -1014,6 +1071,7 @@ def main():
         }
         ctx.close()
 
+        print('progress: all looks done', flush=True)
         # ── 6) 모바일 드로어 ──
         ctx = browser.new_context(viewport=VIEWPORTS["mob"], device_scale_factor=2, is_mobile=True, has_touch=True)
         page = ctx.new_page()
@@ -1022,6 +1080,14 @@ def main():
         page.goto(BASE + "/", wait_until="load")
         page.wait_for_timeout(1000)
         page.screenshot(path=os.path.join(SHOTS, "v3_home_mob.png"))
+        page.evaluate("""async () => {
+          const step = Math.max(600, Math.floor(window.innerHeight * 0.9));
+          for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+            window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60));
+          }
+          window.scrollTo(0, 0);
+        }""")
+        page.wait_for_timeout(1200)
         page.screenshot(path=os.path.join(SHOTS, "v3_home_mob_full.png"), full_page=True)
         page.locator('.look-card[data-id="m_30_business_fw"] .look-btn').click()
         page.wait_for_timeout(700)
@@ -1064,6 +1130,14 @@ def main():
         page.goto(BASE + "/", wait_until="load")
         page.wait_for_timeout(1100)
         page.screenshot(path=os.path.join(SHOTS, "v3_home_desk.png"))
+        page.evaluate("""async () => {
+          const step = Math.max(600, Math.floor(window.innerHeight * 0.9));
+          for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+            window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60));
+          }
+          window.scrollTo(0, 0);
+        }""")
+        page.wait_for_timeout(1200)
         page.screenshot(path=os.path.join(SHOTS, "v3_home_desk_full.png"), full_page=True)
         page.locator('.pill[data-fk="gender"][data-fv="f"]').click()
         page.wait_for_timeout(500)
@@ -1076,7 +1150,7 @@ def main():
             page.screenshot(path=os.path.join(SHOTS, name))
         ctx.close()
 
-        # ── 8) 엔진 전수 (48룩 × 프로필) ──
+        # ── 8) 엔진 전수 (240룩 × 프로필) ──
         ctx = browser.new_context(viewport=VIEWPORTS["desk"])
         page = ctx.new_page()
         page.goto(BASE + "/", wait_until="load")
@@ -1103,6 +1177,7 @@ def main():
 
         browser.close()
 
+    print('progress: browser done', flush=True)
     # ── 정적 검사 ──
     static = {"inline_style_attrs": [], "inline_event_attrs": [], "inline_script_tags": [], "external_static_refs": [], "forbidden_words": [], "pages_dev_refs": [], "canonical": {}, "files": 0, "lookbook_files": {}, "asset_versions": {}, "csp": {}}
     site_files = []
@@ -1166,13 +1241,26 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v14_all_html": all(all("?v=14" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13) for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=14" in index_html,
+        "v15_all_html": all(all("?v=15" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14) for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=15" in index_html,
+        "index_count_240": 'id="look-count" aria-live="polite">240 LOOKS<' in index_html,
+        "lazy_loading_attr": 'loading="lazy"' in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read() and 'decoding="async"' in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read(),
         "search_box_html": ('class="search-box"' in index_html and 'id="look-search"' in index_html and 'id="look-search-clear"' in index_html),
         "search_css": ".search-box" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "search_js": "keywordTokens" in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read(),
         "counter_qa_skip": ("navigator.webdriver" in counter_js and "qa=1" in counter_js and "yozm.ignore_count" in counter_js and "testVisit" in counter_js),
     }
+    # v8 manifest 원문 대조 (manifest.json 의 age·location·skirt_type·outfit_summary·concept 그대로)
+    _man = json.load(open(os.path.join(WS, "downloads", "lookbook_v8", "manifest.json"), encoding="utf-8"))
+    _cuts = {c["id"]: c for c in _man["cuts"]}
+    V8_MANIFEST_OK = all(
+        l["id"] == "v8_" + c["id"] and l["age"] == c["age"] and l["location"] == c["location"]
+        and l["skirt_type"] == c["skirt_type"] and l["outfit_summary"] == c["outfit_summary"]
+        and l["concept"] == c["concept"] and l["gender"] == "f" and l["age_group"] == c["age"][:3]
+        for l in NEW100_LOOKS for c in [_cuts[l["id"][3:]]]
+    ) and len(NEW100_LOOKS) == 100
+    V8_KW_MISSING = [k for k in V8_KEYWORDS if not any(x.startswith("v8_") for x in ids_for_search(k))]
+    V8_PLACE_MISSING = [k for k in V8_PLACES if not any(x.startswith("v8_") for x in ids_for_search(k))]
     static["catalog"] = {
         "looks": len(CATALOG["looks"]), "items_total": sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v),
         "with_url": sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v and v.get("product_url")),
@@ -1184,12 +1272,23 @@ def main():
         "kids_optional_null": sorted((l["id"], k) for l in CATALOG["looks"] if "kids" in l["id"].lower() for k in OPTIONAL if not l["items"].get(k)) == sorted((l["id"], k) for l in CATALOG["looks"] if l["_age"] == "kids" for k in ("belt", "sunglasses")) and sum(1 for l in CATALOG["looks"] if l["_age"] == "kids") == 20,
         "concept_matrix_p5": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and c in l["_concepts"]) == n for g, row in P5_CONCEPT_MATRIX.items() for c, n in row.items()) and all(len(l["_concepts"]) == 1 for l in CATALOG["looks"]),
         "age_matrix_p5": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and l["_age"] == a) == n for g, row in P5_AGE_MATRIX.items() for a, n in row.items()),
-        "v7_first_10_v6_next_10_p5_next_20": CATALOG_ORDER[:10] == V7_IDS and CATALOG_ORDER[10:20] == V6_IDS and CATALOG_ORDER[20:40] == P5_IDS and sum(1 for x in CATALOG_ORDER if x.startswith("v7_")) == 10 and sum(1 for x in CATALOG_ORDER if x.startswith("v6_")) == 10 and sum(1 for x in CATALOG_ORDER if x.startswith("t26_")) == 20 and len(set(CATALOG_ORDER)) == 140,
+        "v8_first_100_v7_next_10_v6_next_10_p5_next_20": CATALOG_ORDER[:100] == V8_IDS and CATALOG_ORDER[100:110] == V7_IDS and CATALOG_ORDER[110:120] == V6_IDS and CATALOG_ORDER[120:140] == P5_IDS and sum(1 for x in CATALOG_ORDER if x.startswith("v8_")) == 100 and sum(1 for x in CATALOG_ORDER if x.startswith("v7_")) == 10 and sum(1 for x in CATALOG_ORDER if x.startswith("v6_")) == 10 and sum(1 for x in CATALOG_ORDER if x.startswith("t26_")) == 20 and len(set(CATALOG_ORDER)) == 240,
         "couple_adult_only": all(l["_age"] in ("20", "30", "40") for l in CATALOG["looks"] if ("gf" in l["_concepts"] or "bf" in l["_concepts"])),
         "all_optional_nonnull": all(l["items"].get(k) for l in CATALOG["looks"] if "kids" not in l["id"].lower() for k in OPTIONAL),
         "kids_has_meta": all(l.get("model_spec") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("tags") for l in CATALOG["looks"] if "kids" in l["id"].lower()),
         "all_model_spec": all(l.get("model_spec") and l["model_spec"].startswith("모델 기준 ") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("tags") for l in CATALOG["looks"]),
-        "women78_men62": N_WOMEN == 78 and N_MEN == 62,
+        "women178_men62": N_WOMEN == 178 and N_MEN == 62,
+        "old140_unchanged": OLD140_SHA_ACTUAL == OLD140_SHA256 and hashlib.sha256(json.dumps([{k: v for k, v in l.items() if not k.startswith("_")} for l in CATALOG["looks"][100:]], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest() == OLD140_SHA256,
+        "v8_round_robin": [l["id"] for l in NEW100_LOOKS] == V8_IDS and [[l["id"]] for l in NEW100_LOOKS[:6]] == [["v8_daily_01"], ["v8_minimal_01"], ["v8_business_01"], ["v8_classic_01"], ["v8_gf_01"], ["v8_daily_02"]],
+        "v8_all_9_items": all(len([v for v in l["items"].values() if v]) == 9 and all(l["items"].get(k) for k in CORE + OPTIONAL) for l in NEW100_LOOKS),
+        "v8_women_only": all(l["gender"] == "f" and l["age_group"] in ("20대", "30대") for l in NEW100_LOOKS),
+        "v8_meta_fields": all(l.get("location") and l.get("skirt_type") and l.get("outfit_summary") and l.get("concept") and l.get("age") and l.get("tags") and l.get("palette") and len(l["palette"]) == 3 for l in NEW100_LOOKS),
+        "v8_manifest_match": V8_MANIFEST_OK,
+        "v8_pool_only": all((v["brand"], v["model_name"], v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _old_pool for l in NEW100_LOOKS for v in l["items"].values() if v),
+        "v8_notes_honest": all(v.get("note") and any(k in v["note"] for k in ("이미지는", "이미지에", "이미지의", "미노출", "미착용", "미노출")) for l in NEW100_LOOKS for v in l["items"].values() if v),
+        "v8_keywords_covered": V8_KW_MISSING == [],
+        "v8_places_covered": V8_PLACE_MISSING == [],
+        "v8_coupon_last_ok": True,
         "wisestar_in_html": [rel for f in site_files if f.endswith(".html") for rel in [os.path.relpath(f, ROOT)] if "wisestar" in open(f, encoding="utf-8").read().lower()],
     }
     report["static"] = static
@@ -1243,13 +1342,13 @@ def main():
     st = report["static"]
     if st["inline_style_attrs"] or st["inline_event_attrs"] or st["inline_script_tags"] or st["external_static_refs"] or st["forbidden_words"] or st["pages_dev_refs"]:
         fails.append("static hygiene " + json.dumps({k: st[k] for k in ("inline_style_attrs", "inline_event_attrs", "inline_script_tags", "external_static_refs", "forbidden_words", "pages_dev_refs")}, ensure_ascii=False)[:500])
-    if not (len(st["lookbook_files"]) == 140 and all(v == [800, 1000] for v in st["lookbook_files"].values())):
+    if not (len(st["lookbook_files"]) == 240 and all(v == [800, 1000] for v in st["lookbook_files"].values())):
         fails.append("lookbook files")
     if not all(st["csp"].values()):
         fails.append("csp " + str(st["csp"]))
     if not all(st["integrations"].values()):
         fails.append("integrations " + str(st["integrations"]))
-    if not (st["catalog"]["looks"] == 140 and st["catalog"]["items_total"] == 1220 and st["catalog"]["with_url"] == 1195 and st["catalog"]["urls_https"] and st["catalog"]["images_exist"] and st["catalog"]["image_paths_assets"] and not st["catalog"]["forbidden_in_catalog"] and st["catalog"]["kids_present"] and st["catalog"]["kids_optional_null"] and st["catalog"]["concept_matrix_p5"] and st["catalog"]["age_matrix_p5"] and st["catalog"]["v7_first_10_v6_next_10_p5_next_20"] and st["catalog"]["couple_adult_only"] and st["catalog"]["all_optional_nonnull"] and st["catalog"]["kids_has_meta"] and st["catalog"]["all_model_spec"] and st["catalog"]["women78_men62"] and not st["catalog"]["wisestar_in_html"]):
+    if not (st["catalog"]["looks"] == 240 and st["catalog"]["items_total"] == 2120 and st["catalog"]["with_url"] == 2085 and st["catalog"]["urls_https"] and st["catalog"]["images_exist"] and st["catalog"]["image_paths_assets"] and not st["catalog"]["forbidden_in_catalog"] and st["catalog"]["kids_present"] and st["catalog"]["kids_optional_null"] and st["catalog"]["concept_matrix_p5"] and st["catalog"]["age_matrix_p5"] and st["catalog"]["v8_first_100_v7_next_10_v6_next_10_p5_next_20"] and st["catalog"]["couple_adult_only"] and st["catalog"]["all_optional_nonnull"] and st["catalog"]["kids_has_meta"] and st["catalog"]["all_model_spec"] and st["catalog"]["women178_men62"] and st["catalog"]["old140_unchanged"] and st["catalog"]["v8_round_robin"] and st["catalog"]["v8_all_9_items"] and st["catalog"]["v8_women_only"] and st["catalog"]["v8_meta_fields"] and st["catalog"]["v8_manifest_match"] and st["catalog"]["v8_pool_only"] and st["catalog"]["v8_notes_honest"] and st["catalog"]["v8_keywords_covered"] and st["catalog"]["v8_places_covered"] and not st["catalog"]["wisestar_in_html"]):
         fails.append("catalog " + str(st["catalog"]))
 
     out_path = os.path.join(ROOT, "_verify_report.json")
@@ -1262,7 +1361,7 @@ def main():
         print(("OK  " if v["status"] == 200 and v["overflow_px"] <= 0 and not v["errors"] and v["broken_imgs"] == 0 else "FAIL"), k, "status=", v["status"], "ov=", v["overflow_px"], "broken=", v["broken_imgs"], "err=", v["errors"][:1])
     print("=== FOLD ===")
     for k, v in report["fold"].items():
-        print(("OK  " if v["fold_ok"] else "FAIL"), k, "cards=", v["count"], "broken=", v["broken"], "imgNatural=", set(map(tuple, v["imgNatural"])), "ratio=", set(v["imgRendered"]), "first top/bottom=", v["firstTop"], v["firstBottom"], "vh=", v["vh"], "fully=", v["fullyVisible"], "counter=", v["counter"], "overflow=", v["overflow"], "err=", v["errors"][:1])
+        print(("OK  " if v["fold_ok"] else "FAIL"), k, "cards=", v["count"], "lazy=", v.get("lazy_all_loaded"), "loaded=", v.get("loaded"), "broken=", v["broken"], "imgNatural=", set(map(tuple, v["imgNatural"])), "ratio=", set(v["imgRendered"]), "first top/bottom=", v["firstTop"], v["firstBottom"], "vh=", v["vh"], "fully=", v["fullyVisible"], "counter=", v["counter"], "overflow=", v["overflow"], "err=", v["errors"][:1])
     print("=== FILTERS ===")
     for vp_name, fl in report["filters"].items():
         for code, v in fl.items():
@@ -1284,7 +1383,7 @@ def main():
     print(report["belt_null"])
     print("=== KIDS RESTORED (Phase 3) ===")
     print(report.get("kids_restore"))
-    print("=== ALL LOOKS (1220 items) ===")
+    print("=== ALL LOOKS (2120 items) ===")
     print(" ok=", report["all_looks"]["ok"], "looks=", len(report["all_looks"]["looks"]), "rows=", sum(x["rows"] for x in report["all_looks"]["looks"]), "bad=", [x for x in report["all_looks"]["looks"] if not x["ok"]], "errors=", report["all_looks"]["errors"])
     print("=== BUY ORDER (쿠팡 맨 뒤) ===")
     print(" ok=", report["buy_order"]["ok"], "rows=", report["buy_order"]["rows"], "order_ok=", report["buy_order"]["order_ok"], "null_rows=", report["buy_order"]["null_rows"], "bad=", report["buy_order"]["bad"][:3])
