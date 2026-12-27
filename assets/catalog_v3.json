@@ -2,9 +2,9 @@
  "meta": {
   "site": "https://yozmlook.com",
   "brand": "YOZM LOOK (요즘룩)",
-  "version": "v5.0-phase8",
+  "version": "v5.1-phase9",
   "created_at": "2026-12-25",
-  "total_looks": 240,
+  "total_looks": 243,
   "currency": "KRW",
   "notice": "모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 가격은 2026-12-26 확인일 기준 예상가(정가·할인가 변동)이며 링크는 검증 결과를 함께 표기했습니다. 후기는 원사이트(상품 페이지 후기 탭)에서 확인할 수 있습니다.",
   "verification_legend": {
@@ -39,15 +39,15 @@
    "40대+"
   ],
   "stats": {
-   "items_total": 2120,
-   "items_with_url": 2085,
-   "links_verified_http200_or_content": 752,
-   "links_pdp_but_botblocked": 1333,
+   "items_total": 2147,
+   "items_with_url": 2112,
+   "links_verified_http200_or_content": 761,
+   "links_pdp_but_botblocked": 1351,
    "links_no_deeplink": 35,
    "unique_products": 243
   },
-  "lookbook_style": "v4.1 editorial studio 100 cuts (키즈 20 + Phase2 12 + Phase3 20 + Phase4 52) + Phase 5 2026 F/W trend 20 cuts (성수·한남 스트릿/카페 35mm 필름 감도 · 2026-12-26) + Phase 6 v6 10 cuts (성수·한남·서촌·을지로·연남·종로·망원·서울숲·이태원·여의도 · 2026-12-27) + Phase 7 v7 10 cuts (스커트 10종: 머메이드 니트·트위드 A라인·레더 H라인·울 랩·새틴 슬립·코듀로이·하운드투스 펜슬·샤 레이어드·울 맥시 플레어·워시드 데님 · 성수·한남·서촌·광화문·도산·연남·합정·이태원·압구정·삼청 · 2026-12-27) + Phase 8 v8 100 cuts (2030 여성 5컨셉×20: daily·minimal·business·classic·gf · 서울 50여 지명 · 2026-12-27) + Phase 8 v8 100 cuts (2030 여성 5컨셉×20: daily·minimal·business·classic·gf · 서울 50여 지명 · 2026-12-27) + Phase 8 v8 100 cuts (2030 여성 5컨셉×20: daily·minimal·business·classic·gf · 서울 50여 지명 · 2026-12-27) + Phase 8 v8 100 cuts (2030 여성 5컨셉×20: daily·minimal·business·classic·gf · 서울 50여 지명 · 2026-12-27) = 240 cuts",
-  "updated_at": "2026-12-27",
+  "lookbook_style": "v4.1 editorial studio 100 cuts (키즈 20 + Phase2 12 + Phase3 20 + Phase4 52) + Phase 5 2026 F/W trend 20 cuts (성수·한남 스트릿/카페 35mm 필름 감도 · 2026-12-26) + Phase 6 v6 10 cuts (성수·한남·서촌·을지로·연남·종로·망원·서울숲·이태원·여의도 · 2026-12-27) + Phase 7 v7 10 cuts (스커트 10종: 머메이드 니트·트위드 A라인·레더 H라인·울 랩·새틴 슬립·코듀로이·하운드투스 펜슬·샤 레이어드·울 맥시 플레어·워시드 데님 · 성수·한남·서촌·광화문·도산·연남·합정·이태원·압구정·삼청 · 2026-12-27) + Phase 8 v8 100 cuts (2030 여성 5컨셉×20: daily·minimal·business·classic·gf · 서울 50여 지명 · 2026-12-27) + Phase 9 v10 7등신·롱다리 3 cuts (20대 초반 여 22·23·24세 · 연남동·한남동·성수동 · 2026-12-28) = 243 cuts",
+  "updated_at": "2026-12-28",
   "concepts": {
    "daily": "데일리",
    "minimal": "미니멀",
@@ -699,9 +699,606 @@
    "image_spec": "800×1000 progressive JPEG · EXIF 0 · 168~185KB(≤190KB) · 무손실 단순 복사(copyfile)",
    "product_pool": "기존 검증 243종 풀(catalog_v3.json 기존 140룩의 검증 상품)만 재사용 — 신규 URL·가짜 후기 0건. skirt_type·컬러·계절·컨셉·소재 스마트 매칭, 이미지와 다른 부분은 각 상품 note에 솔직히 기재.",
    "freeze_note": "기존 140룩(이미지·제목·상품·엔트리)은 데이터 변경 0건 — 순서만 신규 100룩 뒤(100~239번)로 이동 · 기존 이미지 140장 무변경 · old140 sha256 38f2dcab4cd8e6722edb671dd51bbeea03e27e22e2b84b26bcb536a98c6d713a."
+  },
+  "phase9": {
+   "new_looks": [
+    "v10_f_01_fresh_mini",
+    "v10_f_02_chic_mermaid",
+    "v10_f_03_denim_street"
+   ],
+   "new_looks_count": 3,
+   "added_at": "2026-12-28",
+   "mode": "prepend (기존 240룩 보존 · 신규 v10 3컷을 카탈로그 맨 앞 0~2번에 추가)",
+   "concepts": {
+    "v10_f_01_fresh_mini": "gf (여친룩)",
+    "v10_f_02_chic_mermaid": "gf (데이트 → 여친룩 필터)",
+    "v10_f_03_denim_street": "daily"
+   },
+   "women_looks": 181,
+   "men_looks": 62,
+   "concept_matrix": {
+    "f": {
+     "daily": 37,
+     "minimal": 35,
+     "business": 35,
+     "classic": 36,
+     "gf": 38
+    },
+    "m": {
+     "daily": 13,
+     "minimal": 13,
+     "business": 12,
+     "classic": 11,
+     "bf": 13
+    }
+   },
+   "age_matrix": {
+    "f": {
+     "키즈": 10,
+     "10대": 10,
+     "20대": 78,
+     "30대": 69,
+     "40대+": 14
+    },
+    "m": {
+     "키즈": 10,
+     "10대": 10,
+     "20대": 15,
+     "30대": 14,
+     "40대+": 13
+    }
+   },
+   "search_keywords": [
+    "7등신",
+    "롱다리",
+    "하이웨스트",
+    "미니스커트",
+    "A라인",
+    "트위드",
+    "스퀘어넥",
+    "골지 니트",
+    "크롭 니트",
+    "시스루 타이츠",
+    "머메이드",
+    "미디스커트",
+    "버건디",
+    "힐 앵클부츠",
+    "크로스백",
+    "부츠컷",
+    "데님",
+    "랩 가디건",
+    "블랙 벨트",
+    "호보백",
+    "스웨이드"
+   ],
+   "location_keywords": [
+    "연남동",
+    "한남동",
+    "성수동"
+   ],
+   "source_images": "downloads/lookbook_v10_7head/jpg/v10_f_01_fresh_mini.jpg · v10_f_02_chic_mermaid.jpg · v10_f_03_denim_street.jpg (AI 생성 · manifest downloads/lookbook_v10_7head/manifest.json · comparison sheet downloads/yozmlook_v10_7head_sheet.png)",
+   "image_spec": "800×1000 progressive JPEG · EXIF 0 · 178~188KB(≤190KB) · 무손실 단순 복사(copyfile) · 기본 7등신·롱다리(살짝 로우 3/4)",
+   "product_pool": "기존 검증 243종 풀(catalog_v3.json 기존 240룩의 검증 상품)만 재사용 — 신규 URL·가짜 후기 0건. p8 스마트 매칭(pick) 재사용, 자동 매칭이 다른 상품을 고른 3개 슬롯(v10_f_02 bottom·top·bag)만 OVERRIDE 고정. 아우터는 3컷 모두 미착용이라 레이어드용 추가 옵션으로 표기(기존 v7 방식). 이미지와 다른 점은 각 note에 솔직히 기재.",
+   "freeze_note": "기존 240룩(이미지·제목·상품·엔트리)은 데이터 변경 0건 — 순서만 신규 3룩 뒤(3~242번)로 이동 · 기존 이미지 240장 무변경 · old240 sha256 28edfb59357b4a136495a4089b5e5319192f057b7b2c899038a68775889c92f5 · old240 images sha256 53c9b02e80288925573087201458fb912ac9123dfe92c8a402fe2b1fb9d59cfd."
   }
  },
  "looks": [
+  {
+   "id": "v10_f_01_fresh_mini",
+   "title": "20대 초반 여 · 연남동 블랙 트위드 A라인 미니스커트 여친룩",
+   "subtitle": "블랙 · 아이보리 · 차콜",
+   "age_group": "20대",
+   "age": "20대 초반",
+   "gender": "f",
+   "concept": "gf",
+   "season": "fw",
+   "image": "/assets/lookbook/v10_f_01_fresh_mini.jpg",
+   "location": "연남동 카페 앞",
+   "skirt_type": "블랙 울 트위드 하이웨스트 A라인 미니스커트",
+   "outfit_summary": "블랙 울 트위드 하이웨스트 A라인 미니스커트 · 아이보리 골지 스퀘어넥 크롭 니트 · 시스루 블랙 타이츠 · 슬림 블랙 앵클부츠 · 미니 블랙 숄더백",
+   "palette": [
+    [
+     "#141414",
+     "블랙"
+    ],
+    [
+     "#f0e8d6",
+     "아이보리"
+    ],
+    [
+     "#3b3c40",
+     "차콜"
+    ]
+   ],
+   "tags": [
+    "7등신",
+    "롱다리",
+    "하이웨스트",
+    "A라인",
+    "미니스커트",
+    "트위드",
+    "울",
+    "스퀘어넥",
+    "골지 니트",
+    "크롭 니트",
+    "시스루 타이츠",
+    "앵클부츠",
+    "숄더백",
+    "여친룩",
+    "연남동 카페 앞"
+   ],
+   "model_spec": "모델 기준 163cm · 46kg · 상의 S / 하의 25",
+   "fit_notes": {
+    "pros": "하이웨스트 블랙 트위드 A라인 미니스커트가 허리를 높게 잡고 골반 아래로 살짝 퍼져 7등신 비율과 긴 다리 라인을 강조합니다. 아이보리 골지 스퀘어넥 크롭 니트가 허리선을 드러내 잘록한 허리와 또렷하게 맞물리고, 시스루 블랙 타이츠·슬림 블랙 앵클부츠가 발끝까지 이어져 다리가 더 길어 보입니다.",
+    "cons": "미니 기장은 한겨울에 추울 수 있어 기모 타이즈·니하이부츠로 보온을 보강하세요. 시스루 타이츠는 올이 나기 쉬워 손·가방 장식과의 마찰에 주의하세요. 트위드 소재는 보풀·올뜯김에 주의하고 드라이클리닝을 권장합니다."
+   },
+   "style_note": "20대 초반(22세) 여성. 연남동 카페 앞에서 아이보리 골지 스퀘어넥 크롭 니트에 블랙 울 트위드 하이웨스트 A라인 미니스커트, 시스루 블랙 타이츠·슬림 블랙 앵클부츠·미니 블랙 숄더백을 더해 7등신·롱다리 여친룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 램스울 가디건 [오트밀]",
+     "color": "오트밀",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/4135914",
+     "exact_search_query": "무신사 스탠다드 우먼즈 램스울 가디건 오트밀",
+     "note": "이미지에는 아우터 미착용 — 레이어드용 추가 옵션 · 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 램스울 가디건 [오트밀] (오트밀) · 후기 16개, 45% 27,390원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "[플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리]",
+     "color": "아이보리",
+     "fit": "regular",
+     "est_price_krw": 109900,
+     "product_url": "https://www.musinsa.com/products/6604584",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 100 크루 넥 니트 아이보리",
+     "note": "이미지는 아이보리 골지 스퀘어넥 크롭 니트 — 실제 상품은 MUSINSA STANDARD WOMAN [플러스] 우먼즈 캐시미어 100 크루 넥 니트 [아이보리] (아이보리) · 근접 매칭(실루엣은 크루넥(이미지 스퀘어넥))",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "어반드레스",
+     "model_name": "Chess Tweed Mini Skirt BLACK",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 58000,
+     "product_url": "https://www.musinsa.com/products/3599495",
+     "exact_search_query": "어반드레스 Chess Tweed Mini Skirt BLACK",
+     "note": "이미지는 블랙 울 트위드 하이웨스트 A라인 미니스커트 — 실제 상품은 어반드레스 Chess Tweed Mini Skirt BLACK (블랙) · 색상·소재·실루엣 근접 매칭 · 후기 27개·평점 4.6, 30% 40,600원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "CHARLES & KEITH (찰스앤키스)",
+     "model_name": "인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 90900,
+     "product_url": "https://www.musinsa.com/products/8024375",
+     "exact_search_query": "찰스앤키스 인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184",
+     "note": "이미지는 슬림 블랙 앵클부츠 — 실제 상품은 CHARLES & KEITH (찰스앤키스) 인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184 (블랙) · 근접 매칭(소재는 스웨이드(이미지 레더))",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "ROSEFIELD (로즈필드)",
+     "model_name": "Chunky oval Earings",
+     "color": "로즈골드",
+     "fit": "regular",
+     "est_price_krw": 73500,
+     "product_url": "https://www.29cm.co.kr/products/1961657",
+     "exact_search_query": "로즈필드 Chunky oval Earings",
+     "note": "이미지에 악세서리 미노출 — 추가 옵션 · 실제 상품은 ROSEFIELD (로즈필드) Chunky oval Earings (로즈골드)",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 로즈필드(ROSEFIELD) Chunky oval Earings - 모든 취향 곁에, 29CM"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "JENNER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/3685046",
+     "exact_search_query": "블루엘리펀트 JENNER black",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT JENNER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "OSOI (오소이)",
+     "model_name": "TONI MINI [BLACK]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 299000,
+     "product_url": "https://www.musinsa.com/products/3380506",
+     "exact_search_query": "오소이 TONI MINI BLACK",
+     "note": "이미지는 미니 블랙 숄더백 — 실제 상품은 OSOI (오소이) TONI MINI [BLACK] (블랙) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 이브닝글로우 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 159000,
+     "product_url": "https://www.tamburins.com/kr/item/12001384/",
+     "exact_search_query": "탬버린즈 퍼퓸 이브닝글로우 50mL",
+     "note": "이미지에 향수 미노출 — 저녁 외출용 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 이브닝글로우 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 3,
+   "notes": "Phase 9 (v10 7등신·롱다리 3컷 · 2026-12-28) 룩 — 예상가는 기존 검증 상품(2026-12-26~27 확인) 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v10_f_02_chic_mermaid",
+   "title": "20대 초반 여 · 한남동 버건디 하이웨스트 핏티드 머메이드 미디스커트 데이트 여친룩",
+   "subtitle": "버건디 · 차콜 · 아이보리",
+   "age_group": "20대",
+   "age": "20대 초반",
+   "gender": "f",
+   "concept": "gf",
+   "season": "fw",
+   "image": "/assets/lookbook/v10_f_02_chic_mermaid.jpg",
+   "location": "한남동 골목",
+   "skirt_type": "버건디 하이웨스트 핏티드 머메이드 미디스커트",
+   "outfit_summary": "버건디 하이웨스트 핏티드 머메이드 미디스커트 · 차콜 파인 골지 긴팔 니트 · 슬림 블랙 힐 앵클부츠 · 블랙 크로스백",
+   "palette": [
+    [
+     "#6d1f2b",
+     "버건디"
+    ],
+    [
+     "#3b3c40",
+     "차콜"
+    ],
+    [
+     "#f0e8d6",
+     "아이보리"
+    ]
+   ],
+   "tags": [
+    "7등신",
+    "롱다리",
+    "하이웨스트",
+    "머메이드",
+    "미디스커트",
+    "버건디",
+    "골지 니트",
+    "차콜",
+    "힐 앵클부츠",
+    "크로스백",
+    "데이트",
+    "여친룩",
+    "한남동 골목"
+   ],
+   "model_spec": "모델 기준 163cm · 46kg · 상의 S / 하의 25",
+   "fit_notes": {
+    "pros": "버건디 하이웨스트 머메이드 미디스커트가 허리에서 골반·허벅지 곡선을 따라 붙고 무릎 아래로 부드럽게 퍼져 잘록한 허리와 골반 볼륨이 또렷해 보입니다. 차콜 골지 니트를 넣어 입어 상·하체 비율이 7등신에 가깝게 길어 보이고, 슬림 블랙 힐 앵클부츠가 다리 라인을 매끈하게 마무리합니다.",
+    "cons": "머메이드 미디스커트는 걸음 폭이 좁을 수 있어 트임·안감을 확인하세요. 미디 기장은 겨울에 발목이 시릴 수 있어 기모 타이츠나 니하이부츠를 함께 신으면 좋습니다. 니트 소재는 늘어남·보풀에 주의해 접어서 보관하세요."
+   },
+   "style_note": "20대 초반(23세) 여성. 한남동 골목에서 차콜 파인 골지 긴팔 니트에 버건디 하이웨스트 핏티드 머메이드 미디스커트, 슬림 블랙 힐 앵클부츠·블랙 크로스백을 더해 7등신·롱다리 데이트 여친룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 크롭 블레이저 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 79900,
+     "product_url": "https://www.musinsa.com/products/2117246",
+     "exact_search_query": "무신사 스탠다드 우먼즈 크롭 블레이저 블랙",
+     "note": "이미지에는 아우터 미착용 — 레이어드용 추가 옵션 · 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 크롭 블레이저 [블랙] (블랙)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 리브드 슬림 스퀘어 넥 니트 [블랙]",
+     "color": "블랙",
+     "fit": "slim",
+     "est_price_krw": 35900,
+     "product_url": "https://www.musinsa.com/products/4225526",
+     "exact_search_query": "무신사 스탠다드 우먼즈 리브드 슬림 스퀘어 넥 니트 블랙",
+     "note": "이미지는 차콜 파인 골지 긴팔 니트 — 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 리브드 슬림 스퀘어 넥 니트 [블랙] (블랙) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "쿨시스",
+     "model_name": "CS SNUG MERMAID LONG SKIRT-082 (BLACK)",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 79000,
+     "product_url": "https://www.musinsa.com/products/7589116",
+     "exact_search_query": "쿨시스 CS SNUG MERMAID LONG SKIRT-082 (BLACK)",
+     "note": "이미지는 버건디 하이웨스트 핏티드 머메이드 미디스커트 — 실제 상품은 쿨시스 CS SNUG MERMAID LONG SKIRT-082 (BLACK) (블랙) · 근접 매칭(색상은 블랙(이미지 버건디); 기장은 롱(이미지 미디)) · 후기 2개·평점 5.0, 10% 71,100원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "shoes": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 스트랩 슬라우치 부츠 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 119900,
+     "product_url": "https://www.musinsa.com/products/6996189",
+     "exact_search_query": "무신사 스탠다드 우먼즈 스트랩 슬라우치 부츠 블랙",
+     "note": "이미지는 슬림 블랙 힐 앵클부츠 — 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 스트랩 슬라우치 부츠 [블랙] (블랙) · 근접 매칭(소재는 스웨이드(이미지 레더))",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "ROSEFIELD (로즈필드)",
+     "model_name": "[기프트] The Oval Pearl Gold Taupe",
+     "color": "골드/토프",
+     "fit": "regular",
+     "est_price_krw": 178000,
+     "product_url": "https://www.29cm.co.kr/products/2356415",
+     "exact_search_query": "로즈필드 The Oval Pearl Gold Taupe",
+     "note": "이미지에 악세서리 미노출 — 추가 옵션 · 실제 상품은 ROSEFIELD (로즈필드) [기프트] The Oval Pearl Gold Taupe (골드/토프)",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 로즈필드(ROSEFIELD) [기프트] The Oval Pearl Gold Taupe - 모든 취향 곁에, 29CM"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "ASTER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "product_url": "https://www.29cm.co.kr/products/4438918",
+     "exact_search_query": "블루엘리펀트 ASTER black",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: BLUE ELEPHANT ASTER black - 모든 취향 곁에, 29CM"
+    },
+    "bag": {
+     "brand": "STAND OIL (스탠드오일)",
+     "model_name": "Square Low Bag 스퀘어 로우백 / 블랙",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 106000,
+     "product_url": "https://www.29cm.co.kr/products/2833206",
+     "exact_search_query": "스탠드오일 스퀘어 로우백 블랙",
+     "note": "이미지는 블랙 크로스백 — 실제 상품은 STAND OIL (스탠드오일) Square Low Bag 스퀘어 로우백 / 블랙 (블랙) · 근접 매칭(종류는 숄더(이미지 크로스))",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 스탠드오일(Stand Oil) Square Low Bag 스퀘어 로우백 / 블랙 - 모든 취향 곁에, 29CM"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 선샤인 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 165000,
+     "product_url": "https://www.tamburins.com/kr/item/12001681/",
+     "exact_search_query": "탬버린즈 퍼퓸 선샤인 50mL",
+     "note": "이미지에 향수 미노출 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 선샤인 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 서클 이탈리안 레더 벨트_22mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243057",
+     "exact_search_query": "무신사 스탠다드 우먼즈 서클 이탈리안 레더 벨트 22mm 블랙",
+     "note": "이미지에 벨트 미노출 — 허리선 정리용 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 4,
+   "notes": "Phase 9 (v10 7등신·롱다리 3컷 · 2026-12-28) 룩 — 예상가는 기존 검증 상품(2026-12-26~27 확인) 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
+  {
+   "id": "v10_f_03_denim_street",
+   "title": "20대 초반 여 · 성수동 다크 인디고 하이웨스트 슬림 부츠컷 데님 데일리",
+   "subtitle": "인디고 · 화이트 · 블랙",
+   "age_group": "20대",
+   "age": "20대 초반",
+   "gender": "f",
+   "concept": "daily",
+   "season": "fw",
+   "image": "/assets/lookbook/v10_f_03_denim_street.jpg",
+   "location": "성수동 편집숍 앞",
+   "skirt_type": "다크 인디고 하이웨스트 슬림 부츠컷 데님",
+   "outfit_summary": "다크 인디고 하이웨스트 슬림 부츠컷 데님 · 화이트 랩 가디건 · 얇은 블랙 벨트 · 블랙 힐 앵클부츠 · 브라운 스웨이드 호보백",
+   "palette": [
+    [
+     "#2f4163",
+     "인디고"
+    ],
+    [
+     "#f2f0ea",
+     "화이트"
+    ],
+    [
+     "#141414",
+     "블랙"
+    ]
+   ],
+   "tags": [
+    "7등신",
+    "롱다리",
+    "하이웨스트",
+    "부츠컷",
+    "데님",
+    "인디고",
+    "랩 가디건",
+    "화이트",
+    "블랙 벨트",
+    "힐 앵클부츠",
+    "호보백",
+    "스웨이드",
+    "데일리",
+    "성수동 편집숍 앞"
+   ],
+   "model_spec": "모델 기준 165cm · 47kg · 상의 S / 하의 25",
+   "fit_notes": {
+    "pros": "다크 인디고 하이웨스트 슬림 부츠컷 데님이 허리·골반을 감싸고 발등까지 떨어져 다리 라인을 길게 만들어 줍니다. 화이트 랩 가디건을 허리에 묶어 매듭으로 잘록한 허리선을 강조했고, 얇은 블랙 벨트와 블랙 힐 앵클부츠가 7등신 비율을 더 또렷하게 살립니다.",
+    "cons": "부츠컷 데님은 기장이 길면 신발에 끌릴 수 있어 신는 힐 높이에 맞춰 기장을 확인하세요. 데님은 물빠짐이 있을 수 있어 첫 세탁은 단독으로 하세요. 밝은 가디건은 오염에 주의해 가볍게 손세탁하세요."
+   },
+   "style_note": "20대 초반(24세) 여성. 성수동 편집숍 앞에서 화이트 랩 가디건을 허리에 묶고 다크 인디고 하이웨스트 슬림 부츠컷 데님, 얇은 블랙 벨트·블랙 힐 앵클부츠·브라운 스웨이드 호보백으로 7등신·롱다리 데일리 룩을 완성했습니다.",
+   "items": {
+    "outer": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 캐시미어 블렌드 핸드메이드 쇼트 맥 코트 [오트밀]",
+     "color": "오트밀",
+     "fit": "regular",
+     "est_price_krw": 179900,
+     "product_url": "https://www.musinsa.com/products/4213377",
+     "exact_search_query": "무신사 스탠다드 우먼즈 캐시미어 블렌드 핸드메이드 쇼트 맥 코트 오트밀",
+     "note": "이미지에는 아우터 미착용 — 레이어드용 추가 옵션 · 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 캐시미어 블렌드 핸드메이드 쇼트 맥 코트 [오트밀] (오트밀)",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "top": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 리브드 슬림 가디건 [아이보리]",
+     "color": "아이보리",
+     "fit": "slim",
+     "est_price_krw": 45900,
+     "product_url": "https://www.musinsa.com/products/3101622",
+     "exact_search_query": "무신사 스탠다드 우먼즈 리브드 슬림 가디건 아이보리",
+     "note": "이미지는 화이트 랩 가디건(허리 매듭) — 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 리브드 슬림 가디건 [아이보리] (아이보리) · 근접 매칭(실루엣은 리브드 슬림 가디건(이미지 랩·매듭), 색상은 아이보리(이미지 화이트))",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "bottom": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 부츠 컷 데님 팬츠 [다크 블루]",
+     "color": "다크 블루",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/4117024",
+     "exact_search_query": "무신사 스탠다드 우먼즈 부츠 컷 데님 팬츠 다크 블루",
+     "note": "이미지는 다크 인디고 하이웨스트 슬림 부츠컷 데님 — 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 부츠 컷 데님 팬츠 [다크 블루] (다크 블루) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "shoes": {
+     "brand": "CHARLES & KEITH (찰스앤키스)",
+     "model_name": "인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 90900,
+     "product_url": "https://www.musinsa.com/products/8024375",
+     "exact_search_query": "찰스앤키스 인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184",
+     "note": "이미지는 블랙 힐 앵클부츠 — 실제 상품은 CHARLES & KEITH (찰스앤키스) 인조 스웨이드 포인티드 힐 앵클 부츠 CK1-90920184 (블랙) · 근접 매칭(소재는 스웨이드(이미지 레더))",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인"
+    },
+    "accessory": {
+     "brand": "ROSEFIELD (로즈필드)",
+     "model_name": "Dual Hoops Earings",
+     "color": "실버/골드 선택",
+     "fit": "regular",
+     "est_price_krw": 82500,
+     "product_url": "https://www.29cm.co.kr/products/1961661",
+     "exact_search_query": "로즈필드 Dual Hoops Earings",
+     "note": "이미지에 악세서리 미노출 — 추가 옵션 · 실제 상품은 ROSEFIELD (로즈필드) Dual Hoops Earings (실버/골드 선택)",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 로즈필드(ROSEFIELD) Dual Hoops Earings - 모든 취향 곁에, 29CM"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "CLAUDE black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "product_url": "https://www.musinsa.com/products/6065164",
+     "exact_search_query": "블루엘리펀트 CLAUDE black 선글라스",
+     "note": "이미지에 선글라스 미착용 — 추가 옵션",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    },
+    "bag": {
+     "brand": "샌드뮤지엄",
+     "model_name": "CACTUS HOBO BAG [Suede Mocha]",
+     "color": "스웨이드 모카",
+     "fit": "regular",
+     "est_price_krw": 155000,
+     "product_url": "https://www.musinsa.com/products/5327768",
+     "exact_search_query": "샌드뮤지엄 CACTUS HOBO BAG Suede Mocha",
+     "note": "이미지는 브라운 스웨이드 호보백 — 실제 상품은 샌드뮤지엄 CACTUS HOBO BAG [Suede Mocha] (스웨이드 모카) · 색상·소재·실루엣 근접 매칭 · 후기 92개·평점 4.9, 10% 139,500원",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 썸머테일스 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 159000,
+     "product_url": "https://www.tamburins.com/kr/item/12002398/",
+     "exact_search_query": "탬버린즈 퍼퓸 썸머테일스 50mL",
+     "note": "이미지에 향수 미노출 — 추가 옵션",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 썸머테일스 - 50mL | 탬버린즈"
+    },
+    "belt": {
+     "brand": "MUSINSA STANDARD WOMAN",
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "product_url": "https://www.musinsa.com/products/1243054",
+     "exact_search_query": "무신사 스탠다드 우먼즈 베이식 이탈리안 레더 벨트 23mm 블랙",
+     "note": "이미지는 얇은 블랙 벨트 — 실제 상품은 MUSINSA STANDARD WOMAN 우먼즈 베이식 이탈리안 레더 벨트_23mm (블랙) · 색상·폭(23mm) 근접 매칭",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 2,
+   "notes": "Phase 9 (v10 7등신·롱다리 3컷 · 2026-12-28) 룩 — 예상가는 기존 검증 상품(2026-12-26~27 확인) 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
+  },
   {
    "id": "v8_daily_01",
    "title": "20대 초반 여 · 성수동 인디고 데님 A라인 미니스커트 데일리",

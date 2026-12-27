@@ -729,7 +729,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=15'; /* Phase 8 v8 100컷(240룩) 룩북 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=16'; /* Phase 9 v10 3컷(243룩) 룩북 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
