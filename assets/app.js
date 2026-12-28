@@ -693,6 +693,23 @@
   let drawerId = null;
   let optionalPrefs = sanitizeOptional(null);
 
+  /* ─────────────────────────────────────────────
+   * v23: 찜(하트) · 공유 딥링크 · 오늘 기온 코디 배너 · 경량 클릭 통계
+   *  - 찜: localStorage yozm.favs.v1 (룩 id 배열) — 서버 전송 없음
+   *  - 공유: 모바일 navigator.share → PC ?look=<id> 링크 복사(클립보드/execCommand fallback)
+   *  - 날씨: Open-Meteo 무료 API (서울 37.57, 126.98 · 현재 기온만) → 실패 시 기본 겨울 안내
+   *  - 통계: localStorage yozm_click_stats (쿠팡·무신사·29CM·공유·찜) → window.__yozmStats() 로 확인
+   *          기존 counter.js Worker(방문 집계 전용)는 건드리지 않고, CFG.STATS_BEACON_URL 이 있을 때만 sendBeacon 시도
+   * ───────────────────────────────────────────── */
+  const FAV_KEY = 'yozm.favs.v1';
+  const STATS_KEY = 'yozm_click_stats';
+  const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m';
+  let favIds = [];
+  let favOnly = false;
+  let weatherTemp = null;
+  let weatherAppliedKw = null;
+  let clickStats = { coupang: 0, musinsa: 0, '29cm': 0, share: 0, fav: 0, total: 0 };
+
   function defaultProfile() { return { g: 'u', age: 'all', h: 172, w: 65, f: 'regular' }; }
   function sanitizeProfile(raw) {
     const p = defaultProfile();
@@ -729,6 +746,179 @@
     try { localStorage.setItem(OPTIONAL_KEY, JSON.stringify(optionalPrefs)); } catch (e) { /* ignore */ }
   }
 
+  /* ── v23 찜(하트) ───────────────────────────── */
+  function favLoad() {
+    try {
+      const raw = localStorage.getItem(FAV_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      favIds = Array.isArray(arr) ? arr.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (e) { favIds = []; }
+  }
+  function favSave() { try { localStorage.setItem(FAV_KEY, JSON.stringify(favIds)); } catch (e) { /* ignore */ } }
+  function isFav(id) { return favIds.indexOf(id) !== -1; }
+  function syncFavUI() {
+    const cnt = document.getElementById('fav-count');
+    if (cnt) cnt.textContent = String(favIds.length);
+    const fb = document.getElementById('fav-filter-btn');
+    if (fb) {
+      fb.classList.toggle('is-active', favOnly);
+      fb.setAttribute('aria-pressed', favOnly ? 'true' : 'false');
+    }
+    document.querySelectorAll('#look-grid [data-fav]').forEach(function (b) {
+      const on = isFav(b.getAttribute('data-fav'));
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? '♥' : '♡';
+    });
+    const df = document.querySelector('#drawer [data-fav-toggle]');
+    if (df) {
+      const on = isFav(df.getAttribute('data-fav-toggle'));
+      df.classList.toggle('is-active', on);
+      df.setAttribute('aria-pressed', on ? 'true' : 'false');
+      df.textContent = on ? '♥ 찜함' : '♡ 찜하기';
+    }
+  }
+  function toggleFav(id) {
+    if (!findLook(id)) return false;
+    const i = favIds.indexOf(id);
+    if (i === -1) { favIds.push(id); recordClick('fav'); }
+    else favIds.splice(i, 1);
+    favSave();
+    if (favOnly && i !== -1) renderGallery(); else syncFavUI();
+    return i === -1;
+  }
+
+  /* ── v23 경량 클릭 통계 (로컬 카운터) ───────────────────────────── */
+  function statsLoad() {
+    try {
+      const raw = localStorage.getItem(STATS_KEY);
+      const j = raw ? JSON.parse(raw) : null;
+      if (j && typeof j === 'object') {
+        ['coupang', 'musinsa', '29cm', 'share', 'fav'].forEach(function (k) { clickStats[k] = Math.max(0, Number(j[k]) || 0); });
+        clickStats.total = Math.max(0, Number(j.total) || 0);
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function recordClick(kind) {
+    if (!Object.prototype.hasOwnProperty.call(clickStats, kind) || kind === 'total') return;
+    try {
+      clickStats[kind] += 1;
+      clickStats.total += 1;
+      clickStats.updated_at = new Date().toISOString();
+      localStorage.setItem(STATS_KEY, JSON.stringify(clickStats));
+    } catch (e) { /* ignore */ }
+    /* 기존 counter.js Worker 는 방문 집계만 지원 — 클릭 엔드포인트(CFG.STATS_BEACON_URL)가 설정된 경우에만 안전하게 전송 */
+    try {
+      if (CFG.STATS_BEACON_URL && typeof navigator.sendBeacon === 'function') {
+        navigator.sendBeacon(String(CFG.STATS_BEACON_URL) + '?site=yozmlook&ev=' + encodeURIComponent(kind));
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function statsSnapshot() {
+    return {
+      coupang: clickStats.coupang, musinsa: clickStats.musinsa, '29cm': clickStats['29cm'],
+      share: clickStats.share, fav: clickStats.fav, total: clickStats.total,
+      favorites: favIds.length, fav_only: favOnly, weather_temp: weatherTemp, storage_key: STATS_KEY
+    };
+  }
+
+  /* ── v23 공유 링크 (?look=<id> 딥링크) ───────────────────────────── */
+  function shareUrl(id) {
+    const base = String((CFG && CFG.SITE_URL) || location.origin).replace(/\/$/, '');
+    return base + '/?look=' + encodeURIComponent(id);
+  }
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.className = 'clip-helper';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function showToastMsg(html, ms) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.innerHTML = html;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, ms || 2400);
+  }
+  function shareLook(id) {
+    const l = findLook(id);
+    if (!l) return false;
+    recordClick('share');
+    const url = shareUrl(id);
+    const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (mobile && typeof navigator.share === 'function') {
+      try {
+        navigator.share({ title: '요즘룩 — ' + l.title, text: l.title + ' · 요즘룩 룩북', url: url }).catch(function () { /* cancelled */ });
+        return true;
+      } catch (e) { /* fall through to copy */ }
+    }
+    const done = function () { showToastMsg('<span class="toast-msg">공유 링크를 복사했어요 · ' + esc(url) + '</span>', 3600); };
+    if (legacyCopy(url)) { done(); return true; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { showToastMsg('<span class="toast-msg">공유 링크: ' + esc(url) + '</span>', 4200); });
+    } else {
+      showToastMsg('<span class="toast-msg">공유 링크: ' + esc(url) + '</span>', 4200);
+    }
+    return true;
+  }
+
+  /* ── v23 오늘 기온 맞춤 코디 배너 (Open-Meteo · 서울) ───────────────────────────── */
+  function weatherTier(t) {
+    if (t == null || !isFinite(t)) return { kw: '패딩', label: '겨울 아우터' };
+    if (t <= 4) return { kw: '패딩', label: '한파 아우터' };
+    if (t <= 10) return { kw: '코트', label: '울 코트' };
+    if (t <= 15) return { kw: '니트', label: '니트 레이어드' };
+    return { kw: '데일리', label: '데일리' };
+  }
+  function renderWeather() {
+    const bar = document.getElementById('weather-bar');
+    const btn = document.getElementById('weather-btn');
+    if (!bar || !btn) return;
+    const has = weatherTemp != null && isFinite(weatherTemp);
+    const t = has ? Math.round(weatherTemp) : null;
+    const word = (t != null && t > 15) ? '지금' : '겨울';
+    const txt = has ? ('오늘 서울 ' + t + '°C · 딱 맞는 ' + word + ' 코디 보기') : '오늘 서울 · 딱 맞는 겨울 코디 보기';
+    btn.textContent = txt;
+    bar.hidden = false;
+    bar.setAttribute('data-temp', has ? String(t) : '');
+    const on = !!weatherAppliedKw && keywordFilter === weatherAppliedKw;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', txt + ' — 누르면 기온에 맞는 룩만 걸러 보여 줍니다');
+  }
+  function applyWeatherFilter() {
+    const tier = weatherTier(weatherTemp);
+    if (weatherAppliedKw && keywordFilter === weatherAppliedKw) {
+      weatherAppliedKw = null;
+      setKeyword('');
+      renderWeather();
+      return;
+    }
+    weatherAppliedKw = tier.kw;
+    setKeyword(tier.kw);
+    renderWeather();
+  }
+  function loadWeather() {
+    renderWeather();
+    if (typeof fetch !== 'function') return;
+    fetch(WEATHER_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('weather ' + r.status); return r.json(); })
+      .then(function (j) {
+        const v = j && j.current && Number(j.current.temperature_2m);
+        if (isFinite(v)) { weatherTemp = v; renderWeather(); }
+      })
+      .catch(function () { /* 실패 시 기본 겨울 안내 유지 */ });
+  }
+
   /* ── 카탈로그 파생 값 ───────────────────────────── */
   /* 컨셉은 룩 제목·id 에서 파생: 데일리 / 미니멀 / 비즈니스 / 클래식 / 여친룩 / 남친룩 (한 룩이 두 컨셉에 속할 수 있음) */
   function deriveConcepts(raw) {
@@ -748,7 +938,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=22'; /* v22(구 상품명·가격 제거 · 이미지 아이템명 전용) 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=23'; /* v23(v12 100컷 491룩 · 찜·공유·날씨·SEO) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -839,6 +1029,7 @@
   function filteredLooks() {
     const toks = keywordTokens();
     return LOOKS.filter(function (l) {
+      if (favOnly && !isFav(l.id)) return false;
       if (profile.g !== 'u' && l.gender !== profile.g) return false;
       if (profile.age !== 'all' && l.ageKey !== profile.age) return false;
       if (conceptFilter !== 'all' && l.concepts.indexOf(conceptFilter) === -1) return false;
@@ -953,7 +1144,10 @@
     const list = filteredLooks();
     if (!list.length) {
       /* Phase 12(v19): 10대 50컷 추가 — 모든 연령대가 실제 룩을 가지므로 공통 빈 상태 안내만 사용 */
-      const emptyMsg = '조건에 맞는 룩이 없어요.<br>검색어나 성별 · 연령 · 컨셉 필터를 바꿔 보세요.';
+      const emptyMsg = favOnly && !favIds.length
+        ? '아직 찜한 룩이 없어요.<br>카드 왼쪽 위 <strong>♡</strong> 를 누르면 여기에 모여요.'
+        : (favOnly ? '찜한 룩 중 조건에 맞는 룩이 없어요.<br>찜 필터를 끄거나 검색어·필터를 바꿔 보세요.'
+          : '조건에 맞는 룩이 없어요.<br>검색어나 성별 · 연령 · 컨셉 필터를 바꿔 보세요.');
       grid.innerHTML = '<p class="look-empty" role="status">' + emptyMsg + '</p>';
     } else {
       grid.innerHTML = list.map(function (l) {
@@ -964,7 +1158,9 @@
         const moreTags = fullTags.length > 3 ? '<li class="look-tags-more">+' + (fullTags.length - 3) + '</li>' : '';
         const tags = fullTags.length ? '<ul class="look-tags" aria-label="하의·스타일 태그">' + shownTags + moreTags + '</ul>' : '';
         const modelLine = l.model_spec ? '<p class="look-size look-model">' + esc(modelSpecShort(l.model_spec)) + '</p>' : '';
+        const onFav = isFav(l.id);
         return '<article class="look-card" data-id="' + esc(l.id) + '" data-gender="' + esc(l.gender) + '" data-age="' + esc(l.ageKey) + '" data-concepts="' + esc(l.concepts.join(' ')) + '">' +
+          '<button class="fav-btn' + (onFav ? ' is-active' : '') + '" type="button" data-fav="' + esc(l.id) + '" aria-pressed="' + (onFav ? 'true' : 'false') + '" aria-label="' + esc((onFav ? '찜 해제 — ' : '찜하기 — ') + l.title) + '">' + (onFav ? '♥' : '♡') + '</button>' +
           '<button class="look-btn" type="button" data-open="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 상세 스펙 보기') + '">' +
           '<div class="look-media">' +
           '<img class="look-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(alt) + '" loading="lazy" decoding="async">' +
@@ -981,6 +1177,7 @@
     }
     const cnt = document.getElementById('look-count');
     if (cnt) cnt.textContent = list.length + ' LOOKS';
+    syncFavUI();
   }
 
   /* ── 상세 스펙 드로어 ───────────────────────────── */
@@ -1071,6 +1268,10 @@
       '<p class="drawer-kicker">LOOK · ' + esc(kicker) + '</p>' +
       '<h2 class="drawer-title" id="drawer-title">' + esc(l.title) + '</h2>' +
       '<p class="drawer-sub">' + esc(l.subtitle || '') + '</p>' +
+      '<div class="drawer-actions">' +
+      '<button class="drawer-fav' + (isFav(l.id) ? ' is-active' : '') + '" type="button" data-fav-toggle="' + esc(l.id) + '" aria-pressed="' + (isFav(l.id) ? 'true' : 'false') + '" aria-label="' + esc(l.title + ' 찜하기') + '">' + (isFav(l.id) ? '♥ 찜함' : '♡ 찜하기') + '</button>' +
+      '<button class="drawer-share" type="button" data-share="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 링크 공유하기') + '">공유 <span aria-hidden="true">↗</span></button>' +
+      '</div>' +
       tagsHTML(l) +
       paletteHTML(l) +
       (l.style_note ? '<p class="style-note">' + esc(l.style_note) + '</p>' : '') +
@@ -1108,6 +1309,7 @@
       '</div>' +
       '<button type="button" class="total-bag" id="drawer-bag-btn" data-open-bag aria-label="바구니 보기">바구니 (0)</button>' +
       '</div>' +
+      '<p class="drawer-share-foot"><button class="drawer-share drawer-share-ghost" type="button" data-share="' + esc(l.id) + '" aria-label="이 룩 링크 공유하기">이 룩 링크 공유하기 <span aria-hidden="true">↗</span></button></p>' +
       '<p class="drawer-disclaimer">' + esc(notice) + ' 실제 판매가·재고는 판매처 기준입니다. ' + esc(affiliateNoticeText()) + '</p>' +
       '</div></div></div></div>';
   }
@@ -1573,6 +1775,10 @@
       }
     };
     drawer.onclick = function (ev) {
+      const favBtn = ev.target.closest ? ev.target.closest('[data-fav-toggle]') : null;
+      if (favBtn) { toggleFav(favBtn.getAttribute('data-fav-toggle')); return; }
+      const shBtn = ev.target.closest ? ev.target.closest('[data-share]') : null;
+      if (shBtn) { shareLook(shBtn.getAttribute('data-share')); return; }
       const add = ev.target.closest ? ev.target.closest('[data-bag-add]') : null;
       if (add && drawerId) { toggleBagItem(drawerId, add.getAttribute('data-bag-add')); return; }
       const openBagBtn = ev.target.closest ? ev.target.closest('[data-open-bag]') : null;
@@ -1653,10 +1859,28 @@
       });
     }
 
-    /* 갤러리 카드 클릭 → 상세 드로어 */
+    /* v23: ♥ 찜 모아보기 필터 · 날씨 배너 원클릭 필터 */
+    const favFilterBtn = document.getElementById('fav-filter-btn');
+    if (favFilterBtn) favFilterBtn.addEventListener('click', function () { favOnly = !favOnly; renderGallery(); });
+    const weatherBtn = document.getElementById('weather-btn');
+    if (weatherBtn) weatherBtn.addEventListener('click', applyWeatherFilter);
+
+    /* v23: 경량 클릭 통계 — 구매 검색 버튼(쿠팡·무신사·29CM) 클릭을 로컬 카운터에 누적 */
+    document.addEventListener('click', function (ev) {
+      const a = ev.target && ev.target.closest ? ev.target.closest('a.buy') : null;
+      if (!a) return;
+      const href = String(a.getAttribute('href') || '');
+      if (href.indexOf('coupang.com') !== -1) recordClick('coupang');
+      else if (href.indexOf('musinsa.com') !== -1) recordClick('musinsa');
+      else if (href.indexOf('29cm.co.kr') !== -1) recordClick('29cm');
+    }, true);
+
+    /* 갤러리 카드 클릭 → 상세 드로어 (찜 버튼은 드로어를 열지 않음) */
     const grid = document.getElementById('look-grid');
     if (grid) {
       grid.addEventListener('click', function (ev) {
+        const fav = ev.target.closest ? ev.target.closest('[data-fav]') : null;
+        if (fav) { ev.preventDefault(); toggleFav(fav.getAttribute('data-fav')); return; }
         const btn = ev.target.closest ? ev.target.closest('[data-open]') : null;
         if (!btn) return;
         openDrawer(btn.getAttribute('data-open'));
@@ -1716,6 +1940,8 @@
     profile = sanitizeProfile(next);
     optionalPrefs = readOptional();
     bagLoad();
+    favLoad();
+    statsLoad();
     updateBagBadge();
     const qc = params.get('c');
     conceptFilter = CONCEPT_KEYS.indexOf(qc) !== -1 ? qc : 'all';
@@ -1724,6 +1950,7 @@
     syncFilterPills();
     bindV3Events();
     renderGallery();
+    loadWeather();
     const notice = document.getElementById('affiliate-notice-foot');
     if (notice) notice.textContent = affiliateNoticeText();
     const look = params.get('look');
@@ -1797,6 +2024,18 @@
     openBag: function () { openBag(); },
     closeBag: closeBag,
     isBagOpen: function () { return bagOpen; },
-    updateBagBadge: updateBagBadge
+    updateBagBadge: updateBagBadge,
+    /* v23: 찜·공유·날씨·클릭통계 */
+    getFavs: function () { return favIds.slice(); },
+    isFav: isFav,
+    toggleFav: function (id) { return toggleFav(id); },
+    setFav: function (id, on) { if (!!on !== isFav(id)) toggleFav(id); },
+    setFavOnly: function (on) { favOnly = !!on; renderGallery(); },
+    isFavOnly: function () { return favOnly; },
+    shareLook: shareLook,
+    shareUrl: shareUrl,
+    getWeather: function () { return { temp: weatherTemp, appliedKeyword: weatherAppliedKw }; },
+    getClickStats: statsSnapshot
   };
+  window.__yozmStats = statsSnapshot;
 })();

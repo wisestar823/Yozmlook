@@ -1,4 +1,14 @@
-# 요즘룩 (YOZM LOOK) — 화이트 룩북형 코디·사이즈 추천 정적 웹앱 (Phase 15 · v5.7 · v22 · 391룩 · 이미지 아이템명 전용 · 가격 제거)
+# 요즘룩 (YOZM LOOK) — 화이트 룩북형 코디·사이즈 추천 정적 웹앱 (Phase 16 · v23 · 488룩 · v12 100컷 + 찜·공유·날씨·SEO 컬렉션·클릭통계)
+> 2026-12-28 **v23 (Phase 14~16 · v5.9 · 488룩) — v12 20·30대 다양한 스타일 100컷 + 찜(하트)·공유 딥링크·오늘 기온 코디 배너·SEO 컬렉션 6종·경량 클릭 통계**:
+> - **v12 100컷 추가 (391 → 491룩)** — `downloads/lookbook_v12_2030/jpg/` 20대 여 25·30대 여 25·20대 남 25·30대 남 25(5컨셉×5컷 · 스트릿·고프코어·프레피·올드머니·레더·시어링·무스탕·트렌치·맥코트·바시티·퀼팅·다운·데님온데님·카고·조거·플리츠·머메이드·새틴원피스)을 `v12_` 룩으로 카탈로그 **맨 앞 0~99번**에 배치(기존 391룩은 순서 그대로 100~487번). `_build_p14_catalog.py` · `meta.phase14` 기록.
+> - **v23 시각 불량 정리 (491 → 488룩)** — 사용자 캡처 지적 3컷(`v8_daily_04` 홍대 푸퍼 뒤집힘 · `v8_gf_02` 삼청동 카멜 코트 소매 이중 · `v8_gf_17` 합정동 시어링 자켓 소매 이중·손가락 기형 의심) 제거. 전 v8 뒷모습 컷을 콘택트 시트로 재검수해 명백한 불량만 삭제, **정상 뒷모습 컷 99개는 유지**. `_remove_v23_defects.py` · `meta.phase15.removed_looks` · old140 sha 유지, old240 sha 재계산.
+> - **찜(하트) · 1초 공유** — 카드 왼쪽 위 ♥ 토글(localStorage `yozm.favs.v1`) · 필터 바 **`♥ 찜 (N)`** 모아보기 · 룩 드로어 상·하단 **`공유`** 버튼(모바일 `navigator.share` → PC `https://yozmlook.com/?look=<id>` 링크 복사, 받은 링크로 열면 해당 룩 드로어 바로 오픈).
+> - **오늘 기온 맞는 코디 배너** — Open-Meteo(서울 37.57, 126.98 · 현재 기온만) 무료 API → **`오늘 서울 ○°C · 딱 맞는 겨울 코디 보기`** 1줄 배너. 누르면 기온 구간별(≤4°C `패딩` · ≤10°C `코트` · ≤15°C `니트` · 그 외 `데일리`) 원클릭 키워드 필터 토글. 실패 시 기본 겨울 안내. CSP `connect-src`에 `https://api.open-meteo.com` 추가(`_headers`·`_serve.py`).
+> - **SEO 롱테일 정적 컬렉션 6종** — `/collections/20s-women-winter-date/` · `/collections/30s-men-office/` · `/collections/20s-men-daily/` · `/collections/30s-women-business/` · `/collections/10s-student-winter/` · `/collections/40s-modern-daily/` (+ `/collections/` 인덱스). 각 페이지는 v22 기준(가격·브랜드 0건, 상단 쿠팡 대가성 바·간편링크, canonical·og·JSON-LD CollectionPage/ItemList/Breadcrumb, 실제 해당 룩 22~24컷 정적 카드 → `/?look=<id>`). `_gen_collections.py` · `sitemap.xml` 등록 · index/서브페이지 푸터에 컬렉션 링크.
+> - **경량 클릭 통계** — `쿠팡`·`무신사`·`29CM`·`공유`·`찜` 클릭을 localStorage `yozm_click_stats`에 누적, `window.__yozmStats()` 헬퍼. `counter.js` 방문 집계·Cloudflare Worker는 무변경(클릭은 `CFG.STATS_BEACON_URL` 설정 시에만 try/catch `navigator.sendBeacon`).
+> - **보존** — 488룩 이미지(800×1000 progressive·EXIF 0)·검색 버튼 3종 순서·상단 쿠팡 대가성 바·간편링크·드로어/바구니 문구·추천 사이즈·정직 안내·구글/빙/네이버 인증·`/inquiry/`·`counter.js`·개인정보 처리방침(찜·클릭통계·Open-Meteo 기재 갱신).
+> - **캐시 버스터 `?v=22` → `?v=23`** (16개 HTML + 룩북 URL). `_verify.py` v23 검사(488룩·이미지 488/488·찜/공유/딥링크/날씨 배너/컬렉션 6종/가격 노출 0건/모바일 390px 오버플로 0·전 상품 4,352행) → **FAILURES 0**.
+>
 > 2026-12-28 **v22 (Phase 15 · v5.7 · 391룩) — 구 상품명·예상가·예상 합계 제거 · AI 이미지 기준 아이템명(search_desc) 전용**:
 > - **룩 드로어 상품 행 (#dyn-spec)** — 구 참고 상품 `brand` · `model_name` · `est_price_krw` · `color·fit` 라인과 중복 `AI 이미지 기준 검색어:` 접두사를 화면에서 제거. 굵은 메인 타이틀로 **`search_desc`**(예: `오트밀 골지 크롭 니트`, `블랙 하이웨스트 A라인 미니스커트`, `블랙 앵클부츠`)만 표시 + 오른쪽 추천 사이즈 뱃지(`L`, `29인치`, `260mm`) + 바로 아래 `[쿠팡 비슷한 옷 찾기 ↗] [무신사 검색 ↗] [29CM 검색 ↗] [+ 담기]`. 이미지에 없는 추가 옵션(`search_type: addon` 1,469행)만 작게 `추천 코디 추가 아이템` 1줄로 구분.
 > - **드로어 하단 고정 바** — `예상 합계 329,700원` 금액 제거 → **`담은 아이템 N개`**(기본 4종 + 체크한 선택 아이템 수) + **`바구니 (N) →`**. 선택 5종 체크박스의 예상가 표시도 제거.

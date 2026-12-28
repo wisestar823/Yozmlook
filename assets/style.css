@@ -807,3 +807,81 @@ table.data td { color: var(--ink-2); }
   .inq-card h2 { font-size: 15px; }
   .inq-field textarea { min-height: 130px; }
 }
+
+/* ───────── v23: 찜(하트) · 공유 · 오늘 기온 코디 배너 · 추천 컬렉션 ───────── */
+.look-card { position: relative; }
+.fav-btn {
+  position: absolute; top: 8px; left: 8px; z-index: 2;
+  width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .94); color: var(--ink);
+  font-size: 16px; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+  transition: transform .16s var(--ease), border-color .16s, color .16s, background .16s;
+}
+.fav-btn:hover { border-color: var(--ink); transform: scale(1.06); }
+.fav-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fav-btn.is-active { color: #d6336c; border-color: #f2b8c9; background: #fff; }
+
+.pill.fav-pill { border-color: #f2b8c9; color: #b02a55; }
+.pill.fav-pill:hover { border-color: #d6336c; }
+.pill.fav-pill.is-active { background: #d6336c; border-color: #d6336c; color: #fff; }
+
+.weather-bar { background: #fff; border-bottom: 1px solid var(--line); }
+.weather-inner { display: flex; align-items: center; min-height: 38px; padding-top: 4px; padding-bottom: 4px; }
+.weather-btn {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  height: 29px; padding: 0 13px; border-radius: var(--r-pill);
+  border: 1px solid #cfe0f5; background: #f2f8ff; color: #1c4f8a;
+  font-size: 12px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  transition: background .16s, color .16s, border-color .16s;
+}
+.weather-btn:hover { border-color: #1c4f8a; }
+.weather-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.weather-btn.is-active { background: #1c4f8a; border-color: #1c4f8a; color: #fff; }
+
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.drawer-fav, .drawer-share {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 31px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: #fff; color: var(--ink-2); font-size: 11.5px; font-weight: 600; cursor: pointer;
+  transition: border-color .16s, color .16s, background .16s;
+}
+.drawer-fav:hover, .drawer-share:hover { border-color: var(--ink); color: var(--ink); }
+.drawer-fav:focus-visible, .drawer-share:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.drawer-fav.is-active { border-color: #f2b8c9; color: #d6336c; background: #fff5f8; }
+.drawer-share-foot { margin-top: 18px; }
+.drawer-share-ghost { width: 100%; height: 38px; font-size: 12px; }
+.clip-helper { position: fixed; left: -9999px; top: 0; opacity: 0; }
+.toast { white-space: normal; }
+.toast-msg { min-width: 0; line-height: 1.45; overflow-wrap: anywhere; text-align: left; }
+
+.footer-collections { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); align-items: center; gap: 6px 16px; }
+.footer-collections-label { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+
+/* 추천 컬렉션 정적 페이지 (/collections/*) */
+.collection-head { padding-top: clamp(22px, 3.4vw, 40px); padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.collection-head .overline { font-size: 10.5px; font-weight: 700; letter-spacing: .16em; color: var(--muted); margin-bottom: 8px; }
+.collection-head h1 { font-size: clamp(22px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+.collection-head .collection-lead { margin-top: 10px; max-width: 72ch; font-size: 13px; color: var(--ink-2); line-height: 1.75; word-break: keep-all; }
+.collection-meta { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+.collection-section { padding-top: 18px; padding-bottom: 40px; }
+.collection-section h2 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 12px; }
+.collection-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
+.collection-grid .look-card { position: relative; }
+.collection-note { margin-top: 22px; font-size: 11px; color: var(--muted); line-height: 1.7; }
+.collection-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.collection-more { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+.collection-more h2 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.collection-more .footer-nav { gap: 8px 18px; }
+
+@media (max-width: 760px) {
+  .fav-btn { top: 6px; left: 6px; width: 28px; height: 28px; font-size: 14px; }
+  .weather-inner { min-height: 34px; }
+  .weather-btn { height: 26px; padding: 0 10px; font-size: 11px; }
+  .drawer-actions { margin-top: 8px; }
+  .drawer-fav, .drawer-share { height: 28px; padding: 0 10px; font-size: 11px; }
+  .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 8px; }
+  .footer-collections { gap: 6px 12px; }
+}
