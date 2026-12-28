@@ -648,7 +648,8 @@
    *   · 필터: 성별(전체·남성·여성) · 연령(전체·키즈·10대·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식)
    *     - 상단 인라인 바의 성별·연령과 필터가 하나의 상태로 묶여 있어 항상 엄격하게 같은 결과를 보여 줍니다.
    *   · 상세 드로어: 기본 4종(아우터·상의·하의·신발) + 선택 5종 체크박스(악세서리·안경/선글라스·가방·향수·벨트)
-   *     - 체크 상태는 localStorage 에 저장되어 모든 룩에서 유지되고, 체크한 아이템이 나타나며 예상 합계가 즉시 갱신됩니다.
+   *     - 체크 상태는 localStorage 에 저장되어 모든 룩에서 유지되고, 체크한 아이템이 나타나며 담은 아이템 개수가 즉시 갱신됩니다.
+   *     - v22: 구 참고 상품 브랜드·모델명·예상가는 표시하지 않고 AI 이미지 기준 아이템명(search_desc)만 보여 줍니다.
    *     - 각 아이템은 catalog 의 product_url 로 정확히 연결(새 탭), 없으면 exact_search_query 로 정확 검색.
    *   · 개인 정보(성별·연령·키·몸무게·핏)는 브라우저에만 저장됩니다.
    * ───────────────────────────────────────────── */
@@ -747,7 +748,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=21'; /* v21(비슷한 스타일 검색 · 쿠팡 기본) 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=22'; /* v22(구 상품명·가격 제거 · 이미지 아이템명 전용) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -1039,7 +1040,6 @@
         '<input type="checkbox" id="' + id + '" data-opt="' + k + '"' + (missing ? ' disabled' : '') + '>' +
         '<span class="opt-plus" aria-hidden="true">+</span>' +
         '<span class="opt-label">' + esc(OPTIONAL_LABELS[k]) + (missing ? ' <em>(해당 없음)</em>' : '') + '</span>' +
-        (it ? '<span class="opt-price">' + esc(fmtKRW(it.est_price_krw)) + '</span>' : '') +
         '</label>';
     }).join('');
   }
@@ -1088,11 +1088,11 @@
       fitNotesHTML(l) +
       '<section class="dsec dsec-options-prominent" aria-label="선택 아이템 추가">' +
       '<div class="dsec-head"><h3>추가 구성 <em>선택 5종</em></h3><span class="dsec-meta opt-count-badge" id="opt-count">' + esc(optCountText(l)) + '</span></div>' +
-      '<p class="opt-lead">원하는 아이템을 체크하면 아래 구성 스펙과 예상 합계에 바로 더해져요. (기본은 모두 꺼짐)</p>' +
+      '<p class="opt-lead">원하는 아이템을 체크하면 아래 구성에 함께 표시돼요. (기본은 모두 꺼짐)</p>' +
       '<div class="opt-checks opt-checks-prominent" role="group" aria-label="선택 아이템 추가">' + optionalChecksHTML(l) + '</div>' +
       '</section>' +
-      '<section class="dsec" aria-label="상세 구성 스펙">' +
-      '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">기본 4종 + 선택 5종 · 예상가 · 확인일 기준(2026-12-26)</span></div>' +
+      '<section class="dsec" aria-label="추천 아이템 구성">' +
+      '<div class="dsec-head"><h3>추천 아이템 구성</h3><span class="dsec-meta">기본 4종 + 선택 5종 · AI 이미지 기준 아이템명</span></div>' +
       '<p class="affiliate-inline" id="drawer-affiliate-notice" role="note">' + esc(COUPANG_DISCLOSURE) + '</p>' +
       '<p class="search-notice" id="drawer-search-notice" role="note">' + esc(SEARCH_NOTICE) + '</p>' +
       '<div id="dyn-spec"></div>' +
@@ -1103,8 +1103,8 @@
       '</section>' +
       '<div class="total-bar" id="dyn-total" aria-live="polite">' +
       '<div class="total-info">' +
-      '<div class="total-label"><span>예상 합계 <em class="total-price-note">예상가 · 확인일 기준</em></span><em id="total-scope"></em></div>' +
-      '<strong class="total-value" id="total-value"></strong>' +
+      '<div class="total-label"><span>담은 아이템</span></div>' +
+      '<strong class="total-count" id="total-count">0개</strong>' +
       '</div>' +
       '<button type="button" class="total-bag" id="drawer-bag-btn" data-open-bag aria-label="바구니 보기">바구니 (0)</button>' +
       '</div>' +
@@ -1112,19 +1112,18 @@
       '</div></div></div></div>';
   }
 
+  /* v22: 구 참고 상품 브랜드·모델명·예상가·컬러/핏 제거 — AI 이미지 기준 아이템명(search_desc)만 굵게 표시.
+     이미지에 없는 추가 옵션(search_type=addon)만 '추천 코디 추가 아이템' 1줄로 작게 구분. */
   function specRowHTML(slot, slotLabel, item, sizeChip, lookId) {
-    const meta = itemMeta(item);
-    const note = item.note ? '<p class="spec-note">' + esc(item.note) + '</p>' : '';
+    const title = item.search_desc || item.exact_search_query || '';
+    const addon = item.search_type === 'addon' ? '<p class="spec-addon">추천 코디 추가 아이템</p>' : '';
     return '<li class="spec-row" data-slot="' + esc(slot) + '">' +
       '<span class="spec-slot">' + esc(slotLabel) + '</span>' +
       '<div class="spec-main">' +
-      '<p class="spec-brand">' + esc(item.brand || '') + '</p>' +
-      '<p class="spec-name">' + esc(item.model_name || '') + '</p>' +
-      (meta ? '<p class="spec-fit">' + esc(meta) + '</p>' : '') + note +
+      '<p class="spec-name">' + esc(title) + '</p>' + addon +
       '</div>' +
       '<div class="spec-side">' +
       (sizeChip ? '<span class="size-chip">' + esc(sizeChip) + '</span>' : '') +
-      '<span class="spec-price">' + esc(fmtKRW(item.est_price_krw)) + '</span>' +
       '</div>' +
       buyRowHTML(item, lookId, slot) +
       '</li>';
@@ -1134,7 +1133,7 @@
      순서: ① 쿠팡 비슷한 옷 찾기(기본·검정 강조 · 쿠팡 파트너스 AF8094267 · sponsored) → ② 무신사 검색 → ③ 29CM 검색 → '+ 담기'
      단품 product_url 직접 링크·실제 후기 링크는 단품 오매칭 때문에 제거. */
   function buyRowHTML(item, lookId, slot) {
-    const name = (item.brand || '') + ' ' + (item.model_name || '');
+    const name = item.search_desc || item.search_query || '';
     const q = item.search_query || item.exact_search_query || '';
     const bagOn = !!(lookId && slot && bagHas(lookId, slot));
     const bagBtn = (lookId && slot) ?
@@ -1183,15 +1182,13 @@
       return specRowHTML(k, OPTIONAL_SLOT[k], l.items[k], '', l.id);
     }).join('');
   }
-  function updateTotal(l) {
-    let sum = 0;
-    CORE_KEYS.forEach(function (k) { if (l.items && l.items[k]) sum += Number(l.items[k].est_price_krw) || 0; });
-    const extras = checkedOptionalKeys(l);
-    extras.forEach(function (k) { sum += Number(l.items[k].est_price_krw) || 0; });
-    const val = document.getElementById('total-value');
-    if (val) val.textContent = fmtKRW(sum);
-    const scope = document.getElementById('total-scope');
-    if (scope) scope.textContent = extras.length ? '기본 4종 + 선택 ' + extras.length + '종' : '기본 4종';
+  /* v22: 금액 표시 제거 — 화면에 보이는 구성 아이템 개수만 표시 */
+  function updateItemCount(l) {
+    let n = 0;
+    CORE_KEYS.forEach(function (k) { if (l.items && l.items[k]) n++; });
+    n += checkedOptionalKeys(l).length;
+    const el = document.getElementById('total-count');
+    if (el) el.textContent = n + '개';
   }
 
   function refreshDrawerDynamic() {
@@ -1209,7 +1206,7 @@
     if (opt) opt.innerHTML = optionalSpecHTML(l);
     const cnt = document.getElementById('opt-count');
     if (cnt) cnt.textContent = optCountText(l);
-    updateTotal(l);
+    updateItemCount(l);
     syncBagButtons();
     syncDrawerBagBtn();
   }
@@ -1308,6 +1305,15 @@
     const k = bagKey(lookId, slot);
     return bagItems.some(function (x) { return bagKey(x.lookId, x.slot) === k; });
   }
+  /* v22: 바구니에도 AI 이미지 기준 아이템명 + 추천 사이즈(기본 4종 슬롯)만 표시 */
+  function bagSizeChip(look, slot) {
+    const sz = sizesForLook(look);
+    if (slot === 'outer') return sizeLetter(sz.outer.label);
+    if (slot === 'top') return sizeLetter(sz.top.label);
+    if (slot === 'bottom') return sz.bottom.inch + '인치';
+    if (slot === 'shoes') return sz.shoe.label;
+    return '';
+  }
   function bagEntryInfo(entry) {
     const l = findLook(entry.lookId);
     const it = l && l.items ? l.items[entry.slot] : null;
@@ -1321,7 +1327,8 @@
       slotLabel: OPTIONAL_SLOT[entry.slot] || CORE_LABELS[entry.slot] || entry.slot,
       item: it, query: q, urls: urls, prefKey: pref,
       prefUrl: urls[pref], prefStore: BAG_STORES[pref].label,
-      price: Number(it.est_price_krw) || 0
+      title: it.search_desc || it.search_query || '',
+      sizeChip: bagSizeChip(l, entry.slot)
     };
   }
   function bagResolved() { return bagItems.map(bagEntryInfo).filter(Boolean); }
@@ -1348,7 +1355,6 @@
   }
   function bagHTML() {
     const list = bagResolved();
-    const total = list.reduce(function (s, x) { return s + x.price; }, 0);
     const unopened = list.filter(function (x) { return !x.entry.opened; }).length;
     const groups = [];
     list.forEach(function (x) {
@@ -1359,25 +1365,24 @@
     const body = !list.length ?
       '<p class="bag-empty" role="status">아직 담긴 상품이 없어요.<br>룩 상세 화면에서 상품 행의 <strong>+ 담기</strong>를 누르면 여기에 모여요.</p>' :
       groups.map(function (g) {
-        const gt = g.items.reduce(function (s, x) { return s + x.price; }, 0);
         return '<section class="bag-group" data-store="' + esc(g.name) + '">' +
-          '<div class="bag-group-head"><h3>' + esc(g.name) + ' <em>(' + g.items.length + ')</em></h3><span>' + g.items.length + '개 · ' + esc(fmtKRW(gt)) + '</span></div>' +
+          '<div class="bag-group-head"><h3>' + esc(g.name) + ' <em>(' + g.items.length + ')</em></h3><span>' + g.items.length + '개</span></div>' +
           '<ul class="bag-list">' + g.items.map(function (x) {
             const links = BAG_STORE_ORDER.map(function (k) {
               const s = BAG_STORES[k];
               const cls = 'buy ' + (k === x.prefKey ? 'buy-primary' : 'buy-search');
-              return '<a class="' + cls + '" href="' + esc(x.urls[k]) + '" target="_blank" rel="' + s.rel + '" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — ' + s.linkLabel) + '">' + esc(s.linkLabel) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+              return '<a class="' + cls + '" href="' + esc(x.urls[k]) + '" target="_blank" rel="' + s.rel + '" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc(x.title + ' — ' + s.linkLabel) + '">' + esc(s.linkLabel) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
             }).join('');
             return '<li class="bag-item' + (x.entry.opened ? ' is-opened' : '') + '" data-bag-key="' + esc(x.key) + '" data-store="' + esc(x.prefStore) + '">' +
               '<div class="bag-item-main">' +
               '<p class="bag-item-brand">' + esc(x.look.title) + ' · ' + esc(x.slotLabel) + '</p>' +
-              '<p class="bag-item-name">' + esc(x.item.model_name || '') + '</p>' +
-              '<p class="bag-item-meta">' + esc(x.item.brand || '') + (x.entry.opened ? ' · ✓ 열었음' : ' · 아직 안 열음') + '</p>' +
+              '<p class="bag-item-name">' + esc(x.title) + '</p>' +
+              '<p class="bag-item-meta">' + (x.entry.opened ? '✓ 열었음' : '아직 안 열음') + '</p>' +
               '</div>' +
               '<div class="bag-item-side">' +
-              '<span class="bag-item-price">' + esc(fmtKRW(x.price)) + '</span>' +
+              (x.sizeChip ? '<span class="size-chip">' + esc(x.sizeChip) + '</span>' : '') +
               '<div class="buy-row">' + links + '</div>' +
-              '<button class="bag-remove" type="button" data-bag-remove="' + esc(x.key) + '" aria-label="바구니에서 빼기 — ' + esc(x.item.model_name || '') + '">×</button>' +
+              '<button class="bag-remove" type="button" data-bag-remove="' + esc(x.key) + '" aria-label="바구니에서 빼기 — ' + esc(x.title) + '">×</button>' +
               '</div></li>';
           }).join('') + '</ul></section>';
       }).join('');
@@ -1401,7 +1406,7 @@
       '<p class="affiliate-inline bag-affiliate" id="bag-affiliate-notice" role="note">' + esc(COUPANG_DISCLOSURE) + '</p>' +
       '<div class="bag-body" id="bag-body">' + body + '</div>' +
       '<div class="bag-foot">' +
-      '<div class="bag-total"><span>예상 합계 <em>예상가 · 확인일 기준</em></span><strong id="bag-total-value">' + esc(fmtKRW(total)) + '</strong></div>' +
+      '<div class="bag-total"><span>담은 아이템 <strong id="bag-total-count">' + list.length + '개</strong></span></div>' +
       '<div class="bag-actions">' +
       '<button type="button" class="bag-next" id="bag-next"' + (unopened ? '' : ' disabled') + '>' + esc(nextLabel) + '</button>' +
       '<button type="button" class="bag-clear" id="bag-clear"' + (list.length ? '' : ' disabled') + '>전체 비우기</button>' +
@@ -1564,7 +1569,7 @@
         if (opt) opt.innerHTML = optionalSpecHTML(l);
         const cnt = document.getElementById('opt-count');
         if (cnt) cnt.textContent = optCountText(l);
-        updateTotal(l);
+        updateItemCount(l);
       }
     };
     drawer.onclick = function (ev) {
@@ -1784,7 +1789,7 @@
     modelSpecShort: modelSpecShort,
     /* Phase 2: 내 코디 바구니 */
     getBag: function () { return { pref: bagPref, items: bagItems.map(function (x) { return Object.assign({}, x); }) }; },
-    getBagResolved: function () { return bagResolved().map(function (x) { return { key: x.key, store: x.prefStore, url: x.prefUrl, price: x.price, opened: !!x.entry.opened }; }); },
+    getBagResolved: function () { return bagResolved().map(function (x) { return { key: x.key, store: x.prefStore, url: x.prefUrl, opened: !!x.entry.opened }; }); },
     addToBag: function (lookId, slot) { if (!bagHas(lookId, slot)) toggleBagItem(lookId, slot); },
     removeFromBag: function (lookId, slot) { if (bagHas(lookId, slot)) toggleBagItem(lookId, slot); },
     clearBag: function () { bagItems = []; bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); },

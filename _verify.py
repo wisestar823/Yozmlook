@@ -368,10 +368,15 @@ DRAWER_PROBE = """() => {
       price: ((r.querySelector('.spec-price') || {}).textContent || '').trim(),
       chip: ((r.querySelector('.size-chip') || {}).textContent || '').trim(),
       note: ((r.querySelector('.spec-note') || {}).textContent || '').trim(),
+      addon: ((r.querySelector('.spec-addon') || {}).textContent || '').trim(),
+      hasBrandEl: !!r.querySelector('.spec-brand'), hasMetaEl: !!r.querySelector('.spec-fit'),
+      hasPriceEl: !!r.querySelector('.spec-price'), hasNoteEl: !!r.querySelector('.spec-note'),
+      hasAddonEl: !!r.querySelector('.spec-addon'),
+      rowText: (r.textContent || '').replace(/\\s+/g, ' ').trim(),
       primary: a1 ? { href: a1.getAttribute('href'), label: a1.textContent.trim(), target: a1.getAttribute('target'), rel: a1.getAttribute('rel') } : null,
       secondary: a2 ? { href: a2.getAttribute('href'), label: a2.textContent.trim(), target: a2.getAttribute('target'), rel: a2.getAttribute('rel') } : null,
       review: r.querySelector('a.buy-review') ? { href: r.querySelector('a.buy-review').getAttribute('href'), label: r.querySelector('a.buy-review').textContent.trim(), target: r.querySelector('a.buy-review').getAttribute('target'), rel: r.querySelector('a.buy-review').getAttribute('rel') } : null,
-      bagAdd: r.querySelector('button.bag-add') ? { label: r.querySelector('button.bag-add').textContent.trim(), pressed: r.querySelector('button.bag-add').getAttribute('aria-pressed'), cls: r.querySelector('button.bag-add').className } : null,
+      bagAdd: r.querySelector('button.bag-add') ? { label: r.querySelector('button.bag-add').textContent.trim(), pressed: r.querySelector('button.bag-add').getAttribute('aria-pressed'), cls: r.querySelector('button.bag-add').className, aria: r.querySelector('button.bag-add').getAttribute('aria-label') } : null,
       children: Array.from(r.querySelectorAll('.buy-row > *')).map(x => x.tagName + '.' + String(x.className || '') + ':' + (x.textContent || '').trim().slice(0, 14)),
       buttons: Array.from(r.querySelectorAll('.buy-row a.buy')).map(a => ({ href: a.getAttribute('href'), label: a.textContent.trim(), cls: a.className, target: a.getAttribute('target'), rel: a.getAttribute('rel'), aria: a.getAttribute('aria-label') })),
       allLinks: Array.from(r.querySelectorAll('.buy-row a')).map(a => ({ href: a.getAttribute('href'), label: a.textContent.trim(), cls: a.className, target: a.getAttribute('target'), rel: a.getAttribute('rel') }))
@@ -414,8 +419,14 @@ DRAWER_PROBE = """() => {
     checks: checks,
     checkedCount: checks.filter(c => c.checked).length,
     disabledKeys: checks.filter(c => c.disabled).map(c => c.key),
-    total: ((document.getElementById('total-value') || {}).textContent || '').trim(),
-    scope: ((document.getElementById('total-scope') || {}).textContent || '').trim(),
+    total: '',
+    totalValueEl: !!document.getElementById('total-value'),
+    hasOldSumLabel: ((d.textContent || '').indexOf('예상 합계') !== -1),
+    wonMatches: (((d.textContent || '').match(/\\d[\\d,]*원/g) || [])).slice(0, 5),
+    optPriceEls: d.querySelectorAll('.opt-price').length,
+    itemCount: ((document.getElementById('total-count') || {}).textContent || '').trim(),
+    totalBarText: ((document.getElementById('dyn-total') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
+    scope: '',
     sizeStats: Array.from(d.querySelectorAll('.size-stat')).map(x => x.innerText.replace(/\\s+/g, ' ').trim()),
     sizeMeta: ((d.querySelector('#dyn-size-meta') || {}).textContent || '').trim(),
     chips: Array.from(d.querySelectorAll('.size-chip')).map(x => x.textContent.trim()),
@@ -460,11 +471,17 @@ BAG_PROBE = """() => {
       store: it.dataset.store,
       name: ((it.querySelector('.bag-item-name') || {}).textContent || '').trim(),
       price: ((it.querySelector('.bag-item-price') || {}).textContent || '').trim(),
+      hasPriceEl: !!it.querySelector('.bag-item-price'),
+      chip: ((it.querySelector('.size-chip') || {}).textContent || '').trim(),
       opened: it.classList.contains('is-opened'),
       meta: ((it.querySelector('.bag-item-meta') || {}).textContent || '').trim(),
-      links: Array.from(it.querySelectorAll('.buy-row a')).map(a => ({ label: a.textContent.trim(), href: a.getAttribute('href'), cls: a.className, rel: a.getAttribute('rel') }))
+      links: Array.from(it.querySelectorAll('.buy-row a')).map(a => ({ label: a.textContent.trim(), href: a.getAttribute('href'), cls: a.className, rel: a.getAttribute('rel'), aria: a.getAttribute('aria-label') }))
     })),
-    total: ((document.getElementById('bag-total-value') || {}).textContent || '').trim(),
+    total: '',
+    totalValueEl: !!document.getElementById('bag-total-value'),
+    hasOldSumLabel: ((d.textContent || '').indexOf('예상 합계') !== -1),
+    wonMatches: (((d.textContent || '').match(/\\d[\\d,]*원/g) || [])).slice(0, 5),
+    countText: ((document.getElementById('bag-total-count') || {}).textContent || '').trim(),
     nextLabel: ((document.getElementById('bag-next') || {}).textContent || '').trim(),
     nextDisabled: !!(document.getElementById('bag-next') || {}).disabled,
     clearDisabled: !!(document.getElementById('bag-clear') || {}).disabled,
@@ -534,9 +551,9 @@ def main():
               window.scrollTo(0, document.documentElement.scrollHeight);
             }""")
             lazy_state = None
-            for _li in range(60):
+            for _li in range(80):
                 page.wait_for_timeout(250)
-                if _li in (8, 16, 24, 32):  # 지연 로딩 재트리거 (391룩 전체 로드 보장)
+                if _li in (8, 16, 24, 32, 40, 48):  # 지연 로딩 재트리거 (391룩 전체 로드 보장)
                     page.evaluate("() => { window.scrollTo(0, document.documentElement.scrollHeight - 10); setTimeout(() => window.scrollTo(0, document.documentElement.scrollHeight), 60); }")
                     page.wait_for_timeout(520)
                 lazy_state = page.evaluate("""() => {
@@ -894,17 +911,23 @@ def main():
                 tg_ok = (all((x or {}).get("target") == "_blank" and "noopener" in ((x or {}).get("rel") or "") for x in links)
                          and all("sponsored" in ((b or {}).get("rel") or "") for b in links if is_coupang_href(b.get("href")))
                          and all("sponsored" not in ((b or {}).get("rel") or "") and "noreferrer" in ((b or {}).get("rel") or "") for b in links if not is_coupang_href(b.get("href"))))
-                price_ok = r["price"] == fmt_krw(it["est_price_krw"])
-                brand_ok = r["brand"] == it["brand"] and r["name"] == it["model_name"]
+                price_ok = r["price"] == "" and not r.get("hasPriceEl")
+                # v22: 구 브랜드·모델명·컬러/핏·예상가·note 제거 → search_desc(이미지 기준 아이템명)만 굵게 표시
+                brand_ok = r["brand"] == "" and r["meta"] == "" and not r.get("hasBrandEl") and not r.get("hasMetaEl") and not r.get("hasNoteEl") and r["name"] == it["search_desc"]
                 chip_ok = (not with_chips) or bool(r["chip"])
-                note_clean = bool(r.get("note") and r["note"].startswith("AI 이미지 ") and ("검색어: " + it["search_desc"]) in r["note"]
-                                  and "실제 상품은" not in r["note"] and "근접 매칭" not in r["note"] and "미착용" not in r["note"] and "미노출" not in r["note"].replace("AI 이미지 미노출 추가 옵션", ""))
+                exp_addon = "추천 코디 추가 아이템" if it.get("search_type") == "addon" else ""
+                addon_ok = bool(r.get("addon") == exp_addon and r.get("hasAddonEl") == (it.get("search_type") == "addon"))
+                row_text = r.get("rowText") or ""
+                won_ok = not re.search(r"\d[\d,]*원", row_text)
+                leak_ok = bool((it.get("model_name") or "\u0000") not in row_text and (it.get("brand") or "\u0000") not in row_text)
+                aria_ok = bool(all((it["search_desc"] in (b.get("aria") or "")) and ((it.get("brand") or "\u0000") not in (b.get("aria") or "")) and ((it.get("model_name") or "\u0000") not in (b.get("aria") or "")) for b in btns)
+                                and r.get("bagAdd") and (it["search_desc"] in (r["bagAdd"].get("aria") or "")))
                 out.append({
-                    "slot": r["slot"], "brand_ok": brand_ok, "price_ok": price_ok, "primary_ok": bool(p_ok), "secondary_ok": bool(s_ok),
-                    "order_ok": order_ok, "note_ok": note_clean, "review_ok": not r.get("review"), "bag_ok": bag_ok, "bag_pos_ok": bag_pos_ok, "target_ok": tg_ok, "chip_ok": chip_ok, "primary": r["primary"], "secondary": r["secondary"],
-                    "review": r.get("review"), "bagAdd": r.get("bagAdd"), "children": ch, "note": r.get("note"),
+                    "slot": r["slot"], "title_ok": brand_ok, "price_ok": price_ok, "primary_ok": bool(p_ok), "secondary_ok": bool(s_ok),
+                    "order_ok": order_ok, "addon_ok": addon_ok, "won_ok": won_ok, "leak_ok": leak_ok, "aria_ok": aria_ok, "review_ok": not r.get("review"), "bag_ok": bag_ok, "bag_pos_ok": bag_pos_ok, "target_ok": tg_ok, "chip_ok": chip_ok, "primary": r["primary"], "secondary": r["secondary"],
+                    "review": r.get("review"), "bagAdd": r.get("bagAdd"), "children": ch, "name": r["name"], "addon": r.get("addon"),
                     "buttons": [{"label": btn_text(b), "href": b["href"], "cls": b["cls"]} for b in btns],
-                    "ok": bool(brand_ok and price_ok and p_ok and s_ok and order_ok and tg_ok and chip_ok and note_clean),
+                    "ok": bool(brand_ok and price_ok and p_ok and s_ok and order_ok and tg_ok and chip_ok and addon_ok and won_ok and leak_ok and aria_ok),
                 })
             slots = [r["slot"] for r in rows]
             return {"ok": slots == expect_slots and all(x["ok"] for x in out), "slots": slots, "rows": out}
@@ -926,7 +949,8 @@ def main():
             and d0["fitNotes"][0]["t"] == L["fit_notes"]["pros"] and d0["fitNotes"][1]["t"] == L["fit_notes"]["cons"]
             and d0["optAboveSpec"] and d0["optCount"] == "선택 0/5종" and len(d0["optCheckRects"]) == 5 and all(r["h"] >= 36 for r in d0["optCheckRects"])
             and d0["drawerTags"] == L["tags"]
-            and d0["total"] == fmt_krw(core_sum(L)) and d0["total"] == "444,700원" and d0["scope"] == "기본 4종"
+            and d0["itemCount"] == "4개" and d0["totalBarText"] == "담은 아이템4개바구니 (0)"
+            and not d0["totalValueEl"] and not d0["wonMatches"] and not d0["hasOldSumLabel"] and d0["optPriceEls"] == 0
             and len(d0["sizeStats"]) == 4 and d0["imgsOk"] and d0["affTagged"] == d0["coupangCount"] == 4 and d0["badCoupangRel"] == 0
             and d0["disclosure"] == COUPANG_DISC and d0["disclosureAboveRows"] and d0["searchNotice"] == SEARCH_NOTICE and d0["searchNoticeAboveRows"]
             and d0["overflow"] <= 0 and d0["panelOverflow"] <= 0
@@ -947,21 +971,20 @@ def main():
         d1_ok = bool(
             d1["coreRows"] == 4 and d1["optRows"] == 3 and d1_rows["ok"]
             and [r["slot"] for r in d1["rows"] if r["slot"] in OPTIONAL] == ["sunglasses", "bag", "perfume"]
-            and d1["total"] == fmt_krw(core_sum(L) + exp_add) and d1["total"] == "1,121,700원"
-            and d1["scope"] == "기본 4종 + 선택 3종"
+            and d1["itemCount"] == "7개" and not d1["wonMatches"] and not d1["hasOldSumLabel"]
             and d1["checkedCount"] == 3 and sorted(c["key"] for c in d1["checks"] if c["checked"]) == ["bag", "perfume", "sunglasses"]
             and d1["optCount"] == "선택 3/5종"
             and all("is-checked" in c["cls"] for c in d1["checks"] if c["checked"])
             and d1["affTagged"] == d1["coupangCount"] == 7 and d1["badCoupangRel"] == 0 and d1["disclosure"] == COUPANG_DISC and d1["disclosureAboveRows"] and d1["overflow"] <= 0
         )
         stored = page.evaluate("JSON.parse(localStorage.getItem('yozm.optional.v3'))")
-        report["checkboxes"] = {"core_sum": core_sum(L), "added": exp_add, "expected_total": fmt_krw(core_sum(L) + exp_add), "probe_rows": d1_rows, "stored": stored, "stored_ok": stored == {"accessory": False, "sunglasses": True, "bag": True, "perfume": True, "belt": False}, "ok": bool(d1_ok and stored == {"accessory": False, "sunglasses": True, "bag": True, "perfume": True, "belt": False})}
+        report["checkboxes"] = {"core_count": 4, "shown_rows": 7, "probe_rows": d1_rows, "stored": stored, "stored_ok": stored == {"accessory": False, "sunglasses": True, "bag": True, "perfume": True, "belt": False}, "ok": bool(d1_ok and stored == {"accessory": False, "sunglasses": True, "bag": True, "perfume": True, "belt": False})}
 
         # 새로고침(?look 유지) → 체크 상태 그대로
         page.reload(wait_until="load")
         page.wait_for_timeout(1000)
         d2 = page.evaluate(DRAWER_PROBE)
-        report["checkboxes"]["after_reload"] = {"open": d2.get("open"), "optRows": d2.get("optRows"), "total": d2.get("total"), "checked": sorted(c["key"] for c in d2.get("checks", []) if c["checked"]), "ok": bool(d2.get("open") and d2.get("optRows") == 3 and d2.get("total") == "1,121,700원" and sorted(c["key"] for c in d2.get("checks", []) if c["checked"]) == ["bag", "perfume", "sunglasses"])}
+        report["checkboxes"]["after_reload"] = {"open": d2.get("open"), "optRows": d2.get("optRows"), "itemCount": d2.get("itemCount"), "wonMatches": d2.get("wonMatches"), "checked": sorted(c["key"] for c in d2.get("checks", []) if c["checked"]), "ok": bool(d2.get("open") and d2.get("optRows") == 3 and d2.get("itemCount") == "7개" and not d2.get("wonMatches") and sorted(c["key"] for c in d2.get("checks", []) if c["checked"]) == ["bag", "perfume", "sunglasses"])}
 
         # 닫기 ① ×
         page.locator('.drawer-close').click()
@@ -973,14 +996,14 @@ def main():
         Lb = LOOKS["f_30_business_fw"]
         d3 = page.evaluate(DRAWER_PROBE)
         exp_b = sorted(["sunglasses", "bag", "perfume"])
-        d3_ok = bool(d3["open"] and d3["optRows"] == 3 and d3["total"] == fmt_krw(core_sum(Lb) + sum_for(Lb, exp_b)) and d3["checkedCount"] == 3)
+        d3_ok = bool(d3["open"] and d3["optRows"] == 3 and d3["itemCount"] == "7개" and not d3["wonMatches"] and d3["checkedCount"] == 3)
         # 벨트 추가 체크
         page.locator('input[data-opt="belt"]').check(force=True)
         page.wait_for_timeout(250)
         d4 = page.evaluate(DRAWER_PROBE)
-        d4_ok = bool(d4["optRows"] == 4 and d4["total"] == fmt_krw(core_sum(Lb) + sum_for(Lb, exp_b + ["belt"])) and d4["scope"] == "기본 4종 + 선택 4종")
+        d4_ok = bool(d4["optRows"] == 4 and d4["itemCount"] == "8개" and not d4["wonMatches"])
         rows_f30 = check_rows(d4["rows"], Lb, ["outer", "top", "bottom", "shoes"] + [s for s in ["sunglasses", "bag", "perfume", "belt"]], False)
-        report["checkboxes"]["other_look"] = {"probe": {k: d3.get(k) for k in ("open", "optRows", "total", "checkedCount")}, "ok": bool(d3_ok and d4_ok and rows_f30["ok"]), "rows": rows_f30}
+        report["checkboxes"]["other_look"] = {"probe": {k: d3.get(k) for k in ("open", "optRows", "itemCount", "checkedCount")}, "ok": bool(d3_ok and d4_ok and rows_f30["ok"]), "rows": rows_f30}
         # 닫기 ② 배경 클릭
         page.mouse.click(20, 450)
         page.wait_for_timeout(420)
@@ -997,11 +1020,11 @@ def main():
             cap_opt_all and len(dk["checks"]) == 5 and dk["disabledKeys"] == []
             and [c["text"] for c in dk["checks"]] == ["악세서리", "안경/선글라스", "가방", "향수", "벨트"]
             and kids_opt == ["bag", "belt", "perfume", "sunglasses"]
-            and dk["total"] == fmt_krw(core_sum(Lk) + sum_for(Lk, ["sunglasses", "bag", "perfume", "belt"]))
-            and dk_rows["ok"] and dk["scope"] == "기본 4종 + 선택 4종"
+            and dk["itemCount"] == "8개" and not dk["wonMatches"]
+            and dk_rows["ok"]
             and dk["modelSpec"].startswith("모델 기준 163cm") and dk["optAboveSpec"] and dk["optCount"] == "선택 4/5종"
         )
-        report["belt_null"] = {"note": "Phase 3: 10대 룩도 선택 5종 전부 활성 (키즈 2룩만 선글라스·벨트 null)", "disabled": dk["disabledKeys"], "checked": kids_opt, "total": dk["total"], "expected": fmt_krw(core_sum(Lk) + sum_for(Lk, ["sunglasses", "bag", "perfume", "belt"])), "ok": dk_ok}
+        report["belt_null"] = {"note": "Phase 3: 10대 룩도 선택 5종 전부 활성 (키즈 2룩만 선글라스·벨트 null)", "disabled": dk["disabledKeys"], "checked": kids_opt, "itemCount": dk["itemCount"], "ok": dk_ok}
         # 닫기 ③ ESC
         page.keyboard.press("Escape")
         page.wait_for_timeout(420)
@@ -1027,13 +1050,13 @@ def main():
             dkid["open"] and dkid["coreRows"] == 4 and dkid["optRows"] == 0 and kid_core["ok"]
             and dkid["disabledKeys"] == ["sunglasses", "belt"]
             and all("해당 없음" in c["text"] and c["disabled"] for c in dkid["checks"] if c["key"] in ("sunglasses", "belt"))
-            and dkid["total"] == fmt_krw(core_sum(Lkid)) and dkid["scope"] == "기본 4종"
+            and dkid["itemCount"] == "4개" and not dkid["wonMatches"]
             and dkid["kicker"].startswith("LOOK · 여성 · 키즈")
             and dkid2["optRows"] == 3 and kid_all["ok"] and dkid2["optCount"] == "선택 3/5종"
-            and dkid2["total"] == fmt_krw(core_sum(Lkid) + sum_for(Lkid, ["accessory", "bag", "perfume"]))
+            and dkid2["itemCount"] == "7개" and not dkid2["wonMatches"]
             and dkid2["modelSpec"].startswith("모델 기준 128cm")
         )
-        report["kids_restore"] = {"probe": {k: dkid.get(k) for k in ("id", "title", "kicker", "modelSpec", "disabledKeys", "optCount", "total", "scope")}, "checks": [(c["key"], c["text"], c["disabled"]) for c in dkid.get("checks", [])], "toggled": {k: dkid2.get(k) for k in ("optRows", "optCount", "total", "scope")}, "ok": kid_ok}
+        report["kids_restore"] = {"probe": {k: dkid.get(k) for k in ("id", "title", "kicker", "modelSpec", "disabledKeys", "optCount", "itemCount")}, "checks": [(c["key"], c["text"], c["disabled"]) for c in dkid.get("checks", [])], "toggled": {k: dkid2.get(k) for k in ("optRows", "optCount", "itemCount")}, "ok": kid_ok}
         page.keyboard.press("Escape")
         page.wait_for_timeout(420)
         page.evaluate("() => { ['accessory','sunglasses','bag','perfume','belt'].forEach(k => window.YOZM_APP.setOptional(k, false)); }")
@@ -1045,9 +1068,9 @@ def main():
         dkidm = page.evaluate(DRAWER_PROBE)
         kidm_core = check_rows(dkidm["rows"], Lkidm, CORE, True)
         kidm_ok = bool(dkidm["open"] and dkidm["coreRows"] == 4 and dkidm["optRows"] == 0 and kidm_core["ok"]
-                       and dkidm["disabledKeys"] == ["sunglasses", "belt"] and dkidm["total"] == fmt_krw(core_sum(Lkidm))
+                       and dkidm["disabledKeys"] == ["sunglasses", "belt"] and dkidm["itemCount"] == "4개" and not dkidm["wonMatches"]
                        and dkidm["kicker"].startswith("LOOK · 남성 · 키즈") and dkidm["modelSpec"].startswith("모델 기준 132cm"))
-        report["kids_restore"]["male"] = {"probe": {k: dkidm.get(k) for k in ("id", "title", "kicker", "modelSpec", "disabledKeys", "total")}, "ok": kidm_ok}
+        report["kids_restore"]["male"] = {"probe": {k: dkidm.get(k) for k in ("id", "title", "kicker", "modelSpec", "disabledKeys", "itemCount")}, "ok": kidm_ok}
         report["kids_restore"]["ok"] = bool(kid_ok and kidm_ok)
         page.keyboard.press("Escape")
         page.wait_for_timeout(420)
@@ -1112,10 +1135,30 @@ def main():
         page.wait_for_timeout(500)
         b0 = page.evaluate(BAG_PROBE)
         bag_keys = [("m_20_daily_fw", "outer"), ("m_20_daily_fw", "shoes"), ("f_20_daily_fw", "top")]
-        exp_total3 = sum(LOOKS[lid]["items"][slot]["est_price_krw"] for lid, slot in bag_keys)
-        exp_after_remove = exp_total3 - LOOKS["m_20_daily_fw"]["items"]["outer"]["est_price_krw"]
         page.screenshot(path=os.path.join(SHOTS, "v43_bag_desk.png"))
         bag_q = [LOOKS[lid]["items"][slot]["search_query"] for lid, slot in bag_keys]
+        def _bag_items_v22_ok(probe, keys):
+            """v22: 바구니 상품도 브랜드·모델명·예상가 제거 — search_desc + 추천 사이즈 + 버튼 3종만."""
+            if len(probe["items"]) != len(keys):
+                return False
+            for it, (lid, slot) in zip(probe["items"], keys):
+                cit = LOOKS[lid]["items"][slot]
+                if it["name"] != cit["search_desc"]:
+                    return False
+                if it["price"] != "" or it.get("hasPriceEl"):
+                    return False
+                if cit["brand"] in it["name"] or cit["model_name"] in it["name"]:
+                    return False
+                if it["meta"] not in ("아직 안 열음", "✓ 열었음"):
+                    return False
+                if slot in CORE:
+                    if not it.get("chip") or not re.match(r"^(?:[A-Z0-9]{1,4}|\d+인치|\d+mm)$", it["chip"]):
+                        return False
+                elif it.get("chip"):
+                    return False
+                if not all((cit["search_desc"] in (x.get("aria") or "")) and ((cit["brand"] or "\u0000") not in (x.get("aria") or "")) for x in it["links"]):
+                    return False
+            return True
         def _bag_links_ok(probe, pref_idx):
             """v21: 바구니 상품도 3종 검색 버튼 — 선택한 상점(pref_idx)이 buy-primary·맨 앞, 나머지는 buy-search."""
             if len(probe["items"]) != 3:
@@ -1144,7 +1187,8 @@ def main():
             and "AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다" in b0["note"] and "검색 결과에서 원하는 상품을 골라" in b0["note"]
             and b0["pref"] == "쿠팡"
             and [(g["store"], g["items"]) for g in b0["groups"]] == [("쿠팡", 3)]
-            and len(b0["items"]) == 3 and b0["total"] == fmt_krw(exp_total3)
+            and len(b0["items"]) == 3 and b0["countText"] == "3개" and not b0["totalValueEl"] and not b0["wonMatches"] and not b0["hasOldSumLabel"]
+            and _bag_items_v22_ok(b0, bag_keys)
             and b0["nextLabel"] == "다음 상품 이동 (남은 3개) →" and not b0["nextDisabled"] and not b0["clearDisabled"]
             and b0["headerBtn"] == "바구니 (3)"
             and _bag_links_ok(b0, 0)
@@ -1152,7 +1196,7 @@ def main():
             and b0["panelW"] >= 500 and b0["panelH"] == 900 and b0["overflow"] <= 0 and b0["panelOverflow"] <= 0
             and b0["bodyLocked"]
         )
-        bag["steps"]["open"] = {"probe": b0, "expected_total": fmt_krw(exp_total3), "ok": b0_ok}
+        bag["steps"]["open"] = {"probe": b0, "expected_count": "3개", "ok": b0_ok}
         # 4) 열 상점 토글: 무신사 → 29CM → 쿠팡 (기본)
         page.locator('#bag-drawer [data-bag-pref="musinsa"]').click()
         page.wait_for_timeout(250)
@@ -1180,9 +1224,10 @@ def main():
         page.wait_for_timeout(250)
         b3 = page.evaluate(BAG_PROBE)
         b3_ok = bool(len(b3["items"]) == 2 and b3["count"] == "2" and b3["headerBtn"] == "바구니 (2)"
-                    and b3["total"] == fmt_krw(exp_after_remove) and b3["items"][0]["key"] == "m_20_daily_fw:shoes"
+                    and b3["countText"] == "2개" and not b3["wonMatches"] and not b3["hasOldSumLabel"]
+                    and _bag_items_v22_ok(b3, bag_keys[1:]) and b3["items"][0]["key"] == "m_20_daily_fw:shoes"
                     and sorted(g["store"] for g in b3["groups"]) == ["쿠팡"])
-        bag["steps"]["remove"] = {"probe": {k: b3.get(k) for k in ("count", "total", "groups", "nextLabel", "headerBtn")}, "items": [it["key"] for it in b3["items"]], "expected_total": fmt_krw(exp_after_remove), "ok": b3_ok}
+        bag["steps"]["remove"] = {"probe": {k: b3.get(k) for k in ("count", "countText", "wonMatches", "groups", "nextLabel", "headerBtn")}, "items": [it["key"] for it in b3["items"]], "ok": b3_ok}
         # 7) 닫기 (× · ESC) · 다시 열기
         page.locator('#bag-drawer .bag-close').click()
         page.wait_for_timeout(420)
@@ -1200,10 +1245,10 @@ def main():
         page.locator('#bag-clear').click()
         page.wait_for_timeout(250)
         b4 = page.evaluate(BAG_PROBE)
-        b4_ok = bool(b4["empty"] == 1 and len(b4["items"]) == 0 and b4["total"] == "0원" and b4["count"] == "0" and b4["nextDisabled"] and b4["clearDisabled"])
+        b4_ok = bool(b4["empty"] == 1 and len(b4["items"]) == 0 and b4["countText"] == "0개" and not b4["wonMatches"] and not b4["hasOldSumLabel"] and b4["count"] == "0" and b4["nextDisabled"] and b4["clearDisabled"])
         page.keyboard.press("Escape")
         page.wait_for_timeout(400)
-        bag["steps"]["clear"] = {"empty": b4["empty"], "total": b4["total"], "count": b4["count"], "ok": b4_ok}
+        bag["steps"]["clear"] = {"empty": b4["empty"], "countText": b4["countText"], "count": b4["count"], "ok": b4_ok}
         bag["ok"] = bool(b0_ok and b1_ok and b2_ok and b3_ok and bag["steps"]["close"]["ok"] and b4_ok
                          and bag["steps"]["toggle_labels"]["count"] == "2"
                          and [x[1] for x in bag["steps"]["toggle_labels"]["outer"] if x[0] == "outer"][0] == "담김 ✓"
@@ -1236,15 +1281,14 @@ def main():
             dd = page.evaluate(DRAWER_PROBE)
             exp_items = [k for k in (CORE + OPTIONAL) if look["items"].get(k)]
             rows_check = check_rows(dd["rows"], look, exp_items, False)
-            exp_total = fmt_krw(sum_for(look, exp_items))
-            chosen = [k for k in OPTIONAL if look["items"].get(k)]
-            exp_scope = "기본 4종 + 선택 %d종" % len(chosen) if chosen else "기본 4종"
+            exp_count = str(len(exp_items)) + "개"
             exp_disabled = [k for k in OPTIONAL if not look["items"].get(k)]
-            ok = bool(rows_check["ok"] and dd["total"] == exp_total and dd["scope"] == exp_scope and dd["affTagged"] == dd["coupangCount"] == len(exp_items)
+            ok = bool(rows_check["ok"] and dd["itemCount"] == exp_count and not dd["wonMatches"] and not dd["hasOldSumLabel"] and not dd["totalValueEl"]
+                      and dd["affTagged"] == dd["coupangCount"] == len(exp_items)
                       and dd["badCoupangRel"] == 0 and dd["disclosure"] == COUPANG_DISC and dd["disclosureAboveRows"] and dd["title"] == look["title"]
                       and dd["modelSpec"].startswith("모델 기준 ") and len(dd["fitNotes"]) == 2 and dd["optAboveSpec"] and len(dd["checks"]) == 5 and dd["disabledKeys"] == exp_disabled)
             all_ok = all_ok and ok
-            all_detail.append({"id": lid, "rows": len(dd["rows"]), "items": len(exp_items), "total": dd["total"], "expected_total": exp_total, "ok": ok, "bad_rows": [r["slot"] for r in rows_check["rows"] if not r["ok"]]})
+            all_detail.append({"id": lid, "rows": len(dd["rows"]), "items": len(exp_items), "itemCount": dd["itemCount"], "expected_count": exp_count, "wonMatches": dd["wonMatches"], "ok": ok, "bad_rows": [r["slot"] for r in rows_check["rows"] if not r["ok"]]})
             page.evaluate("() => window.YOZM_APP.closeDetail()")
             page.wait_for_function("() => document.getElementById('drawer').hidden", timeout=5000)
             page.wait_for_timeout(15)
@@ -1280,16 +1324,20 @@ def main():
         page.wait_for_timeout(700)
         dm = page.evaluate(DRAWER_PROBE)
         page.screenshot(path=os.path.join(SHOTS, "v3_drawer_mob.png"))
+        # 모바일 하단 고정 바가 체크박스를 덮지 않도록 가운데로 스크롤 후 체크
+        page.evaluate("() => { const c = document.querySelector('input[data-opt=\"bag\"]'); if (c) c.scrollIntoView({ block: 'center' }); }")
+        page.wait_for_timeout(180)
         page.locator('input[data-opt="bag"]').check(force=True)
         page.wait_for_timeout(300)
         dm2 = page.evaluate(DRAWER_PROBE)
         Lm = LOOKS["m_30_business_fw"]
-        mob_ok = bool(dm["open"] and dm["panelW"] == 390 and dm["coreRows"] == 4 and dm["optRows"] == 0 and dm["total"] == fmt_krw(core_sum(Lm))
+        mob_ok = bool(dm["open"] and dm["panelW"] == 390 and dm["coreRows"] == 4 and dm["optRows"] == 0 and dm["itemCount"] == "4개"
+                      and not dm["wonMatches"] and not dm["hasOldSumLabel"]
                       and dm["imgsOk"] and dm["overflow"] <= 0 and dm["panelOverflow"] <= 0
                       and dm["affTagged"] == dm["coupangCount"] == 4 and dm["badCoupangRel"] == 0 and dm["disclosure"] == COUPANG_DISC and dm["disclosureAboveRows"]
-                      and dm2["optRows"] == 1 and dm2["total"] == fmt_krw(core_sum(Lm) + Lm["items"]["bag"]["est_price_krw"]))
+                      and dm2["optRows"] == 1 and dm2["itemCount"] == "5개" and not dm2["wonMatches"])
         page.screenshot(path=os.path.join(SHOTS, "v3_drawer_mob_toggled.png"))
-        report["mobile_drawer"] = {"first": {k: dm.get(k) for k in ("panelW", "coreRows", "optRows", "total", "overflow", "panelOverflow")}, "toggled": {k: dm2.get(k) for k in ("optRows", "total")}, "ok": mob_ok, "errors": list(errs)}
+        report["mobile_drawer"] = {"first": {k: dm.get(k) for k in ("panelW", "coreRows", "optRows", "itemCount", "wonMatches", "overflow", "panelOverflow")}, "toggled": {k: dm2.get(k) for k in ("optRows", "itemCount", "wonMatches")}, "ok": mob_ok, "errors": list(errs)}
         ctx.close()
 
         # ── 6b) 모바일 바구니 드로어 (390px 오버플로 0) ──
@@ -1305,8 +1353,9 @@ def main():
         page.wait_for_timeout(500)
         mb = page.evaluate(BAG_PROBE)
         page.screenshot(path=os.path.join(SHOTS, "v43_bag_mob.png"))
-        mb_ok = bool(mb["open"] and mb["panelW"] == 390 and mb["overflow"] <= 0 and mb["panelOverflow"] <= 0 and len(mb["items"]) == 3 and mb["count"] == "3" and [g["store"] for g in mb["groups"]] == ["쿠팡"] and all(len(it["links"]) == 3 and it["links"][0]["label"].replace("↗", "").strip() == "쿠팡 비슷한 옷 찾기" for it in mb["items"]))
-        report["mobile_bag"] = {"probe": {k: mb.get(k) for k in ("panelW", "panelH", "overflow", "panelOverflow", "count", "total", "groups", "nextLabel")}, "ok": mb_ok, "errors": list(errs)}
+        mb_keys = [("m_30_business_fw", "outer"), ("f_20_daily_fw", "bottom"), ("m_30_business_fw", "shoes")]
+        mb_ok = bool(mb["open"] and mb["panelW"] == 390 and mb["overflow"] <= 0 and mb["panelOverflow"] <= 0 and len(mb["items"]) == 3 and mb["count"] == "3" and mb["countText"] == "3개" and not mb["wonMatches"] and not mb["hasOldSumLabel"] and [g["store"] for g in mb["groups"]] == ["쿠팡"] and all(len(it["links"]) == 3 and it["links"][0]["label"].replace("↗", "").strip() == "쿠팡 비슷한 옷 찾기" for it in mb["items"]) and _bag_items_v22_ok(mb, mb_keys))
+        report["mobile_bag"] = {"probe": {k: mb.get(k) for k in ("panelW", "panelH", "overflow", "panelOverflow", "count", "countText", "wonMatches", "groups", "nextLabel")}, "ok": mb_ok, "errors": list(errs)}
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
         ctx.close()
@@ -1433,8 +1482,8 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v21_all_html": all(all("?v=21" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20) for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=21" in index_html,
+        "v22_all_html": all(all("?v=22" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21) for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=22" in index_html,
         "index_count_391": 'id="look-count" aria-live="polite">391 LOOKS<' in index_html,
         "coupang_bar_in_index": ('id="affiliate-bar"' in index_html and 'id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>' in index_html
                                  and 'href="' + COUPANG_SHORT + '"' in index_html and 'rel="noopener noreferrer sponsored"' in index_html
@@ -1643,7 +1692,21 @@ def main():
                               sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v and v.get("search_type") == "addon")),
         "v21_no_mismatch_note": not any(("실제 상품은" in (v.get("note") or "")) or ("근접 매칭" in (v.get("note") or "")) or ("미착용" in (v.get("note") or "")) for l in CATALOG["looks"] for v in l["items"].values() if v),
         "v21_no_dupe_q_in_look": all(len(set(v["search_query"] for v in l["items"].values() if v)) == len([v for v in l["items"].values() if v]) for l in CATALOG["looks"]),
-        "v21_meta": CATALOG["meta"].get("version") == "v5.6-v21-search" and CATALOG["meta"].get("search_links_v21", {}).get("source_counts", {}).get("note", 0) > 0,
+        "v21_meta": CATALOG["meta"].get("search_links_v21", {}).get("source_counts", {}).get("note", 0) > 0,
+        # v22(2026-12-28): 구 상품명·가격 제거 — 이미지 아이템명(search_desc) 전용 · UI/meta 가격 노출 0건
+        "v22_meta": (CATALOG["meta"].get("version") == "v5.7-v22-clean" and "cleanup_v22" in CATALOG["meta"]
+                     and not any(w in (CATALOG["meta"].get("notice") or "") for w in ("가격", "예상가", "합계", "확인일 기준", "후기"))
+                     and (CATALOG["meta"].get("notice") or "").startswith("모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다.")),
+        "v22_app_clean": (all(t not in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()
+                              for t in ("est_price_krw", "spec-brand", "spec-price", "spec-fit", "spec-note", "opt-price", "bag-item-price", "bag-total-value", "total-value", "total-scope", "예상 합계"))
+                         and "search_desc" in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()
+                         and "spec-addon" in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()
+                         and "추천 코디 추가 아이템" in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()
+                         and "담은 아이템" in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()),
+        "v22_css_clean": all(t not in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read()
+                             for t in (".spec-brand", ".spec-price", ".spec-fit", ".spec-note", ".opt-price", ".bag-item-price", ".total-price-note", ".total-value")),
+        "v22_html_clean": all(all(w not in open(f, encoding="utf-8").read() for w in ("예상 합계", "추정가", "정찰가", "예상가"))
+                              for f in site_files if f.endswith(".html")),
         "v21_search_notice_js": ("AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다." in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()
                                   and 'id="drawer-search-notice"' in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read()),
         "v21_search_url_29cm": "https://search.29cm.co.kr/search?keyword=" in open(os.path.join(ROOT, "assets", "app.js"), encoding="utf-8").read(),
@@ -1733,12 +1796,12 @@ def main():
     print(" ok=", report["infobar"]["ok"], "radio_f=", report["infobar"]["radio_f"], "age_20_f=", report["infobar"]["age_20_f"], "saved=", report["infobar"]["profile_saved"], "my=", report["infobar"]["my_size_line"], "reload=", report["infobar"]["after_reload"], "restored=", report["infobar"]["restored_count"])
     print("=== DRAWER ===")
     d0 = report["drawer"]["probe"]
-    print(" ok=", report["drawer"]["ok"], "title=", d0.get("title"), "kicker=", d0.get("kicker"), "coreRows=", d0.get("coreRows"), "optRows=", d0.get("optRows"), "total=", d0.get("total"), "scope=", d0.get("scope"), "panelW=", d0.get("panelW"), "palette=", d0.get("palette"))
+    print(" ok=", report["drawer"]["ok"], "title=", d0.get("title"), "kicker=", d0.get("kicker"), "coreRows=", d0.get("coreRows"), "optRows=", d0.get("optRows"), "itemCount=", d0.get("itemCount"), "totalBar=", d0.get("totalBarText"), "wonMatches=", d0.get("wonMatches"), "panelW=", d0.get("panelW"), "palette=", d0.get("palette"))
     print(" rows:", [(r["slot"], r["primary"]["label"] if r["primary"] else None, r["primary"]["href"] if r["primary"] else None) for r in d0.get("rows", [])])
     print(" close=", report["drawer"].get("close"), "resize=", report["drawer"].get("resize"), "errors=", report["drawer"].get("errors"))
     print("=== CHECKBOXES ===")
     cb = report["checkboxes"]
-    print(" ok=", cb["ok"], "core=", cb["core_sum"], "added=", cb["added"], "expected_total=", cb["expected_total"], "stored=", cb["stored"], "after_reload=", cb.get("after_reload"), "other_look=", cb.get("other_look", {}).get("ok"), cb.get("other_look", {}).get("probe"))
+    print(" ok=", cb["ok"], "core_count=", cb["core_count"], "shown_rows=", cb["shown_rows"], "stored=", cb["stored"], "after_reload=", cb.get("after_reload"), "other_look=", cb.get("other_look", {}).get("ok"), cb.get("other_look", {}).get("probe"))
     print("=== OPTIONAL ALL ENABLED ===")
     print(report["belt_null"])
     print("=== KIDS RESTORED (Phase 3) ===")
@@ -1752,8 +1815,8 @@ def main():
     print("=== BAG (내 코디 바구니) ===")
     bstat = report["bag"]
     print(" ok=", bstat.get("ok"), "reload=", {k: bstat.get("after_reload", {}).get(k) for k in ("count",)}, "steps=", {k: v.get("ok") for k, v in bstat.get("steps", {}).items()}, "errors=", bstat.get("errors"))
-    print(" open probe=", {k: bstat.get("steps", {}).get("open", {}).get("probe", {}).get(k) for k in ("count", "total", "groups", "nextLabel", "pref", "panelW", "overflow", "panelOverflow")})
-    print(" remove=", bstat.get("steps", {}).get("remove", {}).get("probe"), "expected=", bstat.get("steps", {}).get("remove", {}).get("expected_total"))
+    print(" open probe=", {k: bstat.get("steps", {}).get("open", {}).get("probe", {}).get(k) for k in ("count", "countText", "wonMatches", "groups", "nextLabel", "pref", "panelW", "overflow", "panelOverflow")})
+    print(" remove=", bstat.get("steps", {}).get("remove", {}).get("probe"))
     print("=== MOBILE BAG ===")
     print(report["mobile_bag"])
     print("=== SUPPORT ===")

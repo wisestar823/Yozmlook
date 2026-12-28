@@ -2,13 +2,13 @@
  "meta": {
   "site": "https://yozmlook.com",
   "brand": "YOZM LOOK (요즘룩)",
-  "version": "v5.6-v21-search",
+  "version": "v5.7-v22-clean",
   "created_at": "2026-12-25",
   "total_looks": 391,
   "currency": "KRW",
-  "notice": "모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 가격은 2026-12-26 확인일 기준 예상가(정가·할인가 변동)이며 링크는 검증 결과를 함께 표기했습니다. 후기는 원사이트(상품 페이지 후기 탭)에서 확인할 수 있습니다.",
+  "notice": "모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 표시된 아이템명은 AI 코디 이미지 기준 검색어이며, 실제 구매는 검색 결과에서 직접 고릅니다.",
   "verification_legend": {
-   "link_verified": "true = HTTP 200 확인 또는 검색/페이지에서 동일 상품명·가격 확인, false = curl 봇차단(403)으로 검색 색인·페이지 제목으로 상품명 일치 확인",
+   "link_verified": "true = HTTP 200 확인 또는 검색/페이지에서 동일 상품명 확인, false = curl 봇차단(403)으로 검색 색인·페이지 제목으로 상품명 일치 확인",
    "http_status": "2026-12-26 curl 기준 응답 코드 (403 = Cloudflare 등 봇차단)"
   },
   "core_keys": [
@@ -880,6 +880,11 @@
     "product-canonical": "같은 상품의 다른 룩 이미지 묘사 최빈값"
    },
    "preserved": "title·image·age·concept·filter·palette·tags·style_note·fit_notes·model_spec·brand·model_name·est_price_krw·product_url"
+  },
+  "cleanup_v22": {
+   "date": "2026-12-28",
+   "summary": "화면에서 구 참고 상품 브랜드명·모델명·예상가·예상 합계 금액 제거. 룩 드로어·바구니 드로어 모두 AI 이미지 기준 아이템명(search_desc) + 추천 사이즈 + 검색 버튼 3종 + 담기만 표시.",
+   "preserved": "title·image·age·concept·filter·palette·tags·style_note·fit_notes·model_spec·brand·model_name·est_price_krw·product_url·search_query·search_desc·search_type(데이터 구조 유지)"
   }
  },
  "looks": [

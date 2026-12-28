@@ -324,10 +324,7 @@ body.drawer-open { overflow: hidden; }
   background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
 }
 .opt-check.is-checked .opt-plus { background: #fff; color: var(--ink); }
-.opt-price { font-size: 10.5px; font-weight: 500; color: var(--muted); margin-left: 1px; }
-.opt-check.is-checked .opt-price { color: rgba(255, 255, 255, .78); }
 .opt-check.is-disabled .opt-plus { background: var(--muted-2); }
-.total-price-note { font-style: normal; font-size: 10px; font-weight: 400; color: var(--muted); margin-left: 4px; }
 .size-stat {
   background: var(--surface); border-radius: var(--r); padding: 10px 11px 9px;
   display: flex; flex-direction: column; gap: 1px; min-width: 0;
@@ -364,16 +361,13 @@ body.drawer-open { overflow: hidden; }
 .spec-slot { grid-area: slot; font-size: 10.5px; color: var(--muted); letter-spacing: .04em; padding-top: 2px; }
 .spec-main { grid-area: main; min-width: 0; }
 .spec-row > .buy-row { grid-area: buy; justify-content: flex-start; }
-.spec-brand { font-size: 10.5px; color: var(--muted); }
-.spec-name { margin-top: 1px; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
-.spec-fit { margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.45; }
-.spec-note { margin-top: 3px; font-size: 10.5px; color: var(--muted-2); line-height: 1.5; word-break: keep-all; }
+.spec-name { margin-top: 1px; font-size: 14px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+.spec-addon { margin-top: 3px; font-size: 10px; color: var(--muted-2); line-height: 1.45; }
 .spec-side { grid-area: side; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .size-chip {
   font-size: 11px; font-weight: 600; background: var(--surface);
   padding: 2px 8px; border-radius: var(--r-pill); white-space: nowrap;
 }
-.spec-price { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
 .buy-row { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .buy {
   display: inline-flex; align-items: center; gap: 2px;
@@ -429,7 +423,7 @@ body.drawer-open { overflow: hidden; }
 .spec-optional-list { margin-top: 2px; }
 .spec-optional-list:empty { display: none; }
 
-/* v3: 예상 합계 바 (드로어 하단 고정) */
+/* v3: 하단 고정 바 (드로어) — v22: 금액 제거 · 담은 아이템 개수 + 바구니 바로가기 */
 .total-bar {
   position: sticky; bottom: 0; z-index: 3;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -440,7 +434,7 @@ body.drawer-open { overflow: hidden; }
 .total-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .total-label { display: flex; flex-direction: column; gap: 1px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--ink-2); }
 .total-label em { font-style: normal; font-weight: 400; letter-spacing: 0; font-size: 10.5px; color: var(--muted); }
-.total-value { font-size: 22px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total-count { font-size: 22px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Phase 10: 룩 드로어 하단 바구니 바로가기 — 1개 이상이면 검정 강조 */
 .total-bag {
   flex: none; height: 42px; padding: 0 16px; border-radius: var(--r); border: 1px solid var(--line);
@@ -498,7 +492,7 @@ body.drawer-open { overflow: hidden; }
 .bag-item-meta { margin-top: 2px; font-size: 10.5px; color: var(--muted-2); line-height: 1.45; }
 .bag-item.is-opened .bag-item-meta { color: var(--ink-2); font-weight: 600; }
 .bag-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.bag-item-price { font-size: 11.5px; font-weight: 600; }
+.bag-item-side .size-chip { font-size: 10.5px; padding: 2px 7px; }
 .bag-remove {
   width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
   color: var(--muted); cursor: pointer; line-height: 1; font-size: 13px; padding: 0;
@@ -713,11 +707,10 @@ table.data td { color: var(--ink-2); }
   .opt-check { height: 28px; padding: 0 9px; font-size: 11px; }
   .opt-checks-prominent { gap: 6px; }
   .opt-checks-prominent .opt-check { height: 36px; padding: 0 11px 0 9px; font-size: 12px; }
-  .opt-checks-prominent .opt-price { display: none; }
   .ms-note { margin-left: 0; flex-basis: 100%; }
   .look-tags li { font-size: 9px; padding: 2px 5px; }
   .total-bar { margin: 16px -14px 0; padding: 10px 14px; bottom: -1px; gap: 8px; }
-  .total-value { font-size: 18px; }
+  .total-count { font-size: 17px; }
   .total-label { font-size: 10px; }
   .total-label em { font-size: 9.5px; }
   .total-bag { height: 40px; padding: 0 13px; font-size: 12px; }
