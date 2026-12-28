@@ -42,6 +42,15 @@ for _l in LOOKS:
     _l["_age"] = AGE_KEY.get(_l["age_group"], "all")
     _l["_c"] = concepts_of(_l)
 
+# 정면·3/4 정면 컷 우선 — _verify.py 의 BACK_IDS(뒷모습 컷 목록)를 읽어 컬렉션 카드에서는 제외한다.
+_vsrc = open(os.path.join(ROOT, "_verify.py"), encoding="utf-8").read()
+_m = re.search(r'BACK_IDS = set\("""(.*?)"""\.split\(\)\)', _vsrc, re.S)
+BACK_IDS = (set(_m.group(1).split()) if _m else set()) - {"v8_daily_04", "v8_gf_02", "v8_gf_17"}
+
+
+def front(seq):
+    return [l for l in seq if l["id"] not in BACK_IDS]
+
 
 def hay_of(l):
     return (l["title"] + " " + " ".join(l.get("tags") or []) + " " + (l.get("outfit_summary") or "") + " " + l["id"]).lower()
@@ -87,8 +96,8 @@ COLLECTIONS = [
         "keywords": "20대 여자 겨울 데이트룩, 20대 여친룩, 겨울 데이트 코디, 니트 미니스커트 코디, 레더 자켓 코디, 앙고라 가디건, 새틴 원피스 코디",
         "filter": "/?g=f&age=20",
         "filter_label": "20대 여성 룩 전체 보기",
-        "picks": lambda: uniq(
-            sel("f", "20", ["gf"]) + sel("f", "20", None, DATE_TAGS))[:24],
+        "picks": lambda: front(uniq(
+            sel("f", "20", ["gf"]) + sel("f", "20", None, DATE_TAGS)))[:24],
     },
     {
         "slug": "30s-men-office",
@@ -102,8 +111,8 @@ COLLECTIONS = [
         "keywords": "30대 남자 출근 코디, 남자 오피스룩, 남자 블레이저 코디, 핀스트라이프 슈트, 남자 롱코트 코디, 남자 옥스퍼드 로퍼",
         "filter": "/?g=m&age=30",
         "filter_label": "30대 남성 룩 전체 보기",
-        "picks": lambda: uniq(
-            sel("m", "30", ["business"]) + sel("m", "30", ["classic"]))[:22],
+        "picks": lambda: front(uniq(
+            sel("m", "30", ["business"]) + sel("m", "30", ["classic"])))[:22],
     },
     {
         "slug": "20s-men-daily",
@@ -117,8 +126,8 @@ COLLECTIONS = [
         "keywords": "20대 남자 데일리 캐주얼, 남자 워크자켓 코디, 남자 카고팬츠 코디, 고프코어 코디, 남자 바시티 자켓, 데님 온 데님",
         "filter": "/?g=m&age=20",
         "filter_label": "20대 남성 룩 전체 보기",
-        "picks": lambda: uniq(
-            sel("m", "20", ["daily"]) + sel("m", "20", ["bf"]))[:22],
+        "picks": lambda: front(uniq(
+            sel("m", "20", ["daily"]) + sel("m", "20", ["bf"])))[:22],
     },
     {
         "slug": "30s-women-business",
@@ -132,8 +141,8 @@ COLLECTIONS = [
         "keywords": "30대 여자 오피스룩, 30대 여자 하객룩, 여자 블레이저 코디, 펜슬 미디스커트, 트위드 자켓 코디, 여자 롱코트 코디",
         "filter": "/?g=f&age=30",
         "filter_label": "30대 여성 룩 전체 보기",
-        "picks": lambda: uniq(
-            sel("f", "30", ["business"]) + sel("f", "30", ["classic"]))[:24],
+        "picks": lambda: front(uniq(
+            sel("f", "30", ["business"]) + sel("f", "30", ["classic"])))[:24],
     },
     {
         "slug": "10s-student-winter",
@@ -147,7 +156,7 @@ COLLECTIONS = [
         "keywords": "10대 겨울 사복, 중학생 겨울 코디, 고등학생 사복 코디, 10대 후드집업 코디, 10대 와이드 데님, 10대 패딩 코디",
         "filter": "/?age=10",
         "filter_label": "10대 룩 전체 보기",
-        "picks": lambda: uniq(sel(age="10"))[:24],
+        "picks": lambda: front(uniq(sel(age="10")))[:24],
     },
     {
         "slug": "40s-modern-daily",
@@ -161,8 +170,8 @@ COLLECTIONS = [
         "keywords": "40대 데일리 코디, 40대 여자 미니멀 코디, 40대 남자 코디, 체스터 코트, 40대 와이드 팬츠, 40대 니트 코디",
         "filter": "/?age=40",
         "filter_label": "40대+ 룩 전체 보기",
-        "picks": lambda: uniq(
-            [l for l in sel(age="40", concepts=["minimal"])] + [l for l in sel(age="40", concepts=["classic"])])[:24],
+        "picks": lambda: front(uniq(
+            [l for l in sel(age="40", concepts=["minimal"])] + [l for l in sel(age="40", concepts=["classic"])]))[:24],
     },
 ]
 
