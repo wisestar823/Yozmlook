@@ -41,8 +41,8 @@
   "stats": {
    "items_total": 2147,
    "items_with_url": 2112,
-   "links_verified_http200_or_content": 761,
-   "links_pdp_but_botblocked": 1351,
+   "links_verified_http200_or_content": 767,
+   "links_pdp_but_botblocked": 1345,
    "links_no_deeplink": 35,
    "unique_products": 243
   },
@@ -1423,16 +1423,16 @@
     },
     "bag": {
      "brand": "EASTPAK (이스트팩)",
-     "model_name": "SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "color": "솜마르(라이트)",
+     "model_name": "애슬래저크로스바디 Athleisure Black",
+     "color": "블랙",
      "fit": "regular",
-     "est_price_krw": 49000,
-     "product_url": "https://www.musinsa.com/products/5287537",
-     "exact_search_query": "이스트팩 SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "note": "이미지는 크로스바디백 — 실제 상품은 EASTPAK (이스트팩) SPARKLY 숄더백 솜마르 EPCBW06 N98 (솜마르(라이트)) · 색상·소재·실루엣 근접 매칭",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+     "est_price_krw": 57000,
+     "product_url": "https://www.musinsa.com/products/6649856",
+     "exact_search_query": "이스트팩 애슬래저크로스바디 Athleisure Black",
+     "note": "이미지는 크로스바디백 — 실제 상품은 EASTPAK (이스트팩) 애슬래저크로스바디 Athleisure Black (블랙) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 이스트팩(EASTPAK) 애슬래저크로스바디 Athleisure Black - 사이즈 & 후기 | 무신사 (2026-12-28 주간 점검 · 주문가능)"
     },
     "perfume": {
      "brand": "TAMBURINS (탬버린즈)",
@@ -1462,7 +1462,7 @@
     }
    },
    "item_count": 9,
-   "verified_count": 3,
+   "verified_count": 4,
    "notes": "Phase 8 (v8 100컷 · 2030 여성 5컨셉 · 2026-12-27) 룩 — 예상가는 기존 검증 상품(2026-12-26~27 확인) 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
   },
   {
@@ -13011,16 +13011,16 @@
     },
     "bag": {
      "brand": "EASTPAK (이스트팩)",
-     "model_name": "SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "color": "솜마르(라이트)",
+     "model_name": "애슬래저크로스바디 Athleisure Black",
+     "color": "블랙",
      "fit": "regular",
-     "est_price_krw": 49000,
-     "product_url": "https://www.musinsa.com/products/5287537",
-     "exact_search_query": "이스트팩 SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "note": "이미지는 크로스바디백 — 실제 상품은 EASTPAK (이스트팩) SPARKLY 숄더백 솜마르 EPCBW06 N98 (솜마르(라이트)) · 색상·소재·실루엣 근접 매칭",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+     "est_price_krw": 57000,
+     "product_url": "https://www.musinsa.com/products/6649856",
+     "exact_search_query": "이스트팩 애슬래저크로스바디 Athleisure Black",
+     "note": "이미지는 크로스바디백 — 실제 상품은 EASTPAK (이스트팩) 애슬래저크로스바디 Athleisure Black (블랙) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 이스트팩(EASTPAK) 애슬래저크로스바디 Athleisure Black - 사이즈 & 후기 | 무신사 (2026-12-28 주간 점검 · 주문가능)"
     },
     "perfume": {
      "brand": "TAMBURINS (탬버린즈)",
@@ -13050,7 +13050,7 @@
     }
    },
    "item_count": 9,
-   "verified_count": 3,
+   "verified_count": 4,
    "notes": "Phase 8 (v8 100컷 · 2030 여성 5컨셉 · 2026-12-27) 룩 — 예상가는 기존 검증 상품(2026-12-26~27 확인) 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
   },
   {
@@ -16321,16 +16321,16 @@
     },
     "bag": {
      "brand": "EASTPAK (이스트팩)",
-     "model_name": "SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "color": "솜마르(라이트)",
+     "model_name": "애슬래저크로스바디 Athleisure Black",
+     "color": "블랙",
      "fit": "regular",
-     "est_price_krw": 49000,
-     "product_url": "https://www.musinsa.com/products/5287537",
-     "exact_search_query": "이스트팩 SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "note": "이미지는 블랙 크로스바디 — 실제 상품은 EASTPAK (이스트팩) SPARKLY 숄더백 솜마르 EPCBW06 N98 (솜마르(라이트)) · 색상·소재·실루엣 근접 매칭",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+     "est_price_krw": 57000,
+     "product_url": "https://www.musinsa.com/products/6649856",
+     "exact_search_query": "이스트팩 애슬래저크로스바디 Athleisure Black",
+     "note": "이미지는 블랙 크로스바디 — 실제 상품은 EASTPAK (이스트팩) 애슬래저크로스바디 Athleisure Black (블랙) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 이스트팩(EASTPAK) 애슬래저크로스바디 Athleisure Black - 사이즈 & 후기 | 무신사 (2026-12-28 주간 점검 · 주문가능)"
     },
     "perfume": {
      "brand": "TAMBURINS (탬버린즈)",
@@ -16360,7 +16360,7 @@
     }
    },
    "item_count": 9,
-   "verified_count": 3,
+   "verified_count": 4,
    "notes": "Phase 8 (v8 100컷 · 2030 여성 5컨셉 · 2026-12-27) 룩 — 예상가는 기존 검증 상품(2026-12-26~27 확인) 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
   },
   {
@@ -16487,16 +16487,16 @@
     },
     "bag": {
      "brand": "EASTPAK (이스트팩)",
-     "model_name": "SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "color": "솜마르(라이트)",
+     "model_name": "애슬래저크로스바디 Athleisure Black",
+     "color": "블랙",
      "fit": "regular",
-     "est_price_krw": 49000,
-     "product_url": "https://www.musinsa.com/products/5287537",
-     "exact_search_query": "이스트팩 SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "note": "이미지는 블랙 크로스바디 — 실제 상품은 EASTPAK (이스트팩) SPARKLY 숄더백 솜마르 EPCBW06 N98 (솜마르(라이트)) · 색상·소재·실루엣 근접 매칭",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+     "est_price_krw": 57000,
+     "product_url": "https://www.musinsa.com/products/6649856",
+     "exact_search_query": "이스트팩 애슬래저크로스바디 Athleisure Black",
+     "note": "이미지는 블랙 크로스바디 — 실제 상품은 EASTPAK (이스트팩) 애슬래저크로스바디 Athleisure Black (블랙) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 이스트팩(EASTPAK) 애슬래저크로스바디 Athleisure Black - 사이즈 & 후기 | 무신사 (2026-12-28 주간 점검 · 주문가능)"
     },
     "perfume": {
      "brand": "AESOP (이솝)",
@@ -16526,7 +16526,7 @@
     }
    },
    "item_count": 9,
-   "verified_count": 1,
+   "verified_count": 2,
    "notes": "Phase 8 (v8 100컷 · 2030 여성 5컨셉 · 2026-12-27) 룩 — 예상가는 기존 검증 상품(2026-12-26~27 확인) 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
   },
   {
@@ -26837,16 +26837,16 @@
     },
     "bag": {
      "brand": "EASTPAK (이스트팩)",
-     "model_name": "SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "color": "솜마르(라이트)",
+     "model_name": "애슬래저크로스바디 Athleisure Black",
+     "color": "블랙",
      "fit": "regular",
-     "est_price_krw": 49000,
-     "product_url": "https://www.musinsa.com/products/5287537",
-     "exact_search_query": "이스트팩 SPARKLY 숄더백 솜마르 EPCBW06 N98",
+     "est_price_krw": 57000,
+     "product_url": "https://www.musinsa.com/products/6649856",
+     "exact_search_query": "이스트팩 애슬래저크로스바디 Athleisure Black",
      "note": "",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 이스트팩(EASTPAK) 애슬래저크로스바디 Athleisure Black - 사이즈 & 후기 | 무신사 (2026-12-28 주간 점검 · 주문가능)"
     },
     "perfume": {
      "brand": "TAMBURINS (탬버린즈)",
@@ -26876,7 +26876,7 @@
     }
    },
    "item_count": 9,
-   "verified_count": 3,
+   "verified_count": 4,
    "notes": "10대(15세~) 룩도 성인과 동일하게 기본 4종 + 선택 5종(악세서리·안경/선글라스·가방·향수·벨트) 모두 활성화. 안경/선글라스는 블루엘리펀트 미니멀 프레임 1종을 실제 링크로 연결.",
    "tags": [
     "스트레이트 데님"
@@ -27154,16 +27154,16 @@
     },
     "bag": {
      "brand": "EASTPAK (이스트팩)",
-     "model_name": "SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "color": "솜마르(라이트)",
+     "model_name": "애슬래저크로스바디 Athleisure Black",
+     "color": "블랙",
      "fit": "regular",
-     "est_price_krw": 49000,
-     "product_url": "https://www.musinsa.com/products/5287537",
-     "exact_search_query": "이스트팩 SPARKLY 숄더백 솜마르 EPCBW06 N98",
-     "note": "이미지는 블랙 캔버스 크로스백 — 실제 상품은 이스트팩 스파클리 숄더백(솜마르)",
-     "http_status": 403,
-     "link_verified": false,
-     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인"
+     "est_price_krw": 57000,
+     "product_url": "https://www.musinsa.com/products/6649856",
+     "exact_search_query": "이스트팩 애슬래저크로스바디 Athleisure Black",
+     "note": "이미지는 블랙 캔버스 크로스백 — 실제 상품은 EASTPAK (이스트팩) 애슬래저크로스바디 Athleisure Black (블랙) · 색상·소재·실루엣 근접 매칭",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 이스트팩(EASTPAK) 애슬래저크로스바디 Athleisure Black - 사이즈 & 후기 | 무신사 (2026-12-28 주간 점검 · 주문가능)"
     },
     "perfume": {
      "brand": "CLEAN (클린)",
@@ -27193,7 +27193,7 @@
     }
    },
    "item_count": 9,
-   "verified_count": 2,
+   "verified_count": 3,
    "notes": "Phase 3 신규 룩 — 예상가는 2026-12-26 확인일 기준, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인."
   },
   {

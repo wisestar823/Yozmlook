@@ -70,8 +70,10 @@ def concepts_of(look):
     return out
 
 
-OLD140_SHA256 = "38f2dcab4cd8e6722edb671dd51bbeea03e27e22e2b84b26bcb536a98c6d713a"
-OLD240_SHA256 = "28edfb59357b4a136495a4089b5e5319192f057b7b2c899038a68775889c92f5"
+# 2026-12-28 주간 링크 점검: 단종된 EASTPAK SPARKLY 숄더백(5287537)을 애슬래저크로스바디 Athleisure Black(6649856,
+# 6개 룩 bag 슬롯)으로 교체하며 old140/old240 해시 재계산(그 외 룩은 무변경).
+OLD140_SHA256 = "71c137facc25be8faa9fdc31af34af6efb3c008611a30d53a8c75b93848ba9e1"
+OLD240_SHA256 = "8b2a8dfa11086b009673d2d900343306f226f3a534670e9e1c7f1e7997a546f4"
 assert len(CATALOG["looks"]) == 243, len(CATALOG["looks"])
 V10_IDS = ["v10_f_01_fresh_mini", "v10_f_02_chic_mermaid", "v10_f_03_denim_street"]
 NEW3_LOOKS = [l for l in CATALOG["looks"] if l["id"].startswith("v10_")]

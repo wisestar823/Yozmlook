@@ -143,7 +143,7 @@ add_look({
         'shoes': reuse('f_10_daily_fw', 'shoes', '이미지는 화이트 캔버스 스니커즈 — 컨버스 척 70 클래식 화이트'),
         'accessory': reuse('f_10_midi_skirt_fw', 'accessory', '실버 코인 브레이슬릿 — 손목 포인트'),
         'sunglasses': reuse('f_10_midi_skirt_fw', 'sunglasses', None),
-        'bag': reuse('f_10_daily_fw', 'bag', '이미지는 블랙 캔버스 크로스백 — 실제 상품은 이스트팩 스파클리 숄더백(솜마르)'),
+        'bag': reuse('f_10_daily_fw', 'bag', '이미지는 블랙 캔버스 크로스백 — 실제 상품은 EASTPAK (이스트팩) 애슬래저크로스바디 Athleisure Black (블랙) · 색상·소재·실루엣 근접 매칭'),
         'perfume': reuse('f_10_pleated_fw', 'perfume', None),
         'belt': reuse('f_10_midi_skirt_fw', 'belt', None),
     },
