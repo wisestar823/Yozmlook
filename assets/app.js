@@ -640,7 +640,7 @@
 
   const GENDER_LABEL = { m: '남성', f: '여성', u: '전체' };
   const GENDER_FULL = { m: '남성', f: '여성', u: '전체' };
-  const AGE_LABEL = { all: '전체', kids: '키즈', '10': '10대 (15세~)', '20': '20대', '30': '30대', '40': '40대+' };
+  const AGE_LABEL = { all: '전체', kids: '키즈', '10': '10대 (14세~)', '20': '20대', '30': '30대', '40': '40대+' };
   const AGE_KEYS = ['all', 'kids', '10', '20', '30', '40'];
   const AGE_FROM_GROUP = { '키즈': 'kids', '키즈(10대 이하)': 'kids', '10대': '10', '20대': '20', '30대': '30', '40대': '40', '40대+': '40' }; /* Phase 11: 40대 신규 그룹 → 40대+ 필터 키 40 */
   const AGE_NUM = { all: 30, kids: 8, '10': 15, '20': 20, '30': 30, '40': 40 };
@@ -729,7 +729,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=18'; /* Phase 11(241룩 · 연령 상향 · 뒷모습 분산) 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=19'; /* Phase 12(291룩 · 10대 50컷 추가) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -933,11 +933,8 @@
     if (!grid) return;
     const list = filteredLooks();
     if (!list.length) {
-      /* Phase 11: 10대 룩은 새 학생 샘플 준비 중(0룩) — 빈 상태 안내를 맥락에 맞게 */
-      let emptyMsg = '조건에 맞는 룩이 없어요.<br>검색어나 성별 · 연령 · 컨셉 필터를 바꿔 보세요.';
-      if (profile.age === '10' && conceptFilter === 'all' && !keywordTokens().length) {
-        emptyMsg = '10대 룩을 새로 준비하고 있어요.<br>곧 새로운 10대 학생 룩을 추가할 예정이에요. 다른 연령대를 선택해 보세요.';
-      }
+      /* Phase 12(v19): 10대 50컷 추가 — 모든 연령대가 실제 룩을 가지므로 공통 빈 상태 안내만 사용 */
+      const emptyMsg = '조건에 맞는 룩이 없어요.<br>검색어나 성별 · 연령 · 컨셉 필터를 바꿔 보세요.';
       grid.innerHTML = '<p class="look-empty" role="status">' + emptyMsg + '</p>';
     } else {
       grid.innerHTML = list.map(function (l) {
