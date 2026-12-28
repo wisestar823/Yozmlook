@@ -84,11 +84,11 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scr
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg?v=20" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=20">
-<script src="/assets/config.js?v=20" defer></script>
-<script src="/assets/app.js?v=20" defer></script>
-<script src="/assets/counter.js?v=20" defer></script>{extra_scripts}{ld}
+<link rel="icon" href="/favicon.svg?v=21" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=21">
+<script src="/assets/config.js?v=21" defer></script>
+<script src="/assets/app.js?v=21" defer></script>
+<script src="/assets/counter.js?v=21" defer></script>{extra_scripts}{ld}
 </head>
 <body>
 {header(active)}
@@ -240,9 +240,9 @@ about_body = f'''<div class="wrap page-head">
   <ul>
     <li><strong>391컷 룩북 먼저</strong> — 여성 254컷 · 남성 137컷(키즈 · 10대 14세~ · 20대 · 30대 · 40대+)의 착용 모습을 갤러리로 먼저 보여 줍니다. 최신 20·30대 100컷(20대 여 25·30대 여 25·20대 남 25·30대 남 25 · 5컨셉×5컷: 데일리·미니멀·비즈니스·클래식·여친룩[남성은 남친룩])과 10대 50컷(중·고등학생 일상 사복 5컨셉×남·여×5컷: 데일리·미니멀·비즈니스·클래식·주말 나들이)이 맨 앞 0~149번에 교차 배치되어 있고, 이어서 v10 7등신·롱다리 3컷(30대 초반 여 22·23·24세: 연남동·한남동·성수동 · 여친룩·데이트·데일리)과 v8 99컷(3040 여성 5컨셉×20: 데일리·미니멀·비즈니스·클래식·여친룩 · 서울 50여 지명)과 v7 스커트 9컷(머메이드·레더 H라인·울 랩·새틴 슬립·코듀로이·하운드투스 펜슬·샤 레이어드·울 맥시 플레어·워시드 데님)과 2026 F/W 트렌드 20컷(성수·한남 스트릿/카페 감도)이 정면·뒷모습을 번갈아 가며 배치되어 있고, 데일리·미니멀·비즈니스·클래식·여친룩(남성은 남친룩) 컨셉과 연령별 룩이 이어집니다.</li>
     <li><strong>엄격 필터</strong> — 성별(전체·남성·여성) · 연령(전체·키즈·10대 (14세~)·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식·여친룩·남친룩)을 고르면 조건에 맞는 룩만 보여 줍니다. 상단 성별·연령 설정도 같은 필터와 바로 연동됩니다.</li>
-    <li><strong>사진 선택 → 상세 스펙</strong> — 사진을 누르면 추천 사이즈, 3색 팔레트와 스타일 노트, 기본 4종(아우터·상의·하의·신발)의 브랜드·모델명·색상·핏·추정가·정확한 상품 링크를 보여 줍니다.</li>
+    <li><strong>사진 선택 → 상세 스펙</strong> — 사진을 누르면 추천 사이즈, 3색 팔레트와 스타일 노트, 기본 4종(아우터·상의·하의·신발)의 브랜드·모델명·색상·핏·추정가와 AI 코디 이미지 기준 비슷한 스타일 검색 버튼을 보여 줍니다.</li>
     <li><strong>선택 아이템 체크박스</strong> — 악세서리 · 안경/선글라스 · 가방 · 향수 · 벨트는 기본으로 꺼져 있고 상품 행 바로 위에 크게 표시됩니다. 체크하면 해당 상품이 나타나며 예상 합계에 더해지고, 체크 상태는 브라우저에 저장되어 다른 룩에서도 유지됩니다.</li>
-    <li><strong>실제 후기 보기</strong> — 가짜 후기를 쓰지 않고, 각 상품마다 원사이트 상품 페이지의 후기 영역(#reviews)으로 가는 링크를 연결합니다. 드로어에는 편집부의 <strong>에디터 핏·체형 노트</strong>(장점·주의점)를 함께 제공합니다.</li>
+    <li><strong>비슷한 스타일 검색 3종</strong> — 각 상품 행은 AI 코디 이미지에 보이는 아이템의 성별·컬러·소재·핏·품목을 검색어로 삼아 <strong>쿠팡 비슷한 옷 찾기</strong>(기본 · 쿠팡 파트너스 추적 링크) → <strong>무신사 검색</strong> → <strong>29CM 검색</strong>으로 연결합니다. 드로어에는 편집부의 <strong>에디터 핏·체형 노트</strong>(장점·주의점)를 함께 제공합니다.</li>
     <li><strong>내 정보는 화면에서 바로</strong> — 키·몸무게·성별·연령·핏은 인라인 바에서 언제든 수정할 수 있고, 브라우저에만 저장됩니다.</li>
   </ul>
 
@@ -250,7 +250,7 @@ about_body = f'''<div class="wrap page-head">
   <ul>
     <li>룩북 컷 <strong>391컷</strong> — 여성 254컷 · 남성 137컷 (키즈 20 · 10대 50 · 20대 70 · 30대 142 · 40대 82 · 40대+ 27 / 데일리 79 · 미니멀 78 · 비즈니스 77 · 클래식 77 · 여친룩 52 · 남친룩 28)</li>
     <li>구성 상품 <strong>3,479개</strong> — 아우터 · 상의 · 하의 · 신발 + 선택 5종(악세서리·안경/선글라스·가방·향수·벨트). 391룩 중 키즈 20룩(선글라스·벨트 해당 없음)을 제외한 전 룩에서 선택 5종 활성화</li>
-    <li>확인된 상품 페이지 링크 <strong>3,411개</strong>(행 기준) — 나머지 68개 행(상품 5종)은 모델명 그대로 정확 검색으로 연결, 모든 상품 행에 <strong>실제 후기 보기</strong>(원사이트 후기 탭) 링크와 <strong>쿠팡 검색</strong>(맨 뒤 · 쿠팡 파트너스 추적 링크) 버튼</li>
+    <li>검색 버튼 <strong>3,479행 전부</strong> — 모든 상품 행에 <strong>쿠팡 비슷한 옷 찾기</strong>(기본 · 쿠팡 파트너스 추적 링크) · <strong>무신사 검색</strong> · <strong>29CM 검색</strong> 3종. 검색어는 AI 코디 이미지에 보이는 아이템의 컬러·소재·핏·품목 기준</li>
     <li>모델 기준 사이즈 — 각 룩 카드와 드로어에 AI 룩북 피규어의 참고 사이즈(키·몸무게·상의/하의)를 표시해 내 추천 사이즈와 바로 비교할 수 있습니다.</li>
   </ul>
 
@@ -259,8 +259,8 @@ about_body = f'''<div class="wrap page-head">
     <li><strong>공식 사진·로고 미사용</strong> — 브랜드 공식 쇼핑몰 이미지를 사용하지 않습니다. 룩북은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품의 색상·디테일과 다를 수 있습니다.</li>
     <li><strong>의료·외모 평가 표현 없음</strong> — BMI·비만 판정 같은 표현 없이 중립적인 핏 안내(슬림 · 스탠다드 · 여유 · 오버핏)만 사용합니다.</li>
     <li><strong>룩북 입력값은 서버 저장 없음</strong> — 키·몸무게·성별·연령과 체크 상태는 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다. 비공개 문의게시판(/inquiry/)에 작성한 글만 서버에 비공개로 저장됩니다.</li>
-    <li><strong>정확한 링크</strong> — 각 상품은 확인된 상품 페이지(product_url)로 연결하고, 딥링크가 없는 5개 상품만 모델명 그대로의 정확 검색으로 연결합니다. 넓은 검색어나 추측성 주소는 쓰지 않습니다.</li>
-    <li><strong>정직한 링크 안내</strong> — 쿠팡 검색 버튼과 상단 쿠팡 간편링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다(파트너스 ID AF8094267). 그 외 무신사·29CM 등 판매처 링크는 제휴 수수료가 없는 일반 상품 링크입니다.</li>
+    <li><strong>정직한 링크</strong> — AI 코디 이미지와 다른 단품으로 바로 이동하던 고정 상품 링크 대신, AI 코디 이미지에 보이는 아이템의 컬러·소재·핏·품목 검색어로 비슷한 스타일 검색 결과에 연결합니다. 상품 행에 표시된 모델명·가격은 참고 상품 정보이며, 실제 구입은 검색 결과에서 직접 고릅니다.</li>
+    <li><strong>정직한 링크 안내</strong> — 쿠팡 비슷한 옷 찾기 버튼과 상단 쿠팡 간편링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다(파트너스 ID AF8094267). 그 외 무신사·29CM 검색 링크는 제휴 수수료가 없는 일반 검색 링크입니다.</li>
     <li><strong>가격은 추정치</strong> — 표시 가격은 확인 시점 기준 추정/정찰가입니다. 실제 가격·재고는 판매처에서 확인하세요.</li>
   </ul>
 
@@ -270,7 +270,7 @@ about_body = f'''<div class="wrap page-head">
     <li><strong>브랜드 공식 앱인가요?</strong> 아닙니다. 요즘룩은 독립 패션 가이드이며 브랜드명·상표는 각 소유자의 자산입니다.</li>
     <li><strong>입력한 정보가 저장되나요?</strong> 룩북 입력값은 서버에 저장되지 않고 브라우저 로컬 저장소에만 남습니다. 문의게시판에 작성한 글은 비공개로 서버에 저장되며 글번호와 비밀번호를 아는 본인만 열람할 수 있습니다.</li>
     <li><strong>문의는 어떻게 보내나요?</strong> 이메일 대신 <strong>비공개 문의게시판</strong>(<a href="/inquiry/">/inquiry/</a>)에서 접수합니다. 이메일 주소는 받지 않으며, 답변은 같은 게시판에서 글번호와 비밀번호로 확인합니다.</li>
-    <li><strong>구매 링크는 제휴 링크인가요?</strong> 쿠팡 검색 버튼과 상단 쿠팡 간편링크는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다. 그 외 판매처 링크는 제휴 수수료가 없는 일반 상품 링크입니다.</li>
+    <li><strong>구매 링크는 제휴 링크인가요?</strong> 쿠팡 비슷한 옷 찾기 버튼과 상단 쿠팡 간편링크는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다. 그 외 무신사·29CM 검색 링크는 제휴 수수료가 없는 일반 검색 링크입니다.</li>
   </ul>
   <div class="cta-row">
     <a class="btn-primary" href="/#lookbook">룩북 보기 <span aria-hidden="true">→</span></a>
@@ -479,7 +479,7 @@ inquiry_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"비공
 page("inquiry",
      "비공개 문의게시판 — 제휴·협업 · 사이즈·코디 문의 · 오류 제보 | 요즘룩 (YOZM LOOK)",
      "요즘룩(YOZM LOOK) 비공개 문의게시판. 글번호와 비밀번호로 본인만 원문과 답변을 확인하는 비공개 문의 접수. 이메일 주소는 받지 않습니다.",
-     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=20" defer></script>')
+     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=21" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 4-3. 문의게시판 관리자 (/inquiry/admin/, noindex, 메뉴 비노출)
@@ -510,7 +510,7 @@ inquiry_admin_body = '''<div class="wrap page-head">
 page("inquiry/admin",
      "문의게시판 관리자 | 요즘룩 (YOZM LOOK)",
      "요즘룩 문의게시판 관리자 페이지입니다.",
-     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=20" defer></script>')
+     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=21" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 5. 404

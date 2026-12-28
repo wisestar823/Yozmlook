@@ -15,13 +15,22 @@
 
   /* ─────────────────────────────────────────────
    * 제휴(어필리에이트) 전환 슬롯
-   *  - Phase 13(v20 · 2026-12-28): 쿠팡 파트너스(AF8094267) 연동 — '쿠팡 검색' 버튼은 쿠팡 파트너스 추적 링크로 이동합니다.
+   *  - Phase 13(v20 · 2026-12-28): 쿠팡 파트너스(AF8094267) 연동.
+   *  - v21(2026-12-28): 단품 오매칭 직접 링크를 없애고, AI 코디 이미지 기준 검색어(item.search_query)로
+   *    '쿠팡 비슷한 옷 찾기'(쿠팡 파트너스 추적 링크) → '무신사 검색' → '29CM 검색' 3종에 연결합니다.
    *  - 2024년 12월 개정 공정위 추천·보증심사 지침에 따라 상단 안내 바·룩 드로어·바구니 드로어의 상품 목록 바로 위에
    *    대가성 문구를 표시합니다. (쿠팡 외 판매처 링크는 제휴 코드 없는 일반 링크)
    *  - 그 외 제휴: AFFILIATE_MAP[platform][검색어] = '발급받은 제휴 링크' 를 넣고 platforms[platform].on = true 로 교체.
    * ───────────────────────────────────────────── */
   const COUPANG_PARTNER_TAG = 'AF8094267';
   const COUPANG_DISCLOSURE = '이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+  const SEARCH_NOTICE = 'AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다.';
+  /* v21: 상품 행 구매 버튼 3종 — 1순위(기본·검정 강조) 쿠팡 비슷한 옷 찾기 → 무신사 검색 → 29CM 검색 */
+  const BUY_STORES = [
+    { key: 'coupang', label: '쿠팡 비슷한 옷 찾기', rel: 'noopener noreferrer sponsored' },
+    { key: 'musinsa', label: '무신사 검색', rel: 'noopener noreferrer' },
+    { key: '29cm', label: '29CM 검색', rel: 'noopener noreferrer' }
+  ];
   const AFFILIATE_CONFIG = {
     enabled: true,
     /* 정확 상품 딥링크(product_url) 제휴 래핑 스위치 — 승인 후 deepLink:true + AFFILIATE_MAP.deeplink[원본 URL] = '제휴 링크' */
@@ -72,7 +81,7 @@
         '&lptag=' + COUPANG_PARTNER_TAG + '&pageType=SEARCH&pageValue=' + e + '&redirect=landing';
     },
     musinsa: function (q) { return 'https://www.musinsa.com/search/goods?keyword=' + encodeURIComponent(q); },
-    '29cm': function (q) { return 'https://www.29cm.co.kr/store/search?keyword=' + encodeURIComponent(q); },
+    '29cm': function (q) { return 'https://search.29cm.co.kr/search?keyword=' + encodeURIComponent(q); },
     oliveyoung: function (q) { return 'https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query=' + encodeURIComponent(q); },
     mytheresa: function (q) { return 'https://www.mytheresa.com/kr/ko/search?q=' + encodeURIComponent(q); },
     yoox: function (q, state) {
@@ -738,7 +747,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=20'; /* Phase 13(v20 · 20·30대 100컷 추가) 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=21'; /* v21(비슷한 스타일 검색 · 쿠팡 기본) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -1085,6 +1094,7 @@
       '<section class="dsec" aria-label="상세 구성 스펙">' +
       '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">기본 4종 + 선택 5종 · 예상가 · 확인일 기준(2026-12-26)</span></div>' +
       '<p class="affiliate-inline" id="drawer-affiliate-notice" role="note">' + esc(COUPANG_DISCLOSURE) + '</p>' +
+      '<p class="search-notice" id="drawer-search-notice" role="note">' + esc(SEARCH_NOTICE) + '</p>' +
       '<div id="dyn-spec"></div>' +
       '<div class="opt-block">' +
       '<p class="spec-group">체크한 추가 아이템</p>' +
@@ -1120,61 +1130,23 @@
       '</li>';
   }
 
-  /* 정확 상품 링크(product_url) + 대체용 정확 검색(exact_search_query) — 넓은 검색어·추측 URL 없음
-     버튼 순서: 비(非)쿠팡 판매처/검색 버튼이 먼저, 쿠팡 버튼('쿠팡' · '쿠팡 검색')은 항상 맨 뒤(오른쪽 끝). */
-  function isCoupangHref(url) {
-    try {
-      const h = new URL(url).hostname.toLowerCase();
-      return h === 'coupang.com' || h.slice(-12) === '.coupang.com';
-    } catch (e) { return false; }
-  }
-  /* 실제 후기 링크 — 원사이트 상품 페이지의 후기 영역(#reviews) 또는, PDP가 없으면 같은 상품의 정확 검색 후기 페이지(비쿠팡: 무신사) */
-  function reviewUrlFor(item) {
-    if (!item) return null;
-    if (item.review_url) return item.review_url;
-    if (item.product_url) {
-      try {
-        const u = new URL(item.product_url);
-        u.hash = 'reviews';
-        return u.toString();
-      } catch (e) { return item.product_url + '#reviews'; }
-    }
-    const q = item.exact_search_query || '';
-    if (q) return marketplaceUrl('musinsa', q + ' 후기', null);
-    return null;
-  }
+  /* v21: 구매 버튼 3종 — AI 코디 이미지 기준 검색어(item.search_query)로 연결
+     순서: ① 쿠팡 비슷한 옷 찾기(기본·검정 강조 · 쿠팡 파트너스 AF8094267 · sponsored) → ② 무신사 검색 → ③ 29CM 검색 → '+ 담기'
+     단품 product_url 직접 링크·실제 후기 링크는 단품 오매칭 때문에 제거. */
   function buyRowHTML(item, lookId, slot) {
     const name = (item.brand || '') + ' ' + (item.model_name || '');
-    const url = productUrlFor(item);
-    const q = item.exact_search_query || '';
-    const btns = [];
-    if (url) {
-      const lbl = storeLabel(url);
-      btns.push({ href: url, label: lbl, aria: name + ' — ' + lbl + ' 상품 페이지', coupang: isCoupangHref(url) });
-    }
-    if (q) {
-      if (!url) {
-        btns.push({ href: marketplaceUrl('musinsa', q, null), label: '무신사 검색', aria: name + ' — 무신사 검색', coupang: false });
-      }
-      btns.push({ href: marketplaceUrl('coupang', q, null), label: '쿠팡 검색', aria: name + ' — 쿠팡 검색', coupang: true });
-    }
-    const rurl = reviewUrlFor(item);
-    if (rurl) {
-      btns.push({ href: rurl, label: '실제 후기 보기', aria: name + ' — 원사이트 실제 후기 보기', coupang: false, review: true });
-    }
-    /* 쿠팡 버튼은 product_url 자체가 쿠팡이어도 항상 맨 뒤로 — 나머지는 원래 순서 유지(판매처 → 실제 후기 보기 → + 담기) */
-    const ordered = btns.filter(function (b) { return !b.coupang; }).concat(btns.filter(function (b) { return b.coupang; }));
+    const q = item.search_query || item.exact_search_query || '';
     const bagOn = !!(lookId && slot && bagHas(lookId, slot));
     const bagBtn = (lookId && slot) ?
       '<button class="bag-add' + (bagOn ? ' is-added' : '') + '" type="button" data-bag-add="' + esc(slot) + '" aria-pressed="' + (bagOn ? 'true' : 'false') + '" aria-label="' + esc((bagOn ? '바구니에서 빼기 — ' : '바구니에 담기 — ') + name) + '">' + (bagOn ? '담김 ✓' : '+ 담기') + '</button>' : '';
     let html = '<div class="buy-row">';
-    ordered.forEach(function (b, i) {
-      if (b.coupang && bagBtn) html += bagBtn;
-      const cls = b.review ? 'buy-review' : (i === 0 ? 'buy buy-primary' : 'buy buy-search');
-      const rel = b.coupang ? 'noopener noreferrer sponsored' : 'noopener noreferrer';
-      html += '<a class="' + cls + '" href="' + esc(b.href) + '" target="_blank" rel="' + rel + '" aria-label="' + esc(b.aria) + '">' + esc(b.label) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
-    });
-    if (bagBtn && !ordered.some(function (b) { return b.coupang; })) html += bagBtn;
+    if (q) {
+      BUY_STORES.forEach(function (s, i) {
+        const cls = i === 0 ? 'buy buy-primary buy-coupang' : 'buy buy-search';
+        html += '<a class="' + cls + '" href="' + esc(marketplaceUrl(s.key, q, null)) + '" target="_blank" rel="' + s.rel + '" aria-label="' + esc(name + ' — ' + s.label) + '">' + esc(s.label) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+      });
+    }
+    html += bagBtn;
     html += '</div>';
     return html;
   }
@@ -1278,12 +1250,20 @@
   /* ─────────────────────────────────────────────
    * Phase 2: 내 코디 바구니 (localStorage yozm.bag.v1 · 서버 0 · 로그인 0)
    *  - 상품 행의 '+ 담기' / '담김 ✓' 토글로 담기
-   *  - 헤더의 '바구니 (N)' 버튼으로 열기 · 열 상점(기본 판매처/쿠팡) 선택 · 상점별 자동 그룹
-   *  - '다음 상품 열기': 아직 안 연 상품 하나를 새 탭으로 열고 ✓ 표시 (팝업 차단 회피)
+   *  - 헤더의 '바구니 (N)' 버튼으로 열기 · 열 상점(쿠팡 기본 · 무신사 · 29CM) 선택 · 선택한 상점 기준으로 그룹
+   *  - v21: 바구니 상품도 '쿠팡 비슷한 옷 찾기'(기본) → 무신사 검색 → 29CM 검색 3종으로 연결
+   *  - '다음 상품 열기': 아직 안 연 상품 하나를 선택한 상점 검색으로 새 탭에 열고 ✓ 표시 (팝업 차단 회피)
    * ───────────────────────────────────────────── */
   const BAG_KEY = 'yozm.bag.v1';
+  const BAG_STORES = {
+    coupang: { label: '쿠팡', linkLabel: '쿠팡 비슷한 옷 찾기', rel: 'noopener noreferrer sponsored' },
+    musinsa: { label: '무신사', linkLabel: '무신사 검색', rel: 'noopener noreferrer' },
+    '29cm': { label: '29CM', linkLabel: '29CM 검색', rel: 'noopener noreferrer' }
+  };
+  const BAG_STORE_ORDER = ['coupang', 'musinsa', '29cm'];
+  const BAG_NOTE = '각 상품은 AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다. 검색 결과에서 원하는 상품을 골라 판매처 장바구니·결제를 진행하세요.';
   let bagItems = [];
-  let bagPref = 'primary';
+  let bagPref = 'coupang';
   let bagOpen = false;
   let bagBackLookId = null;
   let toastTimer = null;
@@ -1313,13 +1293,13 @@
   function bagLoad() {
     try {
       const raw = localStorage.getItem(BAG_KEY);
-      if (!raw) { bagItems = []; bagPref = 'primary'; return; }
+      if (!raw) { bagItems = []; bagPref = 'coupang'; return; }
       const j = JSON.parse(raw);
-      bagPref = j && j.pref === 'coupang' ? 'coupang' : 'primary';
+      bagPref = j && BAG_STORES[j.pref] ? j.pref : 'coupang';
       const arr = j && Array.isArray(j.items) ? j.items : [];
       bagItems = arr.filter(function (x) { return x && typeof x.lookId === 'string' && typeof x.slot === 'string'; })
         .map(function (x) { return { lookId: x.lookId, slot: x.slot, opened: !!x.opened }; });
-    } catch (e) { bagItems = []; bagPref = 'primary'; }
+    } catch (e) { bagItems = []; bagPref = 'coupang'; }
   }
   function bagSave() {
     try { localStorage.setItem(BAG_KEY, JSON.stringify({ pref: bagPref, items: bagItems })); } catch (e) { /* ignore */ }
@@ -1332,17 +1312,15 @@
     const l = findLook(entry.lookId);
     const it = l && l.items ? l.items[entry.slot] : null;
     if (!l || !it) return null;
-    const purl = productUrlFor(it);
-    const primary = purl || marketplaceUrl('musinsa', it.exact_search_query || '', null);
-    const coupang = marketplaceUrl('coupang', it.exact_search_query || '', null);
-    const storeName = purl ? storeLabel(purl) : '무신사';
-    const prefUrl = bagPref === 'coupang' ? coupang : primary;
-    const prefStore = bagPref === 'coupang' ? '쿠팡' : storeName;
+    const q = it.search_query || it.exact_search_query || '';
+    const urls = {};
+    BAG_STORE_ORDER.forEach(function (k) { urls[k] = marketplaceUrl(k, q, null); });
+    const pref = BAG_STORES[bagPref] ? bagPref : 'coupang';
     return {
       key: bagKey(entry.lookId, entry.slot), entry: entry, look: l, slot: entry.slot,
       slotLabel: OPTIONAL_SLOT[entry.slot] || CORE_LABELS[entry.slot] || entry.slot,
-      item: it, primaryUrl: primary, coupangUrl: coupang, storeUrl: purl || null,
-      storeName: storeName, prefUrl: prefUrl, prefStore: prefStore,
+      item: it, query: q, urls: urls, prefKey: pref,
+      prefUrl: urls[pref], prefStore: BAG_STORES[pref].label,
       price: Number(it.est_price_krw) || 0
     };
   }
@@ -1385,9 +1363,11 @@
         return '<section class="bag-group" data-store="' + esc(g.name) + '">' +
           '<div class="bag-group-head"><h3>' + esc(g.name) + ' <em>(' + g.items.length + ')</em></h3><span>' + g.items.length + '개 · ' + esc(fmtKRW(gt)) + '</span></div>' +
           '<ul class="bag-list">' + g.items.map(function (x) {
-            const cLink = '<a class="buy ' + (bagPref === 'coupang' ? 'buy-primary' : 'buy-search') + '" href="' + esc(x.coupangUrl) + '" target="_blank" rel="noopener noreferrer sponsored" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — 쿠팡 검색') + '">쿠팡 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
-            const sLink = '<a class="buy ' + (bagPref === 'coupang' ? 'buy-search' : 'buy-primary') + '" href="' + esc(x.primaryUrl) + '" target="_blank" rel="noopener noreferrer" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — ' + x.storeName + ' 상품 페이지') + '">' + esc(x.storeName) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
-            const links = bagPref === 'coupang' ? (x.storeUrl ? sLink : '') + cLink : sLink + cLink;
+            const links = BAG_STORE_ORDER.map(function (k) {
+              const s = BAG_STORES[k];
+              const cls = 'buy ' + (k === x.prefKey ? 'buy-primary' : 'buy-search');
+              return '<a class="' + cls + '" href="' + esc(x.urls[k]) + '" target="_blank" rel="' + s.rel + '" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — ' + s.linkLabel) + '">' + esc(s.linkLabel) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+            }).join('');
             return '<li class="bag-item' + (x.entry.opened ? ' is-opened' : '') + '" data-bag-key="' + esc(x.key) + '" data-store="' + esc(x.prefStore) + '">' +
               '<div class="bag-item-main">' +
               '<p class="bag-item-brand">' + esc(x.look.title) + ' · ' + esc(x.slotLabel) + '</p>' +
@@ -1410,12 +1390,13 @@
       backBtn +
       '<p class="drawer-kicker">MY LOOK BAG · 내 코디 바구니</p>' +
       '<h2 class="drawer-title" id="bag-title">내 코디 바구니 <span class="bag-head-count">' + list.length + '개</span></h2>' +
-      '<p class="bag-note">각 상품은 판매처(무신사·29CM·쿠팡 등) 장바구니·결제창으로 이동해 결제합니다.</p>' +
+      '<p class="bag-note">' + esc(BAG_NOTE) + '</p>' +
       '<div class="bag-pref-row" role="group" aria-label="열 상점 선택">' +
       '<span class="bag-pref-label">열 상점</span>' +
-      '<button type="button" class="bag-pref-btn' + (bagPref === 'primary' ? ' is-active' : '') + '" data-bag-pref="primary" aria-pressed="' + (bagPref === 'primary') + '">기본 판매처</button>' +
-      '<button type="button" class="bag-pref-btn' + (bagPref === 'coupang' ? ' is-active' : '') + '" data-bag-pref="coupang" aria-pressed="' + (bagPref === 'coupang') + '">쿠팡</button>' +
-      '<span class="bag-pref-hint">그룹·열기 버튼이 선택한 상점 기준으로 바뀌어요</span>' +
+      BAG_STORE_ORDER.map(function (k) {
+        return '<button type="button" class="bag-pref-btn' + (bagPref === k ? ' is-active' : '') + '" data-bag-pref="' + k + '" aria-pressed="' + (bagPref === k) + '">' + esc(BAG_STORES[k].label) + '</button>';
+      }).join('') +
+      '<span class="bag-pref-hint">선택한 상점이 기본 버튼·그룹·다음 상품 이동에 적용돼요</span>' +
       '</div></div>' +
       '<p class="affiliate-inline bag-affiliate" id="bag-affiliate-notice" role="note">' + esc(COUPANG_DISCLOSURE) + '</p>' +
       '<div class="bag-body" id="bag-body">' + body + '</div>' +
@@ -1451,7 +1432,7 @@
         bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); return;
       }
       const pf = t.closest('[data-bag-pref]');
-      if (pf) { bagPref = pf.getAttribute('data-bag-pref') === 'coupang' ? 'coupang' : 'primary'; bagSave(); renderBag(); return; }
+      if (pf) { const v = pf.getAttribute('data-bag-pref'); if (BAG_STORES[v]) bagPref = v; bagSave(); renderBag(); return; }
       if (t.closest('#bag-next')) { openNextBagItem(); return; }
       if (t.closest('#bag-clear')) { bagItems = []; bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); return; }
       const lnk = t.closest ? t.closest('a[data-bag-open-key]') : null;
@@ -1801,14 +1782,13 @@
     closeDetail: closeDrawer,
     getOpenDetail: function () { return drawerId; },
     modelSpecShort: modelSpecShort,
-    reviewUrlFor: reviewUrlFor,
     /* Phase 2: 내 코디 바구니 */
     getBag: function () { return { pref: bagPref, items: bagItems.map(function (x) { return Object.assign({}, x); }) }; },
     getBagResolved: function () { return bagResolved().map(function (x) { return { key: x.key, store: x.prefStore, url: x.prefUrl, price: x.price, opened: !!x.entry.opened }; }); },
     addToBag: function (lookId, slot) { if (!bagHas(lookId, slot)) toggleBagItem(lookId, slot); },
     removeFromBag: function (lookId, slot) { if (bagHas(lookId, slot)) toggleBagItem(lookId, slot); },
     clearBag: function () { bagItems = []; bagSave(); updateBagBadge(); syncBagButtons(); renderBag(); },
-    setBagPref: function (p) { bagPref = p === 'coupang' ? 'coupang' : 'primary'; bagSave(); renderBag(); },
+    setBagPref: function (p) { bagPref = BAG_STORES[p] ? p : 'coupang'; bagSave(); renderBag(); },
     openBag: function () { openBag(); },
     closeBag: closeBag,
     isBagOpen: function () { return bagOpen; },
