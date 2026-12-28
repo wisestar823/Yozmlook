@@ -870,6 +870,8 @@ table.data td { color: var(--ink-2); }
 .collection-section h2 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 12px; }
 .collection-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
 .collection-grid .look-card { position: relative; }
+.collection-grid a.look-btn, .collection-grid a.look-btn:hover, .collection-grid a.look-btn:visited { text-decoration: none; color: inherit; }
+.collection-grid a.look-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
 .collection-note { margin-top: 22px; font-size: 11px; color: var(--muted); line-height: 1.7; }
 .collection-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .collection-more { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
