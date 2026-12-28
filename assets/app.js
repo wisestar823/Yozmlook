@@ -15,17 +15,19 @@
 
   /* ─────────────────────────────────────────────
    * 제휴(어필리에이트) 전환 슬롯
-   *  - 지금은 모든 버튼이 "일반 검색 링크"입니다. (가짜 제휴 코드·태그 0건)
-   *  - 승인 후: AFFILIATE_MAP[platform][검색어] = '발급받은 제휴 링크' 를 넣고
-   *    AFFILIATE_CONFIG.platforms[platform].on = true 로 바꾸면 해당 버튼만 자동 교체됩니다.
-   *  - 전체 스위치 AFFILIATE_CONFIG.enabled = true 도 함께 켜야 합니다.
+   *  - Phase 13(v20 · 2026-12-28): 쿠팡 파트너스(AF8094267) 연동 — '쿠팡 검색' 버튼은 쿠팡 파트너스 추적 링크로 이동합니다.
+   *  - 2024년 12월 개정 공정위 추천·보증심사 지침에 따라 상단 안내 바·룩 드로어·바구니 드로어의 상품 목록 바로 위에
+   *    대가성 문구를 표시합니다. (쿠팡 외 판매처 링크는 제휴 코드 없는 일반 링크)
+   *  - 그 외 제휴: AFFILIATE_MAP[platform][검색어] = '발급받은 제휴 링크' 를 넣고 platforms[platform].on = true 로 교체.
    * ───────────────────────────────────────────── */
+  const COUPANG_PARTNER_TAG = 'AF8094267';
+  const COUPANG_DISCLOSURE = '이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
   const AFFILIATE_CONFIG = {
-    enabled: false,
+    enabled: true,
     /* 정확 상품 딥링크(product_url) 제휴 래핑 스위치 — 승인 후 deepLink:true + AFFILIATE_MAP.deeplink[원본 URL] = '제휴 링크' */
     deepLink: false,
     platforms: {
-      coupang: { label: '쿠팡', on: false },
+      coupang: { label: '쿠팡', on: true },
       musinsa: { label: '무신사', on: false },
       '29cm': { label: '29CM', on: false },
       oliveyoung: { label: '올리브영', on: false },
@@ -62,9 +64,13 @@
     oliveyoung: '올리브영', mytheresa: 'Mytheresa', yoox: 'YOOX'
   };
 
-  /* 확인된 일반 검색 URL (제휴 코드·태그 없음) */
+  /* 확인된 검색 URL — 쿠팡은 쿠팡 파트너스(AF8094267) 추적 링크 (src·spec·addtag·ctag·lptag·pageType·pageValue·redirect) */
   const SEARCH_URL = {
-    coupang: function (q) { return 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q); },
+    coupang: function (q) {
+      const e = encodeURIComponent(q);
+      return 'https://www.coupang.com/np/search?q=' + e + '&src=1139000&spec=10799999&addtag=200&ctag=' + e +
+        '&lptag=' + COUPANG_PARTNER_TAG + '&pageType=SEARCH&pageValue=' + e + '&redirect=landing';
+    },
     musinsa: function (q) { return 'https://www.musinsa.com/search/goods?keyword=' + encodeURIComponent(q); },
     '29cm': function (q) { return 'https://www.29cm.co.kr/store/search?keyword=' + encodeURIComponent(q); },
     oliveyoung: function (q) { return 'https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query=' + encodeURIComponent(q); },
@@ -100,7 +106,10 @@
       return AFFILIATE_CONFIG.enabled && AFFILIATE_CONFIG.platforms[k].on;
     });
     if (!on.length) {
-      return '현재 모든 구매 링크는 제휴 수수료가 없는 일반 상품 링크·검색 링크입니다. 제휴 승인 시 제휴 링크로 교체하고 대가성 문구를 표시합니다.';
+      return '현재 모든 구매 링크는 제휴 수수료가 없는 일반 상품 링크·검색 링크입니다.';
+    }
+    if (on.indexOf('coupang') !== -1) {
+      return COUPANG_DISCLOSURE + ' 그 외 판매처 링크는 제휴 수수료가 없는 일반 상품 링크입니다.';
     }
     const names = on.map(function (k) { return AFFILIATE_CONFIG.platforms[k].label; }).join(' · ');
     return '일부 구매 링크(' + names + ')는 제휴 프로그램 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.';
@@ -729,7 +738,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=19'; /* Phase 12(291룩 · 10대 50컷 추가) 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=20'; /* Phase 13(v20 · 20·30대 100컷 추가) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -1075,6 +1084,7 @@
       '</section>' +
       '<section class="dsec" aria-label="상세 구성 스펙">' +
       '<div class="dsec-head"><h3>상세 구성 스펙</h3><span class="dsec-meta">기본 4종 + 선택 5종 · 예상가 · 확인일 기준(2026-12-26)</span></div>' +
+      '<p class="affiliate-inline" id="drawer-affiliate-notice" role="note">' + esc(COUPANG_DISCLOSURE) + '</p>' +
       '<div id="dyn-spec"></div>' +
       '<div class="opt-block">' +
       '<p class="spec-group">체크한 추가 아이템</p>' +
@@ -1161,7 +1171,8 @@
     ordered.forEach(function (b, i) {
       if (b.coupang && bagBtn) html += bagBtn;
       const cls = b.review ? 'buy-review' : (i === 0 ? 'buy buy-primary' : 'buy buy-search');
-      html += '<a class="' + cls + '" href="' + esc(b.href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(b.aria) + '">' + esc(b.label) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+      const rel = b.coupang ? 'noopener noreferrer sponsored' : 'noopener noreferrer';
+      html += '<a class="' + cls + '" href="' + esc(b.href) + '" target="_blank" rel="' + rel + '" aria-label="' + esc(b.aria) + '">' + esc(b.label) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
     });
     if (bagBtn && !ordered.some(function (b) { return b.coupang; })) html += bagBtn;
     html += '</div>';
@@ -1374,7 +1385,7 @@
         return '<section class="bag-group" data-store="' + esc(g.name) + '">' +
           '<div class="bag-group-head"><h3>' + esc(g.name) + ' <em>(' + g.items.length + ')</em></h3><span>' + g.items.length + '개 · ' + esc(fmtKRW(gt)) + '</span></div>' +
           '<ul class="bag-list">' + g.items.map(function (x) {
-            const cLink = '<a class="buy ' + (bagPref === 'coupang' ? 'buy-primary' : 'buy-search') + '" href="' + esc(x.coupangUrl) + '" target="_blank" rel="noopener noreferrer" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — 쿠팡 검색') + '">쿠팡 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
+            const cLink = '<a class="buy ' + (bagPref === 'coupang' ? 'buy-primary' : 'buy-search') + '" href="' + esc(x.coupangUrl) + '" target="_blank" rel="noopener noreferrer sponsored" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — 쿠팡 검색') + '">쿠팡 검색<span class="buy-arrow" aria-hidden="true">↗</span></a>';
             const sLink = '<a class="buy ' + (bagPref === 'coupang' ? 'buy-search' : 'buy-primary') + '" href="' + esc(x.primaryUrl) + '" target="_blank" rel="noopener noreferrer" data-bag-open-key="' + esc(x.key) + '" aria-label="' + esc((x.item.brand || '') + ' ' + (x.item.model_name || '') + ' — ' + x.storeName + ' 상품 페이지') + '">' + esc(x.storeName) + '<span class="buy-arrow" aria-hidden="true">↗</span></a>';
             const links = bagPref === 'coupang' ? (x.storeUrl ? sLink : '') + cLink : sLink + cLink;
             return '<li class="bag-item' + (x.entry.opened ? ' is-opened' : '') + '" data-bag-key="' + esc(x.key) + '" data-store="' + esc(x.prefStore) + '">' +
@@ -1406,6 +1417,7 @@
       '<button type="button" class="bag-pref-btn' + (bagPref === 'coupang' ? ' is-active' : '') + '" data-bag-pref="coupang" aria-pressed="' + (bagPref === 'coupang') + '">쿠팡</button>' +
       '<span class="bag-pref-hint">그룹·열기 버튼이 선택한 상점 기준으로 바뀌어요</span>' +
       '</div></div>' +
+      '<p class="affiliate-inline bag-affiliate" id="bag-affiliate-notice" role="note">' + esc(COUPANG_DISCLOSURE) + '</p>' +
       '<div class="bag-body" id="bag-body">' + body + '</div>' +
       '<div class="bag-foot">' +
       '<div class="bag-total"><span>예상 합계 <em>예상가 · 확인일 기준</em></span><strong id="bag-total-value">' + esc(fmtKRW(total)) + '</strong></div>' +
@@ -1763,6 +1775,8 @@
     getTrends: function () { return TRENDS; },
     AFFILIATE_CONFIG: AFFILIATE_CONFIG,
     AFFILIATE_MAP: AFFILIATE_MAP,
+    COUPANG_PARTNER_TAG: COUPANG_PARTNER_TAG,
+    COUPANG_DISCLOSURE: COUPANG_DISCLOSURE,
     marketplaceUrl: marketplaceUrl,
     productUrlFor: productUrlFor,
     affiliateNoticeText: affiliateNoticeText,

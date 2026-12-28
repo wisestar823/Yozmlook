@@ -594,6 +594,24 @@ table.data td { color: var(--ink-2); }
 .not-found p { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.7; }
 .not-found .cta-row { justify-content: center; }
 
+/* ───────── Phase 13: 쿠팡 파트너스 대가성 문구 (상단 안내 바 · 상품 목록 바로 위) ───────── */
+.affiliate-bar { background: #fbf6e9; border-bottom: 1px solid #e7d9b8; color: #4a3d22; }
+.affiliate-bar-inner { display: flex; align-items: center; justify-content: center; gap: 6px 14px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+.affiliate-bar-text { font-size: 12px; line-height: 1.45; font-weight: 600; letter-spacing: -.01em; word-break: keep-all; }
+.affiliate-bar-link {
+  flex: none; display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 13px;
+  border-radius: var(--r-pill); border: 1px solid #8a6a2c; background: #fff; color: #5b4414;
+  font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.affiliate-bar-link:hover { background: #5b4414; border-color: #5b4414; color: #fff; }
+.affiliate-bar-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.affiliate-inline {
+  margin: 0 0 10px; padding: 8px 11px; border: 1px solid #e7d9b8; border-radius: var(--r);
+  background: #fbf6e9; color: #4a3d22; font-size: 11.5px; line-height: 1.5; font-weight: 600; letter-spacing: -.01em; word-break: keep-all;
+}
+.bag-affiliate { margin: 0 28px 10px; }
+
 /* ───────── 반응형 ───────── */
 @media (max-width: 1180px) {
   .look-grid { gap: 22px 12px; }
@@ -634,6 +652,11 @@ table.data td { color: var(--ink-2); }
   .filter-count { display: none; }
 
   .gallery { padding-top: 10px; padding-bottom: 36px; }
+  .affiliate-bar-inner { flex-wrap: nowrap; align-items: center; gap: 8px; padding-top: 5px; padding-bottom: 5px; }
+  .affiliate-bar-text { flex: 1 1 auto; font-size: 10.5px; line-height: 1.38; }
+  .affiliate-bar-link { height: 26px; padding: 0 9px; font-size: 10px; }
+  .bag-affiliate { margin: 0 16px 8px; }
+  .affiliate-inline { font-size: 10.5px; padding: 7px 9px; }
   .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 8px; }
   .look-tag { top: 6px; right: 6px; font-size: 8.5px; padding: 2px 6px; }
   .look-cap { padding-top: 7px; }
