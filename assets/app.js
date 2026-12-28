@@ -663,6 +663,8 @@
   const AGE_KEYS = ['all', 'kids', '10', '20', '30', '40'];
   const AGE_FROM_GROUP = { '키즈': 'kids', '키즈(10대 이하)': 'kids', '10대': '10', '20대': '20', '30대': '30', '40대': '40', '40대+': '40' }; /* Phase 11: 40대 신규 그룹 → 40대+ 필터 키 40 */
   const AGE_NUM = { all: 30, kids: 8, '10': 15, '20': 20, '30': 30, '40': 40 };
+  /* v24: 검색창에 '20대 180'·'20대 180cm'·'키 180'처럼 연령·키를 공백으로 쳐도 해석 (문자열 검색으로 키즈가 섞이지 않게) */
+  const SEARCH_AGE_TOKEN = { '키즈': 'kids', '아동': 'kids', '아이': 'kids', '10대': '10', '20대': '20', '30대': '30', '40대': '40', '40대+': '40' };
   const FIT_LABEL = { fitted: '슬림 핏', regular: '스탠다드 핏', relaxed: '여유 핏', over: '오버핏', wide: '와이드 핏', slim: '슬림 핏' };
   const CONCEPT_LABEL = { daily: '데일리', minimal: '미니멀', business: '비즈니스', classic: '클래식', gf: '여친룩', bf: '남친룩' };
   const CONCEPT_KEYS = ['all', 'daily', 'minimal', 'business', 'classic', 'gf', 'bf'];
@@ -690,6 +692,7 @@
   let profile = defaultProfile();
   let conceptFilter = 'all';
   let keywordFilter = '';
+  let adultApplied = false; /* v24: 키>=150cm 성인 프로필을 적용(추천 보기·키 입력)한 뒤에는 명시적 '키즈' 선택 전까지 키즈 룩 금지 */
   let drawerId = null;
   let optionalPrefs = sanitizeOptional(null);
 
@@ -704,6 +707,15 @@
   const FAV_KEY = 'yozm.favs.v1';
   const STATS_KEY = 'yozm_click_stats';
   const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m';
+  /* v24(2026-12-29): 뒤로가기 히스토리(pushState/popstate) · 외부 링크 복귀 스냅샷
+   *  - 룩/바구니 드로어를 열 때마다 history.pushState 로 상태를 쌓아, 뒤로가기 = 드로어 닫기(이전 화면·메인 복귀).
+   *  - ?look=<id> 딥링크 직접 진입 시 메인 상태를 아래에 깔고 룩을 푸시 → 뒤로가기 = 요즘룩 메인.
+   *  - 외부 구매 링크(쿠팡·무신사·29CM) 클릭 직전 sessionStorage 에 복귀 스냅샷 저장 → 인앱 브라우저 왕복 후 복구. */
+  const RETURN_KEY = 'yozm.return.v1';
+  const RETURN_TTL = 30 * 60 * 1000;
+  let appInited = false;
+  let histBackPending = false;
+  let histBackTimer = null;
   let favIds = [];
   let favOnly = false;
   let weatherTemp = null;
@@ -938,7 +950,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=23'; /* v23(v12 100컷 491룩 · 찜·공유·날씨·SEO) 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=24'; /* v24(뒤로가기 히스토리·키즈 가드·'20대 180' 검색) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -961,8 +973,32 @@
     });
     return normSearch(parts.join(' '));
   }
+  function parseKeywordQuery() {
+    const parts = String(keywordFilter || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const out = { tokens: [], age: null, height: null };
+    for (let i = 0; i < parts.length; i++) {
+      const t = parts[i].replace(/[\u00b7\u2022,\/]+/g, '');
+      if (!t) continue;
+      const tk = t.replace(/\(.*?\)/g, ''); /* '10대(14세~)' → '10대' */
+      if (SEARCH_AGE_TOKEN[tk]) { out.age = SEARCH_AGE_TOKEN[tk]; continue; }
+      /* '20대180' 처럼 붙여 쓴 경우 */
+      const glued = /^(10|20|30|40)대(\+)?(\d{3})(?:cm|센티|센치)?$/.exec(tk);
+      if (glued && +glued[3] >= 140 && +glued[3] <= 200) { out.age = glued[1]; out.height = +glued[3]; continue; }
+      /* '키 180' 처럼 띄어 쓴 경우 */
+      if ((tk === '키' || tk === '신장') && i + 1 < parts.length) {
+        const nxt = parts[i + 1].replace(/[\u00b7\u2022,\/]+/g, '');
+        const mn = /^(\d{3})(?:cm|센티|센치)?$/.exec(nxt);
+        if (mn && +mn[1] >= 140 && +mn[1] <= 200) { out.height = +mn[1]; i++; continue; }
+      }
+      /* 키 토큰: '180' · '180cm' · '키180' (140~200cm) — 룩 데이터 문자열로는 찾지 않는다 */
+      const mh = /^(?:키|신장)?(\d{3})(?:cm|센티|센치)?$/.exec(tk);
+      if (mh && +mh[1] >= 140 && +mh[1] <= 200) { out.height = +mh[1]; continue; }
+      out.tokens.push(t);
+    }
+    return out;
+  }
   function keywordTokens() {
-    return String(keywordFilter || '').toLowerCase().split(/\s+/).map(function (t) { return t.replace(/[\u00b7\u2022,\/]+/g, ''); }).filter(Boolean);
+    return parseKeywordQuery().tokens;
   }
   function syncSearchUI() {
     const input = document.getElementById('look-search');
@@ -1027,11 +1063,20 @@
     return { gender: profile.g === 'u' ? 'all' : profile.g, age: profile.age, concept: conceptFilter };
   }
   function filteredLooks() {
-    const toks = keywordTokens();
+    const q = parseKeywordQuery();
+    const toks = q.tokens;
+    /* v24: 검색어에 연령 토큰('20대')이 있으면 그 연령으로 필터 (연령 필터와 다르면 결과 없음) */
+    let effAge = profile.age;
+    if (q.age) effAge = (profile.age === 'all' || profile.age === q.age) ? q.age : 'none';
+    /* v24 키즈 가드: 연령 필터(키즈 제외) 또는 성인 키(>=150cm) 프로필·나이/키 검색어가 있는 동안
+       키즈 룩은 절대 섞지 않는다 — '연령: 키즈'를 명시적으로 고른 경우에만 키즈 룩을 보여 준다 */
+    const searchAdult = (q.age && q.age !== 'kids') || (q.height != null && q.height >= 150);
+    const adultGuard = effAge !== 'kids' && (effAge !== 'all' || searchAdult || (adultApplied && Number(profile.h) >= 150));
     return LOOKS.filter(function (l) {
       if (favOnly && !isFav(l.id)) return false;
       if (profile.g !== 'u' && l.gender !== profile.g) return false;
-      if (profile.age !== 'all' && l.ageKey !== profile.age) return false;
+      if (l.ageKey === 'kids' && adultGuard) return false;
+      if (effAge !== 'all' && l.ageKey !== effAge) return false;
       if (conceptFilter !== 'all' && l.concepts.indexOf(conceptFilter) === -1) return false;
       if (toks.length) {
         const hay = l._hay || '';
@@ -1086,8 +1131,13 @@
     });
   }
 
-  function commitProfile(next) {
+  function commitProfile(next, opts) {
+    const prevH = profile.h;
     profile = sanitizeProfile(next);
+    /* v24 키즈 가드: '키즈'를 명시적으로 고르면 해제, 키가 바뀌어 150cm 이상 성인 프로필이 되거나
+       '추천 보기'로 성인 키 프로필을 적용하면 키즈 룩을 막는다 */
+    if (profile.age === 'kids') adultApplied = false;
+    else if (profile.h !== prevH || (opts && opts.apply)) adultApplied = Number(profile.h) >= 150;
     saveProfile();
     const root = document.getElementById('info-form');
     if (root) {
@@ -1144,10 +1194,15 @@
     const list = filteredLooks();
     if (!list.length) {
       /* Phase 12(v19): 10대 50컷 추가 — 모든 연령대가 실제 룩을 가지므로 공통 빈 상태 안내만 사용 */
+      const kwNow = String(keywordFilter || '').trim();
+      const qNow = parseKeywordQuery();
       const emptyMsg = favOnly && !favIds.length
         ? '아직 찜한 룩이 없어요.<br>카드 왼쪽 위 <strong>♡</strong> 를 누르면 여기에 모여요.'
         : (favOnly ? '찜한 룩 중 조건에 맞는 룩이 없어요.<br>찜 필터를 끄거나 검색어·필터를 바꿔 보세요.'
-          : '조건에 맞는 룩이 없어요.<br>검색어나 성별 · 연령 · 컨셉 필터를 바꿔 보세요.');
+          : (qNow.age && profile.age !== 'all' && profile.age !== qNow.age
+            ? '검색어의 연령(' + esc(AGE_LABEL[qNow.age]) + ')과 지금 연령 필터(' + esc(AGE_LABEL[profile.age]) + ')가 서로 달라요.<br>연령 필터를 ‘전체’로 바꾸거나 검색어를 지워 보세요.'
+            : (kwNow ? '‘' + esc(kwNow) + '’에 맞는 룩이 없어요.<br>검색어를 바꾸거나 성별 · 연령 · 컨셉 필터를 조정해 보세요.'
+              : '조건에 맞는 룩이 없어요.<br>검색어나 성별 · 연령 · 컨셉 필터를 바꿔 보세요.')));
       grid.innerHTML = '<p class="look-empty" role="status">' + emptyMsg + '</p>';
     } else {
       grid.innerHTML = list.map(function (l) {
@@ -1627,6 +1682,8 @@
       if (t.closest('.bag-close')) { closeBag(); return; }
       if (t.closest('[data-bag-back-look]')) {
         const backId = bagBackLookId;
+        const histSt = histGet();
+        if (histSt && histSt.yozm === 'bag' && histSt.fromLook && findLook(histSt.fromLook)) { histBackToPrev(); return; }
         bagBackLookId = null;
         closeBag();
         if (backId) setTimeout(function () { openDrawer(backId); }, 240);
@@ -1654,6 +1711,7 @@
   function openNextBagItem() {
     const next = bagResolved().filter(function (x) { return !x.entry.opened; })[0];
     if (!next) return;
+    saveReturnState(); /* v24: 외부 상점으로 떠나기 직전 복귀 스냅샷 */
     try { window.open(next.prefUrl, '_blank', 'noopener,noreferrer'); } catch (e) { /* ignore */ }
     next.entry.opened = true;
     bagSave();
@@ -1672,12 +1730,13 @@
       hideToast();
     }
   }
-  function openBag(fromLookId) {
+  /* ── v24: UI 열기/닫기 (히스토리 무변경) ─────────────────────────── */
+  function uiOpenBag(fromLookId) {
     const d = document.getElementById('bag-drawer');
     const bd = document.getElementById('bag-backdrop');
     if (!d || !bd) return;
     const currentLook = (typeof fromLookId === 'string' && findLook(fromLookId)) ? fromLookId : drawerId;
-    if (drawerId) closeDrawer();
+    if (drawerId) uiCloseDrawer();
     bagBackLookId = currentLook || null;
     hideToast();
     bagOpen = true;
@@ -1690,25 +1749,28 @@
     const cb = d.querySelector('.bag-close');
     if (cb) cb.focus();
   }
-  function closeBag() {
+  function uiCloseBag() {
     const d = document.getElementById('bag-drawer');
     const bd = document.getElementById('bag-backdrop');
-    if (!d || d.hidden) return;
+    if (!d || d.hidden) { bagOpen = false; bagBackLookId = null; return; }
     bagOpen = false;
     bagBackLookId = null;
     d.classList.remove('is-open');
     if (bd) bd.classList.remove('is-open');
-    document.body.classList.remove('drawer-open');
-    setTimeout(function () { d.hidden = true; d.innerHTML = ''; if (bd) bd.hidden = true; }, 220);
+    if (!drawerId) document.body.classList.remove('drawer-open');
+    setTimeout(function () {
+      if (bagOpen) return; /* 그 사이 다시 열렸으면 유지 */
+      d.hidden = true; d.innerHTML = '';
+      if (bd) bd.hidden = true;
+    }, 220);
   }
-
-  function openDrawer(id) {
+  function uiOpenDrawer(id) {
     const l = findLook(id);
     if (!l) return;
     const drawer = document.getElementById('drawer');
     const bd = document.getElementById('drawer-backdrop');
     if (!drawer || !bd) return;
-    if (bagOpen) closeBag();
+    if (bagOpen) uiCloseBag();
     drawerId = id;
     drawer.innerHTML = drawerShell(l);
     drawer.hidden = false;
@@ -1723,31 +1785,222 @@
     bindDrawer(drawer);
     const closeBtn = drawer.querySelector('.drawer-close');
     if (closeBtn) closeBtn.focus();
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set('look', id);
-      history.replaceState(null, '', u.pathname + u.search);
-    } catch (err) { /* ignore */ }
   }
-
-  function closeDrawer() {
+  function uiCloseDrawer() {
     const drawer = document.getElementById('drawer');
     const bd = document.getElementById('drawer-backdrop');
-    if (!drawer || drawer.hidden) return;
+    if (!drawer || drawer.hidden) { drawerId = null; return; }
     drawer.classList.remove('is-open');
     if (bd) bd.classList.remove('is-open');
-    document.body.classList.remove('drawer-open');
+    if (!bagOpen) document.body.classList.remove('drawer-open');
     drawerId = null;
     setTimeout(function () {
+      if (drawerId) return; /* 그 사이 다시 열렸으면 유지 */
       drawer.hidden = true;
       drawer.innerHTML = '';
       if (bd) bd.hidden = true;
     }, 220);
+  }
+
+  /* ── v24: 브라우저 히스토리 상태 (home · look · bag) ─────────────── */
+  function histGet() {
+    try { return history.state; } catch (e) { return null; }
+  }
+  function histUrlWithoutLook() {
     try {
       const u = new URL(location.href);
       u.searchParams.delete('look');
-      history.replaceState(null, '', u.pathname + u.search);
-    } catch (err) { /* ignore */ }
+      return u.pathname + u.search;
+    } catch (e) { return location.pathname + location.search; }
+  }
+  function histUrlForLook(id) {
+    try {
+      const u = new URL(location.href);
+      if (id) u.searchParams.set('look', id); else u.searchParams.delete('look');
+      return u.pathname + u.search;
+    } catch (e) { return location.pathname + location.search; }
+  }
+  function histReplace(state, url) {
+    try {
+      history.replaceState(state, '', url == null ? (location.pathname + location.search) : url);
+    } catch (e) { /* ignore */ }
+  }
+  function histPush(state, url) {
+    try {
+      history.pushState(state, '', url == null ? (location.pathname + location.search) : url);
+    } catch (e) { /* ignore */ }
+  }
+  function histBackToPrev() {
+    if (histBackPending) return;
+    histBackPending = true;
+    try { history.back(); } catch (e) { histBackPending = false; return; }
+    clearTimeout(histBackTimer);
+    histBackTimer = setTimeout(function () {
+      if (!histBackPending) return;
+      histBackPending = false;
+      applyHistoryState(histGet()); /* history.back() 이 popstate 를 일으키지 않은 경우 안전 복구 */
+    }, 600);
+  }
+  function applyHistoryState(st) {
+    const hasLook = !!(st && st.yozm === 'look' && findLook(st.id));
+    if (hasLook) {
+      if (bagOpen) uiCloseBag();
+      const dr = document.getElementById('drawer');
+      if (drawerId !== st.id || !dr || dr.hidden) uiOpenDrawer(st.id);
+      return;
+    }
+    if (st && st.yozm === 'bag' && (!st.fromLook || findLook(st.fromLook))) {
+      if (drawerId) uiCloseDrawer();
+      if (!bagOpen) uiOpenBag(st.fromLook || undefined);
+      return;
+    }
+    /* 메인(home) 또는 알 수 없는 상태 → 모든 오버레이를 닫고 메인으로 */
+    if (drawerId) uiCloseDrawer();
+    if (bagOpen) uiCloseBag();
+    if (!st || st.yozm !== 'home') histReplace({ yozm: 'home' }, histUrlWithoutLook());
+  }
+
+  /* ── v24: 외부 링크 복귀 스냅샷 (sessionStorage) ─────────────────── */
+  function saveReturnState() {
+    try {
+      sessionStorage.setItem(RETURN_KEY, JSON.stringify({
+        lookId: drawerId || bagBackLookId || null,
+        bagOpen: !!bagOpen,
+        scrollY: Math.round(window.scrollY || window.pageYOffset || 0),
+        t: Date.now()
+      }));
+    } catch (e) { /* ignore */ }
+  }
+  function readReturnState() {
+    try {
+      const raw = sessionStorage.getItem(RETURN_KEY);
+      if (!raw) return null;
+      const st = JSON.parse(raw);
+      if (!st || typeof st !== 'object') return null;
+      if (st.t && (Date.now() - st.t) > RETURN_TTL) return null;
+      return {
+        lookId: (typeof st.lookId === 'string' && findLook(st.lookId)) ? st.lookId : null,
+        bagOpen: !!st.bagOpen,
+        scrollY: Math.max(0, Number(st.scrollY) || 0)
+      };
+    } catch (e) { return null; }
+  }
+  function clearReturnState() {
+    try { sessionStorage.removeItem(RETURN_KEY); } catch (e) { /* ignore */ }
+  }
+
+  /* ── v24: 공개 동작 — 열 때 pushState, 닫기(×·배경·ESC)는 history.back() ── */
+  function openBag(fromLookId) {
+    const d = document.getElementById('bag-drawer');
+    const bd = document.getElementById('bag-backdrop');
+    if (!d || !bd || bagOpen) return;
+    const valid = (typeof fromLookId === 'string' && findLook(fromLookId)) ? fromLookId : null;
+    const fromLook = valid || (drawerId && findLook(drawerId) ? drawerId : null);
+    const st = histGet();
+    if (!(st && st.yozm === 'bag')) {
+      histPush({ yozm: 'bag', fromLook: fromLook || null },
+        fromLook ? histUrlForLook(fromLook) : histUrlWithoutLook());
+    }
+    uiOpenBag(fromLook || undefined);
+  }
+  function closeBag() {
+    if (!bagOpen) return;
+    clearReturnState();
+    const st = histGet();
+    if (st && st.yozm === 'bag') { histBackToPrev(); return; }
+    uiCloseBag();
+    histReplace({ yozm: 'home' }, histUrlWithoutLook());
+  }
+  function openDrawer(id) {
+    if (!findLook(id)) return;
+    const drawerEl = document.getElementById('drawer');
+    const bdEl = document.getElementById('drawer-backdrop');
+    if (!drawerEl || !bdEl) return;
+    const st = histGet();
+    if (st && st.yozm === 'look') {
+      if (st.id === id && drawerId === id && !bagOpen) return; /* 같은 룩 재호출 */
+      /* 이미 룩 히스토리 위에서 다른 룩으로 전환(예: 연속 openDetail) → 항목 교체 */
+      histReplace({ yozm: 'look', id: id }, histUrlForLook(id));
+    } else if (st && st.yozm === 'bag') {
+      histReplace({ yozm: 'look', id: id }, histUrlForLook(id));
+    } else {
+      histPush({ yozm: 'look', id: id }, histUrlForLook(id));
+    }
+    uiOpenDrawer(id);
+  }
+  function closeDrawer() {
+    if (!drawerId) return;
+    clearReturnState();
+    const st = histGet();
+    if (st && st.yozm === 'look') { histBackToPrev(); return; }
+    uiCloseDrawer();
+    histReplace({ yozm: 'home' }, histUrlWithoutLook());
+  }
+
+  /* ── v24: 첫 진입 상태 정리 (딥링크 보호 · 복귀 스냅샷 복구) ──────── */
+  function initHistoryState(params) {
+    const lookParam = params.get('look');
+    const lookValid = (lookParam && findLook(lookParam)) ? lookParam : null;
+    const cur = histGet();
+    const curYozm = cur && typeof cur === 'object' ? cur.yozm : null;
+
+    if (lookValid) {
+      if (curYozm === 'look' && cur.id === lookValid) {
+        /* 같은 룩 항목 새로고침 — 아래에 이미 메인 항목이 있으므로 그대로 복원 */
+        uiOpenDrawer(lookValid);
+      } else if (curYozm === 'bag' && cur.fromLook === lookValid) {
+        /* 룩 위에 바구니가 떠 있던 상태로 새로고침 — 스택(아래 룩 · 위 바구니) 유지 */
+        uiOpenDrawer(lookValid);
+        uiOpenBag(lookValid);
+      } else if (curYozm === 'bag') {
+        histReplace({ yozm: 'look', id: lookValid }, histUrlForLook(lookValid));
+        uiOpenDrawer(lookValid);
+      } else {
+        /* 딥링크 직접 진입 — 메인 상태를 아래에 깔고 룩 상태를 푸시 → 뒤로가기 = 요즘룩 메인 */
+        histReplace({ yozm: 'home' }, histUrlWithoutLook());
+        histPush({ yozm: 'look', id: lookValid }, histUrlForLook(lookValid));
+        uiOpenDrawer(lookValid);
+      }
+    } else if (curYozm === 'bag' && (!cur.fromLook || findLook(cur.fromLook))) {
+      /* 바구니 상태 새로고침 */
+      uiOpenBag(cur.fromLook || undefined);
+    } else if (curYozm === 'look' && findLook(cur.id)) {
+      /* URL 에 look 이 없는데 상태가 룩인 경우 복원 */
+      histReplace({ yozm: 'look', id: cur.id }, histUrlForLook(cur.id));
+      uiOpenDrawer(cur.id);
+    } else {
+      /* 메인 상태 보장 (잘못된 ?look= 값은 주소에서 제거) */
+      histReplace({ yozm: 'home' }, lookParam ? histUrlWithoutLook() : null);
+    }
+
+    /* 외부 링크(쿠팡·무신사·29CM) 왕복 후 돌아온 경우: sessionStorage 스냅샷 복구 */
+    const saved = readReturnState();
+    if (saved) {
+      clearReturnState();
+      const stNow = histGet() || {};
+      const bagShown = stNow.yozm === 'bag';
+      let openLookId = stNow.yozm === 'look' ? stNow.id : (bagShown ? (stNow.fromLook || null) : null);
+      if (!openLookId && saved.lookId && findLook(saved.lookId)) {
+        histPush({ yozm: 'look', id: saved.lookId }, histUrlForLook(saved.lookId));
+        uiOpenDrawer(saved.lookId);
+        openLookId = saved.lookId;
+      }
+      const stAfterLook = histGet() || {};
+      if (saved.bagOpen && stAfterLook.yozm !== 'bag') {
+        if (openLookId) {
+          histPush({ yozm: 'bag', fromLook: openLookId }, histUrlForLook(openLookId));
+          uiOpenBag(openLookId);
+        } else {
+          histPush({ yozm: 'bag', fromLook: null }, histUrlWithoutLook());
+          uiOpenBag();
+        }
+      }
+      if (saved.scrollY) {
+        const sy = saved.scrollY;
+        setTimeout(function () { try { window.scrollTo(0, sy); } catch (e) { /* ignore */ } }, 0);
+      }
+    }
+    appInited = true;
   }
 
   function bindDrawer(drawer) {
@@ -1830,11 +2083,11 @@
         t = setTimeout(function () { commitProfile(readProfileFrom(info)); }, 180);
       });
       info.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter') { ev.preventDefault(); commitProfile(readProfileFrom(info)); }
+        if (ev.key === 'Enter') { ev.preventDefault(); commitProfile(readProfileFrom(info), { apply: true }); }
       });
       info.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        commitProfile(readProfileFrom(info));
+        commitProfile(readProfileFrom(info), { apply: true });
         const lb = document.getElementById('lookbook');
         if (lb) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -1844,7 +2097,7 @@
     if (apply) {
       apply.addEventListener('click', function () {
         const root = document.getElementById('info-form');
-        if (root) commitProfile(readProfileFrom(root));
+        if (root) commitProfile(readProfileFrom(root), { apply: true });
       });
     }
 
@@ -1874,6 +2127,28 @@
       else if (href.indexOf('musinsa.com') !== -1) recordClick('musinsa');
       else if (href.indexOf('29cm.co.kr') !== -1) recordClick('29cm');
     }, true);
+
+    /* v24: 뒤로가기(popstate) — 바구니 → 룩 → 메인 순서로 복귀 */
+    window.addEventListener('popstate', function () {
+      histBackPending = false;
+      clearTimeout(histBackTimer);
+      const st = histGet();
+      applyHistoryState(st);
+      if (!st || !st.yozm || st.yozm === 'home') clearReturnState();
+    });
+    /* v24: 외부 구매 링크(쿠팡·무신사·29CM 등) 클릭 직전 복귀 스냅샷 저장 (인앱 브라우저 왕복 대비) */
+    document.addEventListener('click', function (ev) {
+      const a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = String(a.getAttribute('href') || '');
+      if (!/^https?:\/\//i.test(href)) return;
+      if (href.indexOf(location.origin + '/') === 0) return;
+      saveReturnState();
+    }, true);
+    /* v24: bfcache 복원처럼 페이지가 살아 돌아온 경우에는 UI 가 그대로이므로 스냅샷 정리 */
+    window.addEventListener('pageshow', function (ev) {
+      if (ev.persisted && appInited) clearReturnState();
+    });
 
     /* 갤러리 카드 클릭 → 상세 드로어 (찜 버튼은 드로어를 열지 않음) */
     const grid = document.getElementById('look-grid');
@@ -1953,8 +2228,7 @@
     loadWeather();
     const notice = document.getElementById('affiliate-notice-foot');
     if (notice) notice.textContent = affiliateNoticeText();
-    const look = params.get('look');
-    if (look && findLook(look)) openDrawer(look);
+    initHistoryState(params);
     if (location.hash === '#info' || location.hash === '#size') {
       const bar = document.getElementById('info');
       const hInput = document.querySelector('#info-form [data-pf="h"]');
@@ -2003,6 +2277,8 @@
     setFilter: setFilter,
     getKeyword: function () { return keywordFilter; },
     setKeyword: setKeyword,
+    parseKeywordQuery: parseKeywordQuery,
+    isAdultGuard: function () { return !!adultApplied; },
     getOptionalPrefs: function () { return Object.assign({}, optionalPrefs); },
     setOptional: function (k, on) { if (OPTIONAL_KEYS.indexOf(k) !== -1) { optionalPrefs[k] = !!on; saveOptional(); } },
     sizesForLook: sizesForLook,
