@@ -88,6 +88,8 @@ ul, ol { margin: 0; padding: 0; }
 
 /* ───────── 인라인 내 정보 바 (항상 표시 · 슬림) ───────── */
 .info-bar { background: #fff; border-bottom: 1px solid var(--line); }
+/* v27: 모바일 전용 접힘 토글 바 (데스크톱에서는 숨김) */
+.info-toggle { display: none; }
 .info-form {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
   padding-top: 8px; padding-bottom: 8px; min-height: 46px;
@@ -218,6 +220,8 @@ ul, ol { margin: 0; padding: 0; }
   background: #fff; white-space: nowrap;
 }
 .look-tags li.look-tags-more { border-color: transparent; background: var(--surface); color: var(--muted-2); }
+/* v27: 모바일 전용 +N 칩(.ltm-mob)은 데스크톱에서 숨김 — 데스크톱은 3개 + (+N), 모바일은 2개 + (+N) 1줄 */
+.look-tags li.ltm-mob { display: none; }
 .drawer-tags { margin-top: 8px; gap: 5px; }
 .drawer-tags li {
   font-size: 10.5px; line-height: 1.3; font-weight: 600; padding: 3px 9px;
@@ -246,8 +250,11 @@ body.drawer-open { overflow: hidden; }
   overflow: hidden;
 }
 .drawer.is-open .drawer-panel { transform: translateX(0); opacity: 1; }
+/* v27: 닫기 버튼은 상단 바(.drawer-topbar) 안에 — 데스크톱은 패널 우상단에 절대 배치, 모바일은 내용 위에 겹치는 sticky 바 */
+.drawer-topbar { position: absolute; top: 12px; right: 12px; z-index: 4; }
+.drawer-topbar-label { display: none; }
 .drawer-close {
-  position: absolute; top: 12px; right: 12px; z-index: 4;
+  position: static;
   width: 36px; height: 36px; border-radius: var(--r-pill);
   border: 1px solid var(--line); background: rgba(255, 255, 255, .94);
   color: var(--ink); display: grid; place-items: center; cursor: pointer;
@@ -621,13 +628,29 @@ table.data td { color: var(--ink-2); }
 }
 
 @media (max-width: 760px) {
-  .header-inner { height: 48px; gap: 8px; }
+  .header-inner { height: 44px; gap: 8px; }
   .brand-word { font-size: 14px; letter-spacing: .1em; }
   .brand-ko { display: none; }
   .site-nav { gap: 10px; }
   .site-nav a { font-size: 10px; letter-spacing: .08em; padding: 4px 0; }
   .size-pill { height: 28px; padding: 0 8px; font-size: 10.5px; white-space: nowrap; }
 
+  /* v27: 내 정보 바 기본 접힘 — 36px 토글 바(현재 조건 요약 1줄) · 탭하면 기존 폼 펼침 */
+  .info-bar { display: flex; flex-direction: column; }
+  .info-toggle {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 12px;
+    border: 0; background: #fff; color: var(--ink); font-size: 11.5px; text-align: left; cursor: pointer;
+  }
+  .info-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .info-toggle-k {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .02em;
+    padding-bottom: 1px; border-bottom: 1px solid var(--ink);
+  }
+  .info-toggle-sum { flex: 1 1 auto; min-width: 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .info-toggle-caret { flex: none; font-size: 10px; color: var(--muted); transition: transform .18s var(--ease); }
+  .info-bar.is-open .info-toggle-caret { transform: rotate(180deg); }
+  .info-bar:not(.is-open) .info-form { display: none; }
+  .info-bar.is-open .info-toggle { border-bottom: 1px solid var(--line); }
   .info-form { gap: 5px 8px; padding-top: 6px; padding-bottom: 6px; min-height: 40px; }
   .info-field { gap: 4px; font-size: 11.5px; }
   .info-label { font-size: 10.5px; }
@@ -638,23 +661,29 @@ table.data td { color: var(--ink-2); }
   .info-apply { height: 28px; padding: 0 12px; font-size: 11.5px; }
   .num-wrap i { font-size: 10.5px; }
 
-  .filter-inner { height: auto; min-height: 38px; gap: 6px; padding-top: 6px; padding-bottom: 6px; flex-wrap: wrap; }
-  .search-box { flex: 1 1 100%; width: 100%; height: 30px; }
+  /* v27: 필터 바 2행 그리드 — [검색 | ♥ 찜] / [컨셉 칩 가로 스크롤] */
+  .filter-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "search fav" "concept concept";
+    align-items: center; gap: 6px; height: auto; min-height: 0; padding-top: 6px; padding-bottom: 6px;
+  }
+  .search-box { grid-area: search; flex: none; width: 100%; height: 30px; }
   .search-icon { left: 10px; }
   .search-input { padding: 0 28px 0 30px; font-size: 11.5px; }
-  .fgroups { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: 5px; }
+  .fgroups { grid-area: concept; flex-direction: row; align-items: center; gap: 0; min-width: 0; }
   .fgroup { gap: 5px; width: 100%; }
   .fgroup + .fgroup { padding-left: 0; border-left: 0; }
   .fgroup-label { width: 30px; font-size: 10px; letter-spacing: .04em; }
   .pills { gap: 4px; }
   .fgroup .pills { flex: 1 1 auto; min-width: 0; }
+  .filter-inner .fgroup-fav { grid-area: fav; width: auto; }
+  .filter-inner .fgroup-fav .fgroup-label { display: none; }
   .pill { height: 26px; padding: 0 9px; font-size: 11px; }
   .filter-count { display: none; }
 
-  .gallery { padding-top: 10px; padding-bottom: 36px; }
-  .affiliate-bar-inner { flex-wrap: nowrap; align-items: center; gap: 8px; padding-top: 5px; padding-bottom: 5px; }
-  .affiliate-bar-text { flex: 1 1 auto; font-size: 10.5px; line-height: 1.38; }
-  .affiliate-bar-link { height: 26px; padding: 0 9px; font-size: 10px; }
+  .gallery { padding-top: 8px; padding-bottom: 36px; }
+  .affiliate-bar-inner { flex-wrap: nowrap; align-items: center; gap: 8px; padding-top: 3px; padding-bottom: 3px; }
+  .affiliate-bar-text { flex: 1 1 auto; font-size: 9.5px; line-height: 1.3; }
+  .affiliate-bar-link { height: 22px; padding: 0 8px; font-size: 9.5px; }
   .bag-affiliate { margin: 0 16px 8px; }
   .affiliate-inline { font-size: 10.5px; padding: 7px 9px; }
   .search-notice { font-size: 10.5px; padding: 6px 9px; margin-bottom: 10px; }
@@ -665,6 +694,13 @@ table.data td { color: var(--ink-2); }
   .look-sub { font-size: 11px; }
   .look-size { font-size: 10px; }
   .look-tags li { font-size: 8.5px; padding: 1px 5px; }
+  /* v27: 카드 태그 1줄 고정 — 핵심 2개 + (+N) · 넘치면 말줄임 */
+  .look-tags { flex-wrap: nowrap; overflow: hidden; gap: 3px; }
+  .look-tags li { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .look-tags li.look-tags-more { flex: none; }
+  .look-tags li.ltm-desk { display: none; }
+  .look-tags li.ltm-mob { display: block; }
+  .look-tags li:nth-child(3):not(.look-tags-more) { display: none; }
   .toast { bottom: 88px; }
 
   /* 바구니 드로어 (모바일) */
@@ -677,12 +713,19 @@ table.data td { color: var(--ink-2); }
   .bag-item { gap: 8px; }
   .bag-total strong { font-size: 18px; }
 
-  /* 드로어: 모바일 풀스크린 시트 — 사진+제목 상단 2열, 스펙 이어서 */
-  .drawer-panel { width: 100vw; }
-  .drawer-close { position: fixed; top: 10px; right: 10px; width: 34px; height: 34px; }
+  /* 드로어: 모바일 풀스크린 시트 — 사진+제목 상단 2열, 스펙 이어서
+     v27: 닫기 ×를 상단 바(.drawer-topbar)로 분리 — 스크롤 내용(선택 0/5종 등) 위에 겹치지 않음 */
+  .drawer-panel { width: 100vw; display: flex; flex-direction: column; }
+  .drawer-topbar {
+    position: static; flex: none; display: flex; align-items: center; gap: 8px;
+    height: 46px; padding: 0 8px 0 14px; background: #fff; border-bottom: 1px solid var(--line);
+  }
+  .drawer-topbar-label { display: block; flex: 1 1 auto; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+  .drawer-close { width: 36px; height: 36px; margin-left: auto; }
+  .bag-panel > .bag-head, .bag-panel > .bag-affiliate, .bag-panel > .bag-foot { flex: none; }
   .drawer-grid {
     display: grid; grid-template-columns: 126px minmax(0, 1fr);
-    gap: 0 14px; height: 100%; overflow-y: auto; overflow-x: hidden; padding: 14px 14px 24px;
+    gap: 0 14px; flex: 1 1 auto; min-height: 0; height: auto; overflow-y: auto; overflow-x: hidden; padding: 14px 14px 24px;
     align-content: start; align-items: start;
   }
   .drawer-media { padding: 0; border: 0; overflow: visible; grid-column: 1; grid-row: 1; }
@@ -690,7 +733,7 @@ table.data td { color: var(--ink-2); }
   .drawer-note { display: none; }
   .dm-note { display: block; margin-top: 6px; font-size: 10px; color: var(--muted); line-height: 1.5; }
   .drawer-main { display: contents; }
-  .drawer-head { grid-column: 2; grid-row: 1; padding-top: 2px; padding-right: 28px; }
+  .drawer-head { grid-column: 2; grid-row: 1; padding-top: 2px; padding-right: 0; }
   .drawer-title { font-size: 19px; }
   .drawer-sub { font-size: 12px; }
   .drawer-kicker { font-size: 9.5px; margin-bottom: 4px; }
@@ -881,8 +924,9 @@ table.data td { color: var(--ink-2); }
 
 @media (max-width: 760px) {
   .fav-btn { top: 6px; left: 6px; width: 28px; height: 28px; font-size: 14px; }
-  .weather-inner { min-height: 34px; }
-  .weather-btn { height: 26px; padding: 0 10px; font-size: 11px; }
+  /* v27: 기온 배너 한 줄 슬림 */
+  .weather-inner { min-height: 28px; padding-top: 2px; padding-bottom: 2px; }
+  .weather-btn { height: 24px; padding: 0 10px; font-size: 10.5px; }
   .drawer-actions { margin-top: 8px; }
   .drawer-fav, .drawer-share { height: 28px; padding: 0 10px; font-size: 11px; }
   .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 8px; }

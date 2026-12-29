@@ -93,11 +93,11 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scr
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg?v=26" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=26">
-<script src="/assets/config.js?v=26" defer></script>
-<script src="/assets/app.js?v=26" defer></script>
-<script src="/assets/counter.js?v=26" defer></script>{extra_scripts}{ld}
+<link rel="icon" href="/favicon.svg?v=27" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=27">
+<script src="/assets/config.js?v=27" defer></script>
+<script src="/assets/app.js?v=27" defer></script>
+<script src="/assets/counter.js?v=27" defer></script>{extra_scripts}{ld}
 </head>
 <body>
 {header(active)}
@@ -489,7 +489,7 @@ inquiry_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"비공
 page("inquiry",
      "비공개 문의게시판 — 제휴·협업 · 사이즈·코디 문의 · 오류 제보 | 요즘룩 (YOZM LOOK)",
      "요즘룩(YOZM LOOK) 비공개 문의게시판. 글번호와 비밀번호로 본인만 원문과 답변을 확인하는 비공개 문의 접수. 이메일 주소는 받지 않습니다.",
-     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=26" defer></script>')
+     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=27" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 4-3. 문의게시판 관리자 (/inquiry/admin/, noindex, 메뉴 비노출)
@@ -520,7 +520,7 @@ inquiry_admin_body = '''<div class="wrap page-head">
 page("inquiry/admin",
      "문의게시판 관리자 | 요즘룩 (YOZM LOOK)",
      "요즘룩 문의게시판 관리자 페이지입니다.",
-     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=26" defer></script>')
+     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=27" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 5. 404

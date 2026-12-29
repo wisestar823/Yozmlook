@@ -938,7 +938,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=26'; /* v26(쿠팡 단일 버튼·캐시 갱신) */
+    if (l.image.indexOf('?') === -1) l.image += '?v=27'; /* v27(모바일 UX 개선·캐시 갱신) */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -1093,6 +1093,35 @@
     const w = root.querySelector('[data-pf="w"]'); if (w) w.value = profile.w;
     const f = root.querySelector('[data-pf="f"]'); if (f) f.value = profile.f;
     updateMySizeLine();
+    syncInfoSummary();
+  }
+  /* v27: 모바일 기본 접힘 내 정보 바 — 토글 바에 현재 조건을 1줄로 요약 */
+  function infoSummaryText() {
+    const parts = [];
+    const gLabel = GENDER_LABEL[profile.g] || '전체';
+    const aLabel = AGE_LABEL[profile.age] || '전체';
+    if (profile.g === 'u' && profile.age === 'all') parts.push('전체');
+    else if (profile.g === 'u') parts.push('연령 ' + aLabel);
+    else if (profile.age === 'all') parts.push(gLabel);
+    else parts.push(gLabel + ' · ' + aLabel);
+    parts.push(profile.h + 'cm');
+    parts.push(profile.w + 'kg');
+    parts.push(FIT_LABEL[profile.f] || '스탠다드 핏');
+    return parts.join(' · ');
+  }
+  function syncInfoSummary() {
+    const el = document.getElementById('info-summary');
+    if (el) el.textContent = infoSummaryText();
+  }
+  function setInfoOpen(open) {
+    const bar = document.getElementById('info');
+    const tg = document.getElementById('info-toggle');
+    if (!bar) return;
+    bar.classList.toggle('is-open', !!open);
+    if (tg) tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function isMobileLayout() {
+    try { return !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches); } catch (e) { return false; }
   }
   function updateMySizeLine() {
     const el = document.getElementById('my-size-line');
@@ -1140,6 +1169,7 @@
       if (wField && active !== wField) wField.value = profile.w;
     }
     updateMySizeLine();
+    syncInfoSummary();
     syncDrawerProfile();
     syncFilterPills();
     renderGallery();
@@ -1195,10 +1225,13 @@
     } else {
       grid.innerHTML = list.map(function (l) {
         const alt = l.title + ' — ' + (l.subtitle || '') + ' (AI 스타일 참고 이미지)';
-        /* 카드에는 태그 최대 3개 + 나머지 개수(+N)만 — 검색(#look-search)은 l.tags 전체 그대로 사용 */
+        /* 카드에는 태그 최대 3개 + 나머지 개수(+N)만 — 검색(#look-search)은 l.tags 전체 그대로 사용
+           v27: 모바일은 2개 + (+N) 1줄(.ltm-mob), 데스크톱은 3개 + (+N)(.ltm-desk) — CSS 미디어 쿼리로 표시를 나눔 */
         const fullTags = Array.isArray(l.tags) ? l.tags : [];
         const shownTags = fullTags.slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-        const moreTags = fullTags.length > 3 ? '<li class="look-tags-more">+' + (fullTags.length - 3) + '</li>' : '';
+        let moreTags = '';
+        if (fullTags.length > 3) moreTags += '<li class="look-tags-more ltm-desk">+' + (fullTags.length - 3) + '</li>';
+        if (fullTags.length > 2) moreTags += '<li class="look-tags-more ltm-mob">+' + (fullTags.length - 2) + '</li>';
         const tags = fullTags.length ? '<ul class="look-tags" aria-label="하의·스타일 태그">' + shownTags + moreTags + '</ul>' : '';
         const modelLine = l.model_spec ? '<p class="look-size look-model">' + esc(modelSpecShort(l.model_spec)) + '</p>' : '';
         const onFav = isFav(l.id);
@@ -1299,8 +1332,12 @@
       '<em class="ms-note">AI 룩북 피규어 참고 비율</em>' +
       '</div>' : '';
     return '<div class="drawer-panel" role="document">' +
+      /* v27: 모바일 sticky 상단 바(제목 없음 · 닫기 × 전용) — 스크롤 내용 위에 겹치지 않게 헤더와 분리 */
+      '<div class="drawer-topbar">' +
+      '<span class="drawer-topbar-label">룩 상세</span>' +
       '<button class="drawer-close" type="button" aria-label="상세 닫기">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '</div>' +
       '<div class="drawer-grid">' +
       '<div class="drawer-media">' +
       '<div class="drawer-frame"><img class="drawer-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(l.title + ' (AI 스타일 참고 이미지)') + '" decoding="async"></div>' +
@@ -1347,8 +1384,9 @@
       '</section>' +
       '<div class="total-bar" id="dyn-total" aria-live="polite">' +
       '<div class="total-info">' +
-      '<div class="total-label"><span>담은 아이템</span></div>' +
-      '<strong class="total-count" id="total-count">0개</strong>' +
+      /* v27: '담은 아이템'은 바구니와 혼동 → '추천 구성 N종'(이 룩에 표시된 구성: 기본 4 + 선택 N) vs '바구니 (N)' */
+      '<div class="total-label"><span>추천 구성</span><em id="total-base-note">기본 4 · 선택 0</em></div>' +
+      '<strong class="total-count" id="total-count">0종</strong>' +
       '</div>' +
       '<button type="button" class="total-bag" id="drawer-bag-btn" data-open-bag aria-label="바구니 보기">바구니 (0)</button>' +
       '</div>' +
@@ -1427,13 +1465,17 @@
       return specRowHTML(k, OPTIONAL_SLOT[k], l.items[k], '', l.id);
     }).join('');
   }
-  /* v22: 금액 표시 제거 — 화면에 보이는 구성 아이템 개수만 표시 */
+  /* v22: 금액 표시 제거 — 화면에 보이는 구성 아이템 개수만 표시
+     v27: '추천 구성 N종' + '기본 4 · 선택 N' — 바구니(누적 담기)와 의미를 분리 */
   function updateItemCount(l) {
-    let n = 0;
-    CORE_KEYS.forEach(function (k) { if (l.items && l.items[k]) n++; });
-    n += checkedOptionalKeys(l).length;
+    let base = 0;
+    CORE_KEYS.forEach(function (k) { if (l.items && l.items[k]) base++; });
+    const opt = checkedOptionalKeys(l).length;
+    const n = base + opt;
     const el = document.getElementById('total-count');
-    if (el) el.textContent = n + '개';
+    if (el) el.textContent = n + '종';
+    const note = document.getElementById('total-base-note');
+    if (note) note.textContent = '기본 ' + base + ' · 선택 ' + opt;
   }
 
   function refreshDrawerDynamic() {
@@ -1632,8 +1674,11 @@
     const nextLabel = !list.length ? '다음 상품 이동' : (unopened ? '다음 상품 이동 (남은 ' + unopened + '개) →' : '모두 열었어요');
     const backBtn = bagBackLookId ? '<button class="bag-back-look" type="button" data-bag-back-look>← 룩으로</button>' : '';
     return '<div class="drawer-panel bag-panel" role="document">' +
+      '<div class="drawer-topbar bag-topbar">' +
+      '<span class="drawer-topbar-label">바구니</span>' +
       '<button class="drawer-close bag-close" type="button" aria-label="바구니 닫기">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '</div>' +
       '<div class="bag-head">' +
       backBtn +
       '<p class="drawer-kicker">MY LOOK BAG · 내 코디 바구니</p>' +
@@ -2070,8 +2115,19 @@
       info.addEventListener('submit', function (ev) {
         ev.preventDefault();
         commitProfile(readProfileFrom(info), { apply: true });
+        /* v27: 모바일은 추천 보기 후 내 정보 바를 다시 접어 사진을 보여 줌 */
+        if (isMobileLayout()) setInfoOpen(false);
         const lb = document.getElementById('lookbook');
         if (lb) lb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    /* v27: 모바일 내 정보 바 접기/펼치기 토글 */
+    const infoToggle = document.getElementById('info-toggle');
+    if (infoToggle) {
+      infoToggle.addEventListener('click', function () {
+        const bar = document.getElementById('info');
+        setInfoOpen(!(bar && bar.classList.contains('is-open')));
       });
     }
 
@@ -2089,6 +2145,8 @@
       focusBtn.addEventListener('click', function () {
         const bar = document.getElementById('info');
         const hInput = document.querySelector('#info-form [data-pf="h"]');
+        /* v27: 모바일에서 내 정보 바가 접혀 있으면 펼친 뒤 키 입력으로 포커스 */
+        if (bar && !bar.classList.contains('is-open')) setInfoOpen(true);
         if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (hInput) setTimeout(function () { hInput.focus(); hInput.select && hInput.select(); }, 260);
       });
@@ -2212,6 +2270,7 @@
     if (location.hash === '#info' || location.hash === '#size') {
       const bar = document.getElementById('info');
       const hInput = document.querySelector('#info-form [data-pf="h"]');
+      setInfoOpen(true);
       if (bar) bar.scrollIntoView({ block: 'center' });
       if (hInput) hInput.focus();
     }
