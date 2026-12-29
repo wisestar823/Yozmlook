@@ -637,7 +637,7 @@
    *   · 필터: 성별(전체·남성·여성) · 연령(전체·키즈·10대·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식)
    *     - 상단 인라인 바의 성별·연령과 필터가 하나의 상태로 묶여 있어 항상 엄격하게 같은 결과를 보여 줍니다.
    *   · 상세 드로어: 기본 4종(아우터·상의·하의·신발) 아이템 구성 + 왼쪽 컬럼 룩 이미지 3컷(전신 · 상의 디테일 · 하의·슈즈 클로즈업)
-   *     - v28: '추가 구성 선택 5종' 체크박스 섹션 제거 — 보유 이미지가 룩당 1장(800×1000)이므로 같은 원본을 CSS 크롭(object-position/transform)으로 3컷 구성, 클릭 시 라이트박스로 크게 보기.
+   *     - v28: 선택 아이템 체크박스 섹션 제거 — 보유 이미지가 룩당 1장(800×1000)이므로 같은 원본을 CSS 크롭(object-position/transform)으로 3컷 구성, 클릭 시 라이트박스로 크게 보기.
    *     - v22: 구 참고 상품 브랜드·모델명·예상가는 표시하지 않고 AI 이미지 기준 아이템명(search_desc)만 보여 줍니다.
    *     - 각 아이템은 catalog 의 product_url 로 정확히 연결(새 탭), 없으면 exact_search_query 로 정확 검색.
    *   · 개인 정보(성별·연령·키·몸무게·핏)는 브라우저에만 저장됩니다.
@@ -659,7 +659,7 @@
 
   const CORE_KEYS = ['outer', 'top', 'bottom', 'shoes'];
   const CORE_LABELS = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발' };
-  /* v28: 선택 5종 체크박스 제거 — 바구니 라벨용 슬롯 이름만 유지(구 바구니 저장값 호환) */
+  /* v28: 선택 아이템 체크박스 섹션 제거 — 바구니 라벨용 슬롯 이름만 유지(구 바구니 저장값 호환) */
   const SLOT_LABELS = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발', accessory: '악세서리', sunglasses: '선글라스', bag: '가방', perfume: '향수', belt: '벨트' };
 
   /* URL 호스트 → 판매처 이름 (정확 상품 링크 라벨) */
@@ -922,7 +922,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=28'; /* v28(선택 5종 제거·3컷 스택·캐시 갱신) */
+    if (l.image.indexOf('?') === -1) l.image += '?v=28'; /* v28(선택 아이템 제거·3컷 스택·캐시 갱신) */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -1484,7 +1484,7 @@
     const f = root.querySelector('[data-pf="f"]'); if (f && document.activeElement !== f) f.value = profile.f;
   }
 
-  /* v28: 선택 5종 체크박스 제거 → 체크박스 상태 동기화 함수 삭제 */
+  /* v28: 선택 아이템 체크박스 섹션 제거 → 체크박스 상태 동기화 함수 삭제 */
 
   /* ─────────────────────────────────────────────
    * v28: 룩 이미지 라이트박스 — 3컷(전신·상의·하의) 클릭 시 크게 보기
@@ -2047,7 +2047,7 @@
     if (prof) {
       prof.addEventListener('change', function () { commitProfile(readProfileFrom(prof)); });
     }
-    drawer.onchange = function () { /* v28: 선택 5종 체크박스 제거 — 드로어 내 체크박스 없음 */ };
+    drawer.onchange = function () { /* v28: 선택 아이템 체크박스 섹션 제거 — 드로어 내 체크박스 없음 */ };
     drawer.onclick = function (ev) {
       const cut = ev.target.closest ? ev.target.closest('[data-zoom]') : null;
       if (cut && drawerId) { openLightbox(drawerId, cut.getAttribute('data-zoom'), cut); return; }
