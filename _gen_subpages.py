@@ -93,11 +93,11 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scr
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg?v=27" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=27">
-<script src="/assets/config.js?v=27" defer></script>
-<script src="/assets/app.js?v=27" defer></script>
-<script src="/assets/counter.js?v=27" defer></script>{extra_scripts}{ld}
+<link rel="icon" href="/favicon.svg?v=28" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=28">
+<script src="/assets/config.js?v=28" defer></script>
+<script src="/assets/app.js?v=28" defer></script>
+<script src="/assets/counter.js?v=28" defer></script>{extra_scripts}{ld}
 </head>
 <body>
 {header(active)}
@@ -250,8 +250,7 @@ about_body = f'''<div class="wrap page-head">
     <li><strong>♥ 찜 · 1초 공유</strong> — 카드 왼쪽 위 하트와 룩 상세의 찜 버튼으로 마음에 드는 룩을 모아 <strong>♥ 찜 (N)</strong> 필터로 다시 볼 수 있습니다. 룩 상세의 <strong>공유</strong> 버튼은 모바일에서는 기기 공유 시트를, PC에서는 <code>?look=룩ID</code> 링크 복사를 제공하며, 받은 링크로 열면 해당 룩 상세가 바로 열립니다.</li>
     <li><strong>오늘 기온 맞는 코디 배너</strong> — 서울 현재 기온을 무료 공개 API(Open-Meteo)로 읽어 <strong>오늘 서울 ○°C · 딱 맞는 겨울 코디 보기</strong> 배너를 보여 주고, 누르면 기온에 맞는 아우터 두께·스타일의 룩만 한 번에 걸러 줍니다.</li>
     <li><strong>엄격 필터</strong> — 성별(전체·남성·여성) · 연령(전체·키즈·10대 (14세~)·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식·여친룩·남친룩)을 고르면 조건에 맞는 룩만 보여 줍니다. 상단 성별·연령 설정도 같은 필터와 바로 연동됩니다.</li>
-    <li><strong>사진 선택 → 상세 구성</strong> — 사진을 누르면 추천 사이즈, 3색 팔레트와 스타일 노트, 기본 4종(아우터·상의·하의·신발)의 AI 이미지 기준 아이템명과 추천 사이즈 칩, AI 코디 이미지 기준 비슷한 스타일 검색 버튼을 보여 줍니다.</li>
-    <li><strong>선택 아이템 체크박스</strong> — 악세서리 · 안경/선글라스 · 가방 · 향수 · 벨트는 기본으로 꺼져 있고 상품 행 바로 위에 크게 표시됩니다. 체크하면 해당 아이템이 구성에 함께 나타나고, 체크 상태는 브라우저에 저장되어 다른 룩에서도 유지됩니다.</li>
+    <li><strong>사진 선택 → 상세 구성</strong> — 사진을 누르면 왼쪽 컬럼에 룩 이미지 3컷(전신 · 상의 디테일 · 하의·슈즈 클로즈업, 누르면 크게 보기)이 세로로 보이고, 추천 사이즈, 3색 팔레트와 스타일 노트, 기본 4종(아우터·상의·하의·신발)의 AI 이미지 기준 아이템명과 추천 사이즈 칩, AI 코디 이미지 기준 비슷한 스타일 검색 버튼을 보여 줍니다.</li>
     <li><strong>쿠팡 비슷한 옷 찾기</strong> — 각 상품 행은 AI 코디 이미지에 보이는 아이템의 성별·컬러·소재·핏·품목을 검색어로 삼아 <strong>쿠팡 비슷한 옷 찾기</strong>(쿠팡 파트너스 추적 링크 · 기본 검정 강조) 1개 버튼으로 연결합니다. 드로어에는 편집부의 <strong>에디터 핏·체형 노트</strong>(장점·주의점)를 함께 제공합니다.</li>
     <li><strong>내 정보는 화면에서 바로</strong> — 키·몸무게·성별·연령·핏은 인라인 바에서 언제든 수정할 수 있고, 브라우저에만 저장됩니다.</li>
   </ul>
@@ -259,7 +258,7 @@ about_body = f'''<div class="wrap page-head">
   <h2>숫자로 보는 요즘룩</h2>
   <ul>
     <li>룩북 컷 <strong>488컷</strong> — 여성 301컷 · 남성 187컷 (키즈 20 · 10대 50 · 20대 120 · 30대 189 · 40대 82 · 40대+ 27 / 데일리 98 · 미니멀 98 · 비즈니스 97 · 클래식 97 · 여친룩 60 · 남친룩 38)</li>
-    <li>구성 상품 <strong>4,352개</strong> — 아우터 · 상의 · 하의 · 신발 + 선택 5종(악세서리·안경/선글라스·가방·향수·벨트). 488룩 중 키즈 20룩(선글라스·벨트 해당 없음)을 제외한 전 룩에서 선택 5종 활성화</li>
+    <li>구성 상품 <strong>4,352개</strong> — 아우터 · 상의 · 하의 · 신발 기본 4종을 룩 상세에 표시(카탈로그에는 악세서리·안경/선글라스·가방·향수·벨트 참고 데이터 포함)</li>
     <li>검색 버튼 <strong>4,352행 전부</strong> — 모든 상품 행에 <strong>쿠팡 비슷한 옷 찾기</strong>(쿠팡 파트너스 추적 링크) 1종. 검색어는 AI 코디 이미지에 보이는 아이템의 컬러·소재·핏·품목 기준</li>
     <li>추천 컬렉션 6종 — 20대 여자 겨울 데이트룩 · 30대 남자 출근 코디 · 20대 남자 데일리 캐주얼 · 30대 여자 오피스룩·하객룩 · 10대 중·고등학생 겨울 사복 · 40대 모던·미니멀 데일리 (검색 롱테일 정적 페이지)</li>
     <li>모델 기준 사이즈 — 각 룩 카드와 드로어에 AI 룩북 피규어의 참고 사이즈(키·몸무게·상의/하의)를 표시해 내 추천 사이즈와 바로 비교할 수 있습니다.</li>
@@ -269,7 +268,7 @@ about_body = f'''<div class="wrap page-head">
   <ul>
     <li><strong>공식 사진·로고 미사용</strong> — 브랜드 공식 쇼핑몰 이미지를 사용하지 않습니다. 룩북은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품의 색상·디테일과 다를 수 있습니다.</li>
     <li><strong>의료·외모 평가 표현 없음</strong> — BMI·비만 판정 같은 표현 없이 중립적인 핏 안내(슬림 · 스탠다드 · 여유 · 오버핏)만 사용합니다.</li>
-    <li><strong>룩북 입력값은 서버 저장 없음</strong> — 키·몸무게·성별·연령과 체크 상태는 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다. 비공개 문의게시판(/inquiry/)에 작성한 글만 서버에 비공개로 저장됩니다.</li>
+    <li><strong>룩북 입력값은 서버 저장 없음</strong> — 키·몸무게·성별·연령은 서버로 전송되지 않고 브라우저 로컬 저장소에만 남습니다. 비공개 문의게시판(/inquiry/)에 작성한 글만 서버에 비공개로 저장됩니다.</li>
     <li><strong>정직한 링크</strong> — AI 코디 이미지와 다른 단품으로 바로 이동하던 고정 상품 링크 대신, AI 코디 이미지에 보이는 아이템의 컬러·소재·핏·품목 검색어로 비슷한 스타일 검색 결과에 연결합니다. 상품 행에는 AI 코디 이미지 속 아이템명과 추천 사이즈만 표시하며, 실제 구입은 검색 결과에서 직접 고릅니다.</li>
     <li><strong>정직한 링크 안내</strong> — 쿠팡 비슷한 옷 찾기 버튼과 상단 쿠팡 간편링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다(파트너스 ID AF8094267).</li>
     <li><strong>가격 표시 없음</strong> — 요즘룩은 참고 상품의 가격을 표시하지 않습니다. 실제 가격·재고·배송 조건은 판매처에서 확인하세요.</li>
@@ -322,7 +321,7 @@ privacy_body = f'''<div class="wrap page-head">
   <p>문의 글은 목록에 <strong>비공개</strong>로만 표시(유형·날짜·답변 상태)되며, 원문과 답변은 글번호와 비밀번호를 입력한 작성자 본인(과 운영자)만 열람할 수 있습니다.</p>
 
   <h2>3. 브라우저 로컬 저장소(localStorage)</h2>
-  <p>편의를 위해 최근 입력값(성별·연령·키·몸무게·선호 핏), 상세 화면에서 선택한 아이템 체크 상태(악세서리·안경/선글라스·가방·향수·벨트 표시 여부), 바구니에 담은 상품, <strong>♥ 찜한 룩 목록</strong>, 그리고 <strong>클릭 통계</strong>(쿠팡 검색 버튼, 공유, 찜 클릭 횟수의 합계 숫자)가 이용자 기기의 브라우저 로컬 저장소에만 저장됩니다. 서버로 전송되지 않으며, 브라우저의 사이트 데이터 삭제를 통해 언제든 지울 수 있습니다.</p>
+  <p>편의를 위해 최근 입력값(성별·연령·키·몸무게·선호 핏), 바구니에 담은 상품, <strong>♥ 찜한 룩 목록</strong>, 그리고 <strong>클릭 통계</strong>(쿠팡 검색 버튼, 공유, 찜 클릭 횟수의 합계 숫자)가 이용자 기기의 브라우저 로컬 저장소에만 저장됩니다. 서버로 전송되지 않으며, 브라우저의 사이트 데이터 삭제를 통해 언제든 지울 수 있습니다.</p>
 
   <h2>4. 쿠키·추적 도구</h2>
   <p>요즘룩은 쿠키를 사용하지 않으며, Google Analytics 등 외부 분석 도구, 광고 스크립트, 픽셀을 일체 사용하지 않습니다. 오늘 기온 맞춤 코디 배너를 위해 서울 지역의 현재 기온만 무료 공개 날씨 API(Open-Meteo, <code>api.open-meteo.com</code>)에 요청하며, 이 요청에는 입력값·접속 기록 등 개인을 식별할 수 있는 정보가 담기지 않습니다. 날씨 요청이 실패하면 배너는 기본 겨울 안내로 대체됩니다.</p>
@@ -367,7 +366,7 @@ terms_body = f'''<div class="wrap page-head">
   <p>본 약관은 요즘룩 (YOZM LOOK)(이하 “서비스”)이 제공하는 룩북·코디·사이즈 추천 정보와 관련하여 서비스와 이용자의 권리·의무를 정합니다.</p>
 
   <h2>2. 서비스 내용</h2>
-  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 488컷 룩북의 추천 사이즈, AI 코디 이미지 기준 아이템 구성(기본 4종 + 선택 5종)과 비슷한 스타일 검색 링크를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다. 또한 비공개 문의게시판(/inquiry/)에서 제휴·협업, 사이즈·코디 문의, 오류 제보 등을 접수하고 답변합니다.</p>
+  <p>서비스는 입력한 성별·연령·키·몸무게·선호 핏을 바탕으로 488컷 룩북의 추천 사이즈, AI 코디 이미지 기준 아이템 구성(기본 4종)과 비슷한 스타일 검색 링크를 무료로 제공합니다. 모든 계산은 이용자의 브라우저에서 이뤄집니다. 또한 비공개 문의게시판(/inquiry/)에서 제휴·협업, 사이즈·코디 문의, 오류 제보 등을 접수하고 답변합니다.</p>
 
   <h2>3. 추천 정보의 한계</h2>
   <ul>
@@ -489,7 +488,7 @@ inquiry_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"비공
 page("inquiry",
      "비공개 문의게시판 — 제휴·협업 · 사이즈·코디 문의 · 오류 제보 | 요즘룩 (YOZM LOOK)",
      "요즘룩(YOZM LOOK) 비공개 문의게시판. 글번호와 비밀번호로 본인만 원문과 답변을 확인하는 비공개 문의 접수. 이메일 주소는 받지 않습니다.",
-     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=27" defer></script>')
+     inquiry_body, inquiry_ld, extra_scripts='\n<script src="/assets/inquiry.js?v=28" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 4-3. 문의게시판 관리자 (/inquiry/admin/, noindex, 메뉴 비노출)
@@ -520,7 +519,7 @@ inquiry_admin_body = '''<div class="wrap page-head">
 page("inquiry/admin",
      "문의게시판 관리자 | 요즘룩 (YOZM LOOK)",
      "요즘룩 문의게시판 관리자 페이지입니다.",
-     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=27" defer></script>')
+     inquiry_admin_body, noindex=True, extra_scripts='\n<script src="/assets/inquiryadmin.js?v=28" defer></script>')
 
 # ─────────────────────────────────────────────────────────────
 # 5. 404

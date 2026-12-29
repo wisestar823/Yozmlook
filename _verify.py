@@ -441,6 +441,15 @@ DRAWER_PROBE = """() => {
   const optSec = d.querySelector('.dsec-options-prominent');
   const specEl = d.querySelector('#dyn-spec');
   const optCheckRects = Array.from(d.querySelectorAll('.opt-checks-prominent .opt-check')).map(x => { const r = x.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
+  const cuts = Array.from(d.querySelectorAll('.dm-cut')).map(c => {
+    const r = c.getBoundingClientRect(); const im = c.querySelector('img');
+    return { kind: c.getAttribute('data-zoom'), cls: c.className, w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), tag: ((c.querySelector('.dm-cut-tag') || {}).textContent || '').trim(), aria: c.getAttribute('aria-label') || '', imgSrc: im ? im.getAttribute('src') : '', imgOk: !!(im && im.complete && im.naturalWidth > 0), imgTransform: im ? getComputedStyle(im).transform : '', imgWidth: im ? Math.round(im.getBoundingClientRect().width) : 0 };
+  });
+  const mediaEl = d.querySelector('.drawer-media');
+  const mediaR = mediaEl ? mediaEl.getBoundingClientRect() : null;
+  const headEl = d.querySelector('.drawer-head');
+  const headR = headEl ? headEl.getBoundingClientRect() : null;
+  const drawerTxt = d.textContent || '';
   return {
     open: true,
     id: window.YOZM_APP.getOpenDetail(),
@@ -458,6 +467,19 @@ DRAWER_PROBE = """() => {
     optAboveSpec: !!(optSec && specEl && (optSec.compareDocumentPosition(specEl) & Node.DOCUMENT_POSITION_FOLLOWING)),
     optCheckRects: optCheckRects,
     optLead: ((d.querySelector('.opt-lead') || {}).textContent || '').trim(),
+    cutCount: cuts.length,
+    cuts: cuts,
+    mediaRect: mediaR ? { left: Math.round(mediaR.left), right: Math.round(mediaR.right), top: Math.round(mediaR.top), width: Math.round(mediaR.width), height: Math.round(mediaR.height) } : null,
+    headRect: headR ? { left: Math.round(headR.left), right: Math.round(headR.right), top: Math.round(headR.top), bottom: Math.round(headR.bottom), height: Math.round(headR.height) } : null,
+    checkboxCount: d.querySelectorAll('input[type=checkbox]').length,
+    hasOptSection: !!optSec,
+    hasOptCount: !!document.getElementById('opt-count'),
+    hasOptLead: !!d.querySelector('.opt-lead'),
+    hasOptBlock: !!d.querySelector('.opt-block'),
+    hasTotalBaseNote: !!document.getElementById('total-base-note'),
+    optTextHits: ['추가 구성', '선택 5종', '선택 0', '선택 아이템', '체크한 추가 아이템', '기본은 모두 꺼짐', '선택 '].filter(t => drawerTxt.indexOf(t) !== -1),
+    specMeta: ((document.getElementById('spec-count-meta') || {}).textContent || '').trim(),
+    totalLabel: ((d.querySelector('.total-label') || {}).textContent || '').trim(),
     styleNote: ((d.querySelector('.style-note') || {}).textContent || '').trim(),
     palette: Array.from(d.querySelectorAll('.palette-item')).map(x => ({
       name: ((x.querySelector('.palette-name') || {}).textContent || '').trim(),
@@ -498,6 +520,28 @@ DRAWER_PROBE = """() => {
     panelOverflow: panel ? panel.scrollWidth - panel.clientWidth : -1,
     inlineFields: d.querySelectorAll('#drawer-profile [data-pf]').length,
     totalVisible: (() => { const t = document.getElementById('dyn-total'); if (!t) return false; const r = t.getBoundingClientRect(); return r.height > 0 && r.top < window.innerHeight && r.bottom > 0; })()
+  };
+}"""
+
+
+LIGHTBOX_PROBE = """() => {
+  const lb = document.getElementById('lightbox');
+  const st = document.getElementById('lightbox-stage');
+  const im = document.getElementById('lightbox-img');
+  const r = st ? st.getBoundingClientRect() : null;
+  const ir = im ? im.getBoundingClientRect() : null;
+  return {
+    exists: !!lb,
+    open: !!(lb && !lb.hidden),
+    stageCls: st ? st.className : '',
+    imgOk: !!(im && im.complete && im.naturalWidth > 0),
+    src: im ? im.getAttribute('src') : '',
+    cap: ((document.getElementById('lightbox-cap') || {}).textContent || '').trim(),
+    w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0,
+    imgW: ir ? Math.round(ir.width) : 0,
+    drawerOpen: !!document.getElementById('drawer') && !document.getElementById('drawer').hidden,
+    active: (document.activeElement && document.activeElement.id) || '',
+    bodyCls: document.body.className
   };
 }"""
 
@@ -1019,6 +1063,43 @@ def main():
             return {"ok": slots == expect_slots and all(x["ok"] for x in out), "slots": slots, "rows": out}
 
         d0_rows = check_rows(d0["rows"], L, CORE, True)
+
+        def _cuts_ok(dd, look, cols):
+            """v28: 왼쪽 컬럼 3컷(전신 4:5 · 상의 디테일 1:1 · 하의·슈즈 1:1) — 같은 원본 1장을 CSS 크롭, 세로 배치."""
+            cs = dd.get("cuts") or []
+            if len(cs) != 3:
+                return False
+            if [c["kind"] for c in cs] != ["full", "top", "low"]:
+                return False
+            if [c["tag"] for c in cs] != ["전신", "상의 디테일", "하의·슈즈"]:
+                return False
+            if not all(c["imgOk"] and ("/assets/lookbook/" in c["imgSrc"]) for c in cs):
+                return False
+            if len(set(c["imgSrc"] for c in cs)) != 1:
+                return False
+            if not all(look["title"] in c["aria"] for c in cs):
+                return False
+            f, t, lw = cs
+            if not (f["w"] > 0 and f["left"] == t["left"] == lw["left"]):
+                return False
+            if not (abs(f["h"] - f["w"] * 1.25) <= 1.5):
+                return False
+            if not (abs(t["h"] - t["w"]) <= 1 and abs(lw["h"] - lw["w"]) <= 1):
+                return False
+            if not (f["top"] < t["top"] < lw["top"] and f["bottom"] <= t["top"] and t["bottom"] <= lw["top"]):
+                return False
+            hr = dd.get("headRect") or {}
+            if not hr or f["right"] > hr.get("left", 0) + 1:
+                return False
+            if not dd.get("mediaRect") or f["left"] < dd["mediaRect"]["left"] or f["right"] > dd["mediaRect"]["right"] + 1:
+                return False
+            if not (abs(t["imgWidth"] - t["w"] * 1.4) <= 2 and abs(lw["imgWidth"] - lw["w"] * 1.5) <= 2 and abs(f["imgWidth"] - f["w"]) <= 2):
+                return False
+            if t["imgTransform"] in ("", "none") or lw["imgTransform"] in ("", "none"):
+                return False
+            return True
+
+        d0_cuts_ok = _cuts_ok(d0, L, 1)
         d0_ok = bool(
             d0["open"] and d0["id"] == "m_20_daily_fw" and d0["title"] == L["title"]
             and d0["kicker"].startswith("LOOK · 남성 · 30대 · 데일리")
@@ -1027,15 +1108,17 @@ def main():
             and [x["hex"] for x in d0["palette"]] == [p[0] for p in L["palette"]]
             and all(x["fill"] == x["hex"] for x in d0["palette"])
             and d0["coreRows"] == 4 and d0["optRows"] == 0 and d0_rows["ok"]
-            and d0["checkedCount"] == 0 and d0["disabledKeys"] == []
-            and [c["key"] for c in d0["checks"]] == OPTIONAL
-            and [c["text"] for c in d0["checks"]] == ["악세서리", "안경/선글라스", "가방", "향수", "벨트"]
-            and all(c["hasPlus"] for c in d0["checks"])
+            # v28: 선택 5종 체크박스 섹션·잔여 문구 완전 제거
+            and not d0["hasOptSection"] and not d0["hasOptCount"] and not d0["hasOptLead"] and not d0["hasOptBlock"]
+            and not d0["hasTotalBaseNote"] and d0["checkboxCount"] == 0 and d0["checkedCount"] == 0 and d0["disabledKeys"] == []
+            and d0["checks"] == [] and d0["optCheckRects"] == [] and d0["optCount"] == "" and d0["optLead"] == ""
+            and d0["optTextHits"] == [] and d0["optAboveSpec"] is False
             and len(d0["fitNotes"]) == 2 and d0["fitNotes"][0]["k"] == "장점" and d0["fitNotes"][1]["k"] == "주의점"
             and d0["fitNotes"][0]["t"] == L["fit_notes"]["pros"] and d0["fitNotes"][1]["t"] == L["fit_notes"]["cons"]
-            and d0["optAboveSpec"] and d0["optCount"] == "선택 0/5종" and len(d0["optCheckRects"]) == 5 and all(r["h"] >= 36 for r in d0["optCheckRects"])
             and d0["drawerTags"] == L["tags"]
-            and d0["itemCount"] == "4종" and d0["totalBarText"] == "추천 구성기본 4 · 선택 04종바구니 (0)"
+            and d0["specMeta"] == "기본 4종 · AI 이미지 기준 아이템명"
+            and d0["totalLabel"] == "추천 구성"
+            and d0["itemCount"] == "4종" and d0["totalBarText"] == "추천 구성4종바구니 (0)"
             and not d0["totalValueEl"] and not d0["wonMatches"] and not d0["hasOldSumLabel"] and d0["optPriceEls"] == 0
             and len(d0["sizeStats"]) == 4 and d0["imgsOk"] and d0["affTagged"] == d0["coupangCount"] == 4 and d0["badCoupangRel"] == 0
             and d0["disclosure"] == COUPANG_DISC and d0["disclosureAboveRows"] and d0["searchNotice"] == SEARCH_NOTICE and d0["searchNoticeAboveRows"]
@@ -1043,75 +1126,96 @@ def main():
             and d0["panelW"] >= 800 and d0["panelH"] == 900 and d0["inlineFields"] == 4 and d0["totalVisible"]
             and d0["note"].startswith("AI 스타일 참고 이미지") and COUPANG_DISC in d0["disclaimer"]
             and "그 외" not in d0["disclaimer"] and not has_removed_store(d0["disclaimer"])
+            # v28: 왼쪽 컬럼 사진 3컷 세로 배치
+            and d0_cuts_ok
         )
-        report["drawer"] = {"probe": d0, "rows_check": d0_rows, "ok": d0_ok}
+        report["drawer"] = {"probe": d0, "rows_check": d0_rows, "cuts_ok": d0_cuts_ok, "ok": d0_ok}
 
-        # 체크박스: 가방 + 향수 + 안경/선글라스
-        for k in ("bag", "perfume", "sunglasses"):
-            check_opt(page, k)
-            page.wait_for_timeout(120)
+        # ── v28 ①: 3컷 클릭 → 라이트박스 크게 보기 (상의 → ESC, 하의 → 닫기 버튼, 전신 → 배경 클릭) ──
+        dclicks = {}
+        page.locator('#drawer .dm-cut-top').click()
+        page.wait_for_timeout(350)
+        dclicks["top"] = page.evaluate(LIGHTBOX_PROBE)
+        page.keyboard.press("Escape")
         page.wait_for_timeout(250)
-        d1 = page.evaluate(DRAWER_PROBE)
-        exp_slots = ["outer", "top", "bottom", "shoes", "sunglasses", "bag", "perfume"]
-        d1_rows = check_rows(d1["rows"], L, exp_slots, False)
-        exp_add = sum_for(L, ["sunglasses", "bag", "perfume"])
-        d1_ok = bool(
-            d1["coreRows"] == 4 and d1["optRows"] == 3 and d1_rows["ok"]
-            and [r["slot"] for r in d1["rows"] if r["slot"] in OPTIONAL] == ["sunglasses", "bag", "perfume"]
-            and d1["itemCount"] == "7종" and not d1["wonMatches"] and not d1["hasOldSumLabel"]
-            and d1["checkedCount"] == 3 and sorted(c["key"] for c in d1["checks"] if c["checked"]) == ["bag", "perfume", "sunglasses"]
-            and d1["optCount"] == "선택 3/5종"
-            and all("is-checked" in c["cls"] for c in d1["checks"] if c["checked"])
-            and d1["affTagged"] == d1["coupangCount"] == 7 and d1["badCoupangRel"] == 0 and d1["disclosure"] == COUPANG_DISC and d1["disclosureAboveRows"] and d1["overflow"] <= 0
+        dclicks["after_top_esc"] = page.evaluate(LIGHTBOX_PROBE)
+        page.locator('#drawer .dm-cut-low').click()
+        page.wait_for_timeout(350)
+        dclicks["low"] = page.evaluate(LIGHTBOX_PROBE)
+        page.locator('#lightbox-close').click()
+        page.wait_for_timeout(250)
+        dclicks["after_low_close"] = page.evaluate(LIGHTBOX_PROBE)
+        page.locator('#drawer .dm-cut-full').click()
+        page.wait_for_timeout(350)
+        dclicks["full"] = page.evaluate(LIGHTBOX_PROBE)
+        page.mouse.click(10, 450)
+        page.wait_for_timeout(250)
+        dclicks["after_full_backdrop"] = page.evaluate(LIGHTBOX_PROBE)
+        page.locator('#drawer .dm-cut-top').click()
+        page.wait_for_timeout(300)
+        dclicks["reopen"] = page.evaluate(LIGHTBOX_PROBE)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(250)
+        v28_lb_ok = bool(
+            dclicks["top"]["open"] and dclicks["top"]["stageCls"] == "lightbox-stage lb-top" and dclicks["top"]["imgOk"]
+            and L["id"] in (dclicks["top"]["src"] or "") and dclicks["top"]["cap"].startswith("상의·디테일 클로즈업 · " + L["title"])
+            and dclicks["top"]["drawerOpen"] and dclicks["top"]["active"] == "lightbox-close"
+            and abs(dclicks["top"]["w"] - dclicks["top"]["h"]) <= 1 and dclicks["top"]["w"] >= 300 and dclicks["top"]["imgW"] >= dclicks["top"]["w"] * 1.39
+            and not dclicks["after_top_esc"]["open"] and dclicks["after_top_esc"]["drawerOpen"]
+            and dclicks["low"]["open"] and dclicks["low"]["stageCls"] == "lightbox-stage lb-low" and dclicks["low"]["imgOk"]
+            and dclicks["low"]["cap"].startswith("하의·슈즈 클로즈업 · ") and dclicks["low"]["imgW"] >= dclicks["low"]["w"] * 1.49
+            and not dclicks["after_low_close"]["open"] and dclicks["after_low_close"]["drawerOpen"]
+            and dclicks["full"]["open"] and dclicks["full"]["stageCls"] == "lightbox-stage lb-full" and dclicks["full"]["imgOk"]
+            and dclicks["full"]["cap"].startswith("전신 · ") and abs(dclicks["full"]["h"] - dclicks["full"]["w"] * 1.25) <= 2
+            and abs(dclicks["full"]["imgW"] - dclicks["full"]["w"]) <= 1
+            and not dclicks["after_full_backdrop"]["open"] and dclicks["after_full_backdrop"]["drawerOpen"]
+            and dclicks["reopen"]["open"]
         )
-        stored = page.evaluate("JSON.parse(localStorage.getItem('yozm.optional.v3'))")
-        report["checkboxes"] = {"core_count": 4, "shown_rows": 7, "probe_rows": d1_rows, "stored": stored, "stored_ok": stored == {"accessory": False, "sunglasses": True, "bag": True, "perfume": True, "belt": False}, "ok": bool(d1_ok and stored == {"accessory": False, "sunglasses": True, "bag": True, "perfume": True, "belt": False})}
 
-        # 새로고침(?look 유지) → 체크 상태 그대로
+        # ── v28 ②: 예전 localStorage(yozm.optional.v3 = 전부 true)가 남아 있어도 선택 아이템이 나오지 않는다 ──
+        page.evaluate("() => { try { localStorage.setItem('yozm.optional.v3', JSON.stringify({accessory:true,sunglasses:true,bag:true,perfume:true,belt:true})); } catch(e){} }")
         page.reload(wait_until="load")
         page.wait_for_timeout(1000)
         d2 = page.evaluate(DRAWER_PROBE)
-        report["checkboxes"]["after_reload"] = {"open": d2.get("open"), "optRows": d2.get("optRows"), "itemCount": d2.get("itemCount"), "wonMatches": d2.get("wonMatches"), "checked": sorted(c["key"] for c in d2.get("checks", []) if c["checked"]), "ok": bool(d2.get("open") and d2.get("optRows") == 3 and d2.get("itemCount") == "7종" and not d2.get("wonMatches") and sorted(c["key"] for c in d2.get("checks", []) if c["checked"]) == ["bag", "perfume", "sunglasses"])}
+        d2_rows = check_rows(d2["rows"], L, CORE, True)
+        d2_ok = bool(d2.get("open") and d2["coreRows"] == 4 and d2["optRows"] == 0 and d2_rows["ok"] and d2["itemCount"] == "4종"
+                     and d2["checkedCount"] == 0 and d2["checkboxCount"] == 0 and not d2["hasOptSection"] and d2["optTextHits"] == []
+                     and d2["totalBarText"] == "추천 구성4종바구니 (0)" and not d2["wonMatches"] and _cuts_ok(d2, L, 1))
+        page.evaluate("() => { try { localStorage.removeItem('yozm.optional.v3'); } catch(e){} }")
 
         # 닫기 ① ×
         page.locator('.drawer-close').click()
         page.wait_for_timeout(420)
         closed_x = page.evaluate("document.getElementById('drawer').hidden")
-        # 다른 룩(f_30_business_fw) → 체크 상태 유지 + 벨트 체크
+        # 다른 룩(f_30_business_fw) → 같은 기본 4종 + 3컷
         page.locator('.look-card[data-id="f_30_business_fw"] .look-btn').click()
         page.wait_for_timeout(600)
         Lb = LOOKS["f_30_business_fw"]
         d3 = page.evaluate(DRAWER_PROBE)
-        exp_b = sorted(["sunglasses", "bag", "perfume"])
-        d3_ok = bool(d3["open"] and d3["optRows"] == 3 and d3["itemCount"] == "7종" and not d3["wonMatches"] and d3["checkedCount"] == 3)
-        # 벨트 추가 체크
-        check_opt(page, "belt")
-        page.wait_for_timeout(250)
-        d4 = page.evaluate(DRAWER_PROBE)
-        d4_ok = bool(d4["optRows"] == 4 and d4["itemCount"] == "8종" and not d4["wonMatches"])
-        rows_f30 = check_rows(d4["rows"], Lb, ["outer", "top", "bottom", "shoes"] + [s for s in ["sunglasses", "bag", "perfume", "belt"]], False)
-        report["checkboxes"]["other_look"] = {"probe": {k: d3.get(k) for k in ("open", "optRows", "itemCount", "checkedCount")}, "ok": bool(d3_ok and d4_ok and rows_f30["ok"]), "rows": rows_f30}
+        rows_f30 = check_rows(d3["rows"], Lb, CORE, True)
+        d3_ok = bool(d3["open"] and d3["coreRows"] == 4 and d3["optRows"] == 0 and rows_f30["ok"] and d3["itemCount"] == "4종"
+                     and d3["specMeta"] == "기본 4종 · AI 이미지 기준 아이템명" and d3["totalLabel"] == "추천 구성"
+                     and d3["totalBarText"] == "추천 구성4종바구니 (0)" and not d3["wonMatches"]
+                     and d3["optTextHits"] == [] and not d3["hasOptSection"] and _cuts_ok(d3, Lb, 1))
+        report["v28_opts_removed"] = {"d0_cuts_ok": d0_cuts_ok, "lightbox": dclicks, "lightbox_ok": v28_lb_ok,
+                                      "reload_legacy_prefs": {"ok": d2_ok, "itemCount": d2.get("itemCount"), "coreRows": d2.get("coreRows"), "optRows": d2.get("optRows")},
+                                      "other_look": {"ok": d3_ok, "rows": rows_f30}}
         # 닫기 ② 배경 클릭
         page.mouse.click(20, 450)
         page.wait_for_timeout(420)
         closed_bd = page.evaluate("document.getElementById('drawer').hidden")
-        # 10대 룩(Phase 2) 선택 5종 전부 활성: f_10_pleated_fw — 비활성 항목 0 · 성인과 동일 구성
-        cap_opt_all = all(all(look["items"].get(k) for k in OPTIONAL) for look in CATALOG["looks"] if "kids" not in look["id"].lower())
+        # 10대 룩(f_10_pleated_fw) — 성인과 동일하게 기본 4종 + 3컷
         Lk = LOOKS["f_10_pleated_fw"]
         page.locator('.look-card[data-id="f_10_pleated_fw"] .look-btn').click()
         page.wait_for_timeout(600)
         dk = page.evaluate(DRAWER_PROBE)
-        kids_opt = sorted(c["key"] for c in dk["checks"] if c["checked"])
-        dk_rows = check_rows(dk["rows"], Lk, ["outer", "top", "bottom", "shoes"] + [s for s in ["sunglasses", "bag", "perfume", "belt"]], False)
+        dk_rows = check_rows(dk["rows"], Lk, CORE, True)
         dk_ok = bool(
-            cap_opt_all and len(dk["checks"]) == 5 and dk["disabledKeys"] == []
-            and [c["text"] for c in dk["checks"]] == ["악세서리", "안경/선글라스", "가방", "향수", "벨트"]
-            and kids_opt == ["bag", "belt", "perfume", "sunglasses"]
-            and dk["itemCount"] == "8종" and not dk["wonMatches"]
-            and dk_rows["ok"]
-            and dk["modelSpec"].startswith("모델 기준 163cm") and dk["optAboveSpec"] and dk["optCount"] == "선택 4/5종"
+            dk["open"] and dk["coreRows"] == 4 and dk["optRows"] == 0 and dk_rows["ok"]
+            and dk["itemCount"] == "4종" and not dk["wonMatches"] and dk["optTextHits"] == [] and dk["checkboxCount"] == 0
+            and dk["modelSpec"].startswith("모델 기준 163cm") and dk["specMeta"] == "기본 4종 · AI 이미지 기준 아이템명" and _cuts_ok(dk, Lk, 1)
         )
-        report["belt_null"] = {"note": "Phase 3: 10대 룩도 선택 5종 전부 활성 (키즈 2룩만 선글라스·벨트 null)", "disabled": dk["disabledKeys"], "checked": kids_opt, "itemCount": dk["itemCount"], "ok": dk_ok}
+        report["belt_null"] = {"note": "v28: 10대 룩도 기본 4종 + 3컷 (선택 5종 UI 제거)", "ok": dk_ok}
         # 닫기 ③ ESC
         page.keyboard.press("Escape")
         page.wait_for_timeout(420)
@@ -1119,45 +1223,32 @@ def main():
         unlocked = page.evaluate("!document.body.classList.contains('drawer-open')")
         report["drawer"]["close"] = {"x": closed_x, "backdrop": closed_bd, "esc": closed_esc, "unlocked": unlocked, "ok": bool(closed_x and closed_bd and closed_esc and unlocked)}
 
-        # 4c) Phase 3: 키즈 2룩 복원 — 선글라스·벨트 해당 없음(null) 유지 · 기본 4종 + 액세서리/가방/향수만 선택 가능
-        page.evaluate("() => { ['accessory','sunglasses','bag','perfume','belt'].forEach(k => window.YOZM_APP.setOptional(k, false)); }")
-        page.wait_for_timeout(150)
+        # 4c) 키즈 2룩 — 기본 4종만 + 3컷 (선택 5종 UI 없음)
         Lkid = LOOKS["f_kids_daily_fw"]
         page.locator('.look-card[data-id="f_kids_daily_fw"] .look-btn').click()
         page.wait_for_timeout(600)
         dkid = page.evaluate(DRAWER_PROBE)
         kid_core = check_rows(dkid["rows"], Lkid, CORE, True)
-        for k in ("accessory", "bag", "perfume"):
-            check_opt(page, k)
-            page.wait_for_timeout(100)
-        page.wait_for_timeout(250)
-        dkid2 = page.evaluate(DRAWER_PROBE)
-        kid_all = check_rows(dkid2["rows"], Lkid, CORE + ["accessory", "bag", "perfume"], False)
         kid_ok = bool(
             dkid["open"] and dkid["coreRows"] == 4 and dkid["optRows"] == 0 and kid_core["ok"]
-            and dkid["disabledKeys"] == ["sunglasses", "belt"]
-            and all("해당 없음" in c["text"] and c["disabled"] for c in dkid["checks"] if c["key"] in ("sunglasses", "belt"))
+            and dkid["checkboxCount"] == 0 and dkid["checkedCount"] == 0 and dkid["optTextHits"] == [] and not dkid["hasOptSection"]
             and dkid["itemCount"] == "4종" and not dkid["wonMatches"]
             and dkid["kicker"].startswith("LOOK · 여성 · 키즈")
-            and dkid2["optRows"] == 3 and kid_all["ok"] and dkid2["optCount"] == "선택 3/5종"
-            and dkid2["itemCount"] == "7종" and not dkid2["wonMatches"]
-            and dkid2["modelSpec"].startswith("모델 기준 128cm")
+            and dkid["modelSpec"].startswith("모델 기준 128cm") and _cuts_ok(dkid, Lkid, 1)
         )
-        report["kids_restore"] = {"probe": {k: dkid.get(k) for k in ("id", "title", "kicker", "modelSpec", "disabledKeys", "optCount", "itemCount")}, "checks": [(c["key"], c["text"], c["disabled"]) for c in dkid.get("checks", [])], "toggled": {k: dkid2.get(k) for k in ("optRows", "optCount", "itemCount")}, "ok": kid_ok}
+        report["kids_restore"] = {"probe": {k: dkid.get(k) for k in ("id", "title", "kicker", "modelSpec", "itemCount", "cutCount")}, "ok": kid_ok}
         page.keyboard.press("Escape")
         page.wait_for_timeout(420)
-        page.evaluate("() => { ['accessory','sunglasses','bag','perfume','belt'].forEach(k => window.YOZM_APP.setOptional(k, false)); }")
-        page.wait_for_timeout(150)
-        # 남자 키즈 룩도 같은 규칙 확인 (선글라스·벨트 해당 없음)
         Lkidm = LOOKS["m_kids_daily_fw"]
         page.locator('.look-card[data-id="m_kids_daily_fw"] .look-btn').click()
         page.wait_for_timeout(600)
         dkidm = page.evaluate(DRAWER_PROBE)
         kidm_core = check_rows(dkidm["rows"], Lkidm, CORE, True)
         kidm_ok = bool(dkidm["open"] and dkidm["coreRows"] == 4 and dkidm["optRows"] == 0 and kidm_core["ok"]
-                       and dkidm["disabledKeys"] == ["sunglasses", "belt"] and dkidm["itemCount"] == "4종" and not dkidm["wonMatches"]
-                       and dkidm["kicker"].startswith("LOOK · 남성 · 키즈") and dkidm["modelSpec"].startswith("모델 기준 132cm"))
-        report["kids_restore"]["male"] = {"probe": {k: dkidm.get(k) for k in ("id", "title", "kicker", "modelSpec", "disabledKeys", "itemCount")}, "ok": kidm_ok}
+                       and dkidm["checkboxCount"] == 0 and dkidm["itemCount"] == "4종" and not dkidm["wonMatches"]
+                       and dkidm["kicker"].startswith("LOOK · 남성 · 키즈") and dkidm["modelSpec"].startswith("모델 기준 132cm")
+                       and _cuts_ok(dkidm, Lkidm, 1))
+        report["kids_restore"]["male"] = {"probe": {k: dkidm.get(k) for k in ("id", "title", "kicker", "modelSpec", "itemCount", "cutCount")}, "ok": kidm_ok}
         report["kids_restore"]["ok"] = bool(kid_ok and kidm_ok)
         page.keyboard.press("Escape")
         page.wait_for_timeout(420)
@@ -1333,7 +1424,7 @@ def main():
         ctx.close()
 
         print('progress: drawer/bag done %.0fs' % (__import__('time').time() - T0), flush=True)
-        # ── 5) 240룩 × 전체 상품 2120개 전수 검증 ──
+        # ── 5) 488룩 × 기본 4종(1,952행) 전수 검증 — v28: 선택 5종 UI 없음, 모든 룩 3컷 ──
         ctx = browser.new_context(viewport=VIEWPORTS["desk"], device_scale_factor=1)
         page = ctx.new_page()
         errs = []
@@ -1342,8 +1433,7 @@ def main():
         page.wait_for_timeout(900)
         all_ok = True
         all_detail = []
-        # 모든 선택 아이템 ON 으로 모든 상품 링크 검증
-        page.evaluate("() => { ['accessory','sunglasses','bag','perfume','belt'].forEach(k => window.YOZM_APP.setOptional(k, true)); }")
+        N_CORE_ROWS = sum(1 for _l in CATALOG["looks"] for _k in CORE if _l["items"].get(_k))
         # 버튼 순서 통계는 48룩 × 428개 전수 구간만 따로 집계
         order_stats.update({"rows": 0, "order_ok": 0, "bad": []})
         for lid in CATALOG_ORDER:
@@ -1351,21 +1441,29 @@ def main():
             page.evaluate("(id) => window.YOZM_APP.openDetail(id)", lid)
             page.wait_for_function("() => !document.getElementById('drawer').hidden", timeout=5000)
             dd = page.evaluate(DRAWER_PROBE)
-            exp_items = [k for k in (CORE + OPTIONAL) if look["items"].get(k)]
+            exp_items = [k for k in CORE if look["items"].get(k)]
             rows_check = check_rows(dd["rows"], look, exp_items, False)
             exp_count = str(len(exp_items)) + "종"
-            exp_disabled = [k for k in OPTIONAL if not look["items"].get(k)]
+            cs = dd.get("cuts") or []
+            cuts_simple_ok = bool(len(cs) == 3 and [c["kind"] for c in cs] == ["full", "top", "low"]
+                                  and [c["tag"] for c in cs] == ["전신", "상의 디테일", "하의·슈즈"]
+                                  and len(set(c["imgSrc"] for c in cs)) == 1 and ("/assets/lookbook/" in cs[0]["imgSrc"])
+                                  and cs[0]["top"] < cs[1]["top"] < cs[2]["top"] and cs[0]["w"] > 0)
             ok = bool(rows_check["ok"] and dd["itemCount"] == exp_count and not dd["wonMatches"] and not dd["hasOldSumLabel"] and not dd["totalValueEl"]
                       and dd["affTagged"] == dd["coupangCount"] == len(exp_items)
                       and dd["badCoupangRel"] == 0 and dd["disclosure"] == COUPANG_DISC and dd["disclosureAboveRows"] and dd["title"] == look["title"]
-                      and dd["modelSpec"].startswith("모델 기준 ") and len(dd["fitNotes"]) == 2 and dd["optAboveSpec"] and len(dd["checks"]) == 5 and dd["disabledKeys"] == exp_disabled)
+                      and dd["modelSpec"].startswith("모델 기준 ") and len(dd["fitNotes"]) == 2
+                      and dd["optRows"] == 0 and dd["checkboxCount"] == 0 and not dd["hasOptSection"] and dd["optTextHits"] == []
+                      and dd["specMeta"] == "기본 %d종 · AI 이미지 기준 아이템명" % len(exp_items)
+                      and dd["totalLabel"] == "추천 구성" and dd["totalBarText"] == "추천 구성" + exp_count + "바구니 (0)"
+                      and cuts_simple_ok)
             all_ok = all_ok and ok
-            all_detail.append({"id": lid, "rows": len(dd["rows"]), "items": len(exp_items), "itemCount": dd["itemCount"], "expected_count": exp_count, "wonMatches": dd["wonMatches"], "ok": ok, "bad_rows": [r["slot"] for r in rows_check["rows"] if not r["ok"]]})
+            all_detail.append({"id": lid, "rows": len(dd["rows"]), "items": len(exp_items), "itemCount": dd["itemCount"], "expected_count": exp_count, "wonMatches": dd["wonMatches"], "ok": ok, "cutCount": len(cs), "bad_rows": [r["slot"] for r in rows_check["rows"] if not r["ok"]]})
         page.evaluate("() => window.YOZM_APP.closeDetail()")
         page.wait_for_function("() => document.getElementById('drawer').hidden", timeout=5000)
-        report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == N_LOOKS and sum(x["items"] for x in all_detail) == N_ITEMS), "looks": all_detail, "errors": list(errs)}
+        report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == N_LOOKS and sum(x["items"] for x in all_detail) == N_CORE_ROWS and N_CORE_ROWS == 1952), "looks": all_detail, "errors": list(errs)}
         report["buy_order"] = {
-            "ok": bool(order_stats["rows"] == N_ITEMS and order_stats["order_ok"] == N_ITEMS and not order_stats["bad"]),
+            "ok": bool(order_stats["rows"] == N_CORE_ROWS and order_stats["order_ok"] == N_CORE_ROWS and not order_stats["bad"]),
             "rows": order_stats["rows"], "order_ok": order_stats["order_ok"], "bad": order_stats["bad"],
         }
         ctx.close()
@@ -1395,20 +1493,42 @@ def main():
         page.wait_for_timeout(700)
         dm = page.evaluate(DRAWER_PROBE)
         page.screenshot(path=os.path.join(SHOTS, "v3_drawer_mob.png"))
-        # 모바일 하단 고정 바가 체크박스를 덮지 않도록 가운데로 스크롤 후 체크
-        page.evaluate("() => { const c = document.querySelector('input[data-opt=\"bag\"]'); if (c) c.scrollIntoView({ block: 'center' }); }")
-        page.wait_for_timeout(180)
-        check_opt(page, "bag")
+        # v28: 모바일 왼쪽 컬럼 3컷(126px 폭) 세로 배치 · 상의 디테일 탭 → 라이트박스
+        _mcs = dm.get("cuts") or []
+        _mhr = dm.get("headRect") or {}
+        mob_cuts_ok = bool(len(_mcs) == 3 and [c["kind"] for c in _mcs] == ["full", "top", "low"]
+                           and [c["w"] for c in _mcs] == [126, 126, 126]
+                           and abs(_mcs[0]["h"] - 158) <= 2 and abs(_mcs[1]["h"] - 126) <= 1 and abs(_mcs[2]["h"] - 126) <= 1
+                           and _mcs[0]["top"] < _mcs[1]["top"] < _mcs[2]["top"] and _mcs[0]["bottom"] <= _mcs[1]["top"] and _mcs[1]["bottom"] <= _mcs[2]["top"]
+                           and _mcs[0]["left"] == _mcs[1]["left"] == _mcs[2]["left"]
+                           and all(c["imgOk"] and "/assets/lookbook/" in c["imgSrc"] for c in _mcs)
+                           and len(set(c["imgSrc"] for c in _mcs)) == 1
+                           and _mcs[0]["right"] <= _mhr.get("left", 0) and _mcs[0]["left"] >= 0
+                           and _mcs[2]["bottom"] <= 844)
+        page.locator('#drawer .dm-cut-top').tap()
+        page.wait_for_timeout(420)
+        mlb = page.evaluate(LIGHTBOX_PROBE)
+        page.screenshot(path=os.path.join(SHOTS, "v3_drawer_mob_toggled.png"))
+        page.locator('#lightbox-close').tap()
         page.wait_for_timeout(300)
+        mlb2 = page.evaluate(LIGHTBOX_PROBE)
         dm2 = page.evaluate(DRAWER_PROBE)
         Lm = LOOKS["m_30_business_fw"]
+        mob_lb_ok = bool(mlb["open"] and mlb["stageCls"] == "lightbox-stage lb-top" and mlb["imgOk"] and Lm["id"] in (mlb["src"] or "")
+                         and mlb["cap"].startswith("상의·디테일 클로즈업 · ") and mlb["drawerOpen"]
+                         and mlb["w"] >= 300 and abs(mlb["w"] - mlb["h"]) <= 1 and mlb["imgW"] >= mlb["w"] * 1.39
+                         and not mlb2["open"] and mlb2["drawerOpen"] and dm2["open"] and dm2["coreRows"] == 4 and dm2["cutCount"] == 3)
         mob_ok = bool(dm["open"] and dm["panelW"] == 390 and dm["coreRows"] == 4 and dm["optRows"] == 0 and dm["itemCount"] == "4종"
                       and not dm["wonMatches"] and not dm["hasOldSumLabel"]
                       and dm["imgsOk"] and dm["overflow"] <= 0 and dm["panelOverflow"] <= 0
                       and dm["affTagged"] == dm["coupangCount"] == 4 and dm["badCoupangRel"] == 0 and dm["disclosure"] == COUPANG_DISC and dm["disclosureAboveRows"]
-                      and dm2["optRows"] == 1 and dm2["itemCount"] == "5종" and not dm2["wonMatches"])
-        page.screenshot(path=os.path.join(SHOTS, "v3_drawer_mob_toggled.png"))
-        report["mobile_drawer"] = {"first": {k: dm.get(k) for k in ("panelW", "coreRows", "optRows", "itemCount", "wonMatches", "overflow", "panelOverflow")}, "toggled": {k: dm2.get(k) for k in ("optRows", "itemCount", "wonMatches")}, "ok": mob_ok, "errors": list(errs)}
+                      and dm["checkboxCount"] == 0 and not dm["hasOptSection"] and dm["optTextHits"] == []
+                      and dm["specMeta"] == "기본 4종 · AI 이미지 기준 아이템명" and dm["totalBarText"] == "추천 구성4종바구니 (0)"
+                      and mob_cuts_ok and mob_lb_ok)
+        report["mobile_drawer"] = {"first": {k: dm.get(k) for k in ("panelW", "coreRows", "optRows", "itemCount", "wonMatches", "overflow", "panelOverflow", "cutCount")},
+                                   "headRect": dm.get("headRect"), "cuts": [{k: c[k] for k in ("kind", "w", "h", "left", "top", "bottom")} for c in _mcs],
+                                   "mob_cuts_ok": mob_cuts_ok, "mob_lb_ok": mob_lb_ok, "mlb": {k: mlb.get(k) for k in ("open", "stageCls", "w", "h", "imgW", "cap")},
+                                   "ok": mob_ok, "errors": list(errs)}
         ctx.close()
 
         # ── 6b) 모바일 바구니 드로어 (390px 오버플로 0) ──
@@ -1935,31 +2055,26 @@ def main():
         p27.locator('.look-card[data-id="m_30_business_fw"] .look-btn').click()
         p27.wait_for_timeout(800)
         _d27 = r"""() => { const d = document.getElementById('drawer'); const rc = s => { const e = d.querySelector(s) || document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
-            const g = d.querySelector('.drawer-grid'); const c = rc('#drawer .drawer-close'); const bd = rc('#opt-count'); const tb = rc('#drawer .drawer-topbar');
+            const g = d.querySelector('.drawer-grid'); const c = rc('#drawer .drawer-close'); const bd = rc('#drawer .dsec[aria-label=\"추천 아이템 구성\"] .dsec-head'); const tb = rc('#drawer .drawer-topbar');
             const overlap = !!(c && bd && !(c.right <= bd.left || bd.right <= c.left || c.bottom <= bd.top || bd.bottom <= c.top));
             const panel = d.querySelector('.drawer-panel');
             return { topbar: tb, topbarLabel: ((d.querySelector('.drawer-topbar-label') || {}).textContent || '').trim(), topbarLabelShown: !!d.querySelector('.drawer-topbar-label') && getComputedStyle(d.querySelector('.drawer-topbar-label')).display !== 'none',
               close: c, closeInTopbar: !!(d.querySelector('.drawer-topbar .drawer-close')), closePos: d.querySelector('.drawer-close') ? getComputedStyle(d.querySelector('.drawer-close')).position : '',
               badge: bd, overlap: overlap, gridScrollTop: g.scrollTop, gridScrollH: g.scrollHeight, gridClientH: g.clientHeight,
               panelOverflow: panel.scrollWidth - panel.clientWidth, overflow: document.documentElement.scrollWidth - window.innerWidth,
-              itemCount: ((document.getElementById('total-count') || {}).textContent || '').trim(), note: ((document.getElementById('total-base-note') || {}).textContent || '').trim(),
+              itemCount: ((document.getElementById('total-count') || {}).textContent || '').trim(), note: ((d.querySelector('.total-label') || {}).textContent || '').trim(),
               bagBtn: ((document.getElementById('drawer-bag-btn') || {}).textContent || '').trim(), totalBarText: ((document.getElementById('dyn-total') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
               oldLabel: (document.getElementById('dyn-total') || {}).textContent.indexOf('담은 아이템') !== -1 }; }"""
         v27["drawer_top"] = p27.evaluate(_d27)
-        # '추가 구성 · 선택 5종' 헤더가 상단 바 바로 아래에 오도록 스크롤 → 겹침 0 확인
-        p27.evaluate("() => { const g = document.querySelector('#drawer .drawer-grid'); const s = document.querySelector('#drawer .dsec-options-prominent'); g.scrollTop = Math.max(0, s.offsetTop - (s.offsetParent ? s.offsetParent.offsetTop : 0) - 40); }")
+        # v28: '추천 아이템 구성' 헤더가 상단 바 바로 아래에 오도록 스크롤 → 겹침 0 확인 (선택 5종 섹션은 삭제됨)
+        p27.evaluate("() => { const g = document.querySelector('#drawer .drawer-grid'); const s = document.querySelector('#drawer .dsec[aria-label=\"추천 아이템 구성\"]'); g.scrollTop = Math.max(0, s.offsetTop - (s.offsetParent ? s.offsetParent.offsetTop : 0) - 40); }")
         p27.wait_for_timeout(350)
         v27["drawer_scrolled"] = p27.evaluate(_d27)
+        v27["drawer_opt_removed"] = p27.evaluate("() => { const d = document.getElementById('drawer'); const t = d.textContent || ''; return { optSection: !!d.querySelector('.dsec-options-prominent'), checkboxes: d.querySelectorAll('input[type=checkbox]').length, hits: ['추가 구성', '선택 5종', '선택 0', '체크한 추가 아이템', '선택 '].filter(x => t.indexOf(x) !== -1), cuts: d.querySelectorAll('.dm-cut').length }; }")
         try:
             p27.screenshot(path=os.path.join(DL, "yozmlook_v27_drawer_mob.png"))
         except Exception:
             pass
-        # 선택 아이템 체크 → '추천 구성 5종 · 기본 4 · 선택 1'
-        p27.evaluate("() => { const c = document.querySelector('input[data-opt=\"bag\"]'); if (c) c.scrollIntoView({ block: 'center' }); }")
-        p27.wait_for_timeout(180)
-        check_opt(p27, "bag")
-        p27.wait_for_timeout(300)
-        v27["drawer_after_check"] = p27.evaluate(_d27)
         p27.keyboard.press("Escape")
         p27.wait_for_timeout(400)
         # 바구니 드로어 상단 바
@@ -1992,9 +2107,9 @@ def main():
             and _v27["drawer_top"]["close"]["bottom"] <= _v27["drawer_top"]["topbar"]["bottom"]
             and not _v27["drawer_scrolled"]["overlap"] and _v27["drawer_scrolled"]["badge"]["top"] >= _v27["drawer_scrolled"]["topbar"]["bottom"]
             and _v27["drawer_scrolled"]["gridScrollTop"] > 0 and _v27["drawer_scrolled"]["panelOverflow"] <= 0 and _v27["drawer_scrolled"]["overflow"] <= 0
-            and _v27["drawer_top"]["itemCount"] == "4종" and _v27["drawer_top"]["note"] == "기본 4 · 선택 0" and _v27["drawer_top"]["bagBtn"] == "바구니 (0)"
-            and _v27["drawer_top"]["totalBarText"] == "추천 구성기본 4 · 선택 04종바구니 (0)" and not _v27["drawer_top"]["oldLabel"]
-            and _v27["drawer_after_check"]["itemCount"] == "5종" and _v27["drawer_after_check"]["note"] == "기본 4 · 선택 1"
+            and _v27["drawer_top"]["itemCount"] == "4종" and _v27["drawer_top"]["note"] == "추천 구성" and _v27["drawer_top"]["bagBtn"] == "바구니 (0)"
+            and _v27["drawer_top"]["totalBarText"] == "추천 구성4종바구니 (0)" and not _v27["drawer_top"]["oldLabel"]
+            and not _v27["drawer_opt_removed"]["optSection"] and _v27["drawer_opt_removed"]["checkboxes"] == 0 and _v27["drawer_opt_removed"]["hits"] == [] and _v27["drawer_opt_removed"]["cuts"] == 3
             # 4) 바구니 드로어도 같은 상단 바
             and bool(_v27["bag_topbar"].get("ok")) and _v27["bag_topbar"].get("closeInTopbar") and _v27["bag_topbar"].get("label") == "바구니"
             and not errs27
@@ -2124,8 +2239,8 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v27_all_html": all(all("?v=27" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26) for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=27" in index_html,
+        "v28_all_html": all(all("?v=28" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27) for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=28" in index_html,
         "index_count_488": 'id="look-count" aria-live="polite">488 LOOKS<' in index_html,
         "coupang_bar_in_index": ('id="affiliate-bar"' in index_html and 'id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>' in index_html
                                  and 'href="' + COUPANG_SHORT + '"' in index_html and 'rel="noopener noreferrer sponsored"' in index_html
@@ -2183,7 +2298,7 @@ def main():
             "cards": len(_cards),
             "hrefs_ok": _hrefs == _cards and all(x in LOOKS for x in _cards) and len(_cards) == len(set(_cards)),
             "imgs_exist": len(_imgs) == len(_cards) and all(os.path.exists(os.path.join(ROOT, u.split("?")[0].lstrip("/"))) for u in _imgs),
-            "img_v27": bool(_imgs) and all("?v=27" in u for u in _imgs),
+            "img_v28": bool(_imgs) and all("?v=28" in u for u in _imgs),
             "canonical": ('<link rel="canonical" href="%s">' % _canon) in _h,
             "ogurl": ('<meta property="og:url" content="%s">' % _canon) in _h,
             "disclosure": (COUPANG_DISC in _h and COUPANG_SHORT in _h and 'rel="noopener noreferrer sponsored"' in _h and _h.index('id="affiliate-bar"') < _h.index('class="collection-grid"')),
@@ -2192,7 +2307,7 @@ def main():
             "no_price": not re.search(r"\d[\d,]*원", _h),
             "no_brand": not _brand_hit,
             "main_link": ('href="/#lookbook"' in _h and 'href="/size-guide/"' in _h),
-            "assets_v27": all(x in _h for x in ('/assets/style.css?v=27', '/assets/app.js?v=27', '/assets/counter.js?v=27')) and '?v=26' not in _h,
+            "assets_v28": all(x in _h for x in ('/assets/style.css?v=28', '/assets/app.js?v=28', '/assets/counter.js?v=28')) and '?v=27' not in _h,
             "sitemap": _canon in sm_txt,
         }
         _ent["ok"] = bool(12 <= len(_cards) <= 24 and all(v for k, v in _ent.items() if k not in ("cards", "ok")))
@@ -2221,14 +2336,30 @@ def main():
                               and 'aria-expanded="false"' in index_html and index_html.index('id="info-toggle"') < index_html.index('id="info-form"')),
         "css_v27": all(t in css_txt for t in (".info-toggle", ".info-bar:not(.is-open) .info-form", ".drawer-topbar", ".look-tags li.ltm-mob",
                                                ".look-tags li:nth-child(3):not(.look-tags-more)", "grid-template-areas: \"search fav\" \"concept concept\"", ".drawer-topbar-label")),
-        "js_v27": all(t in app_js for t in ("function syncInfoSummary", "function setInfoOpen", "function isMobileLayout", "id=\"total-base-note\"", "ltm-mob", "ltm-desk", "drawer-topbar", "<span>추천 구성</span>", "'종';", "isMobileLayout()) setInfoOpen(false)")),
+        "js_v27": all(t in app_js for t in ("function syncInfoSummary", "function setInfoOpen", "function isMobileLayout", "ltm-mob", "ltm-desk", "drawer-topbar", "<span>추천 구성</span>", "'종';", "isMobileLayout()) setInfoOpen(false)")),
         "drawer_close_in_topbar_js": ("'<div class=\"drawer-topbar\">'" in app_js and "'<div class=\"drawer-topbar bag-topbar\">'" in app_js
                                        and app_js.count("drawer-close") >= 2 and "function drawerShell" in app_js),
         "total_bar_no_old_label": ("담은 아이템</span>" not in app_js.split("function drawerShell")[1].split("function specRowHTML")[0]
                                    and "담은 아이템 <strong id=\"bag-total-count\">" in app_js),
         "coupang_kept_v27": ("쿠팡 비슷한 옷 찾기" in app_js and 'id="drawer-bag-btn"' in app_js and 'id="coupang-review-link"' in index_html and COUPANG_SHORT in index_html),
         "disclosure_kept_v27": ('id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>' in index_html),
-        "v27_all_html": static["integrations"].get("v27_all_html"),
+        "v28_all_html": static["integrations"].get("v28_all_html"),
+    }
+    # v28 (2026-12-29): 드로어 '추가 구성 선택 5종' 섹션 삭제 + 룩 상세 왼쪽 컬럼 사진 3컷(전신·상의 디테일·하의·슈즈) 세로 배치·라이트박스
+    _shell_block = app_js.split("function drawerShell")[1].split("function specRowHTML")[0] if "function drawerShell" in app_js else ""
+    static["v28"] = {
+        "css_stack": all(t in css_txt for t in (".drawer-stack", ".dm-cut", ".dm-cut-full", ".dm-cut-top", ".dm-cut-low", ".dm-cut-tag", "aspect-ratio: 4 / 5", "aspect-ratio: 1 / 1", "width: calc(var(--z", "translate(calc(var(--fx")),
+        "css_lightbox": all(t in css_txt for t in (".lightbox", ".lightbox[hidden]", ".lightbox-stage", ".lightbox-img", "lb-full", "lb-top", "lb-low", ".lightbox-close")),
+        "css_opt_removed": not any(t in css_txt for t in (".dsec-options-prominent", ".opt-check", ".opt-checks", ".opt-lead", ".opt-count-badge", ".opt-block", ".spec-optional-list")),
+        "js_cuts": all(t in app_js for t in ("function drawerCutsHTML", "DRAWER_CUTS", "data-zoom", "dm-cut dm-cut-", "class=\"drawer-stack\"", "dm-cut-tag", "function coreCount", "function specCountText", "id=\"spec-count-meta\"")),
+        "js_lightbox": all(t in app_js for t in ("function openLightbox", "function closeLightbox", "function isLightboxOpen", "lightbox-stage", "lightbox-img", "lightbox-cap", "lightbox-close", "lightbox-open")),
+        "js_opt_removed": not any(t in app_js for t in ("optionalChecksHTML", "optCountText", "optionalSpecHTML", "checkedOptionalKeys", "syncOptionalChecks", "dsec-options-prominent", "opt-count", "opt-lead", "opt-check", "data-opt", "total-base-note", "dyn-optional", "spec-optional-list", "체크한 추가 아이템", "원하는 아이템을 체크하면", "기본 4종 + 선택 5종", "setOptional", "yozm.optional.v3")),
+        "shell_no_opt": ("추가 구성" not in _shell_block and "선택 5종" not in _shell_block and "opt-block" not in _shell_block and "체크한 추가 아이템" not in _shell_block),
+        "shell_total_bar": ('<span>추천 구성</span>' in _shell_block and 'id="total-count"' in _shell_block and 'total-base-note' not in _shell_block),
+        "index_lightbox": ('id="lightbox"' in index_html and 'id="lightbox-stage"' in index_html and 'id="lightbox-cap"' in index_html and 'id="lightbox-close"' in index_html and "lightbox-img" in app_js),
+        "pages_no_opt_text": all(("선택 5종" not in open(os.path.join(ROOT, rel), encoding="utf-8").read() and "선택 아이템 체크박스" not in open(os.path.join(ROOT, rel), encoding="utf-8").read() and "체크 상태" not in open(os.path.join(ROOT, rel), encoding="utf-8").read()) for rel in ("about/index.html", "privacy/index.html", "terms/index.html")),
+        "coupang_kept_v28": ("쿠팡 비슷한 옷 찾기" in app_js and "AF8094267" in app_js and 'id="coupang-review-link"' in index_html and COUPANG_SHORT in index_html),
+        "v28_all_html": static["integrations"].get("v28_all_html"),
     }
     # Phase 16 (v24 · 2026-12-29): 뒤로가기 히스토리·복귀 스냅샷 + 키즈 가드·검색창 '20대 180' 해석 정적 검사
     static["v24"] = {
@@ -2591,12 +2722,9 @@ def main():
         fails.append("drawer close")
     if not report["drawer"].get("resize", {}).get("ok"):
         fails.append("drawer resize")
-    if not report["checkboxes"].get("ok"):
-        fails.append("checkboxes")
-    if not report["checkboxes"].get("after_reload", {}).get("ok"):
-        fails.append("checkboxes reload")
-    if not report["checkboxes"].get("other_look", {}).get("ok"):
-        fails.append("checkboxes other look")
+    _v28o = report.get("v28_opts_removed", {})
+    if not (_v28o.get("d0_cuts_ok") and _v28o.get("lightbox_ok") and (_v28o.get("reload_legacy_prefs") or {}).get("ok") and (_v28o.get("other_look") or {}).get("ok")):
+        fails.append("v28 opts removed/lightbox " + json.dumps({k: v for k, v in _v28o.items() if k != "lightbox"}, ensure_ascii=False)[:700])
     if not report["belt_null"].get("ok"):
         fails.append("belt null " + json.dumps(report["belt_null"], ensure_ascii=False))
     if not report.get("kids_restore", {}).get("ok"):
@@ -2667,6 +2795,10 @@ def main():
     _st27_bad = [k for k, v in _st27.items() if isinstance(v, bool) and not v]
     if _st27_bad:
         fails.append("static v27 " + str(_st27_bad))
+    _st28 = st.get("v28", {})
+    _st28_bad = [k for k, v in _st28.items() if isinstance(v, bool) and not v]
+    if _st28_bad:
+        fails.append("static v28 " + str(_st28_bad))
     _cat = st["catalog"]
     _cat_bool_bad = [k for k, v in _cat.items() if isinstance(v, bool) and not v]
     if not (_cat["looks"] == 488 and _cat["items_total"] == 4352 and _cat["with_url"] == 923 and _cat["urls_https"] and _cat["images_exist"] and _cat["image_paths_assets"] and not _cat["forbidden_in_catalog"] and not _cat["wisestar_in_html"] and not _cat_bool_bad):
@@ -2697,13 +2829,17 @@ def main():
     print(" ok=", report["drawer"]["ok"], "title=", d0.get("title"), "kicker=", d0.get("kicker"), "coreRows=", d0.get("coreRows"), "optRows=", d0.get("optRows"), "itemCount=", d0.get("itemCount"), "totalBar=", d0.get("totalBarText"), "wonMatches=", d0.get("wonMatches"), "panelW=", d0.get("panelW"), "palette=", d0.get("palette"))
     print(" rows:", [(r["slot"], r["primary"]["label"] if r["primary"] else None, r["primary"]["href"] if r["primary"] else None) for r in d0.get("rows", [])])
     print(" close=", report["drawer"].get("close"), "resize=", report["drawer"].get("resize"), "errors=", report["drawer"].get("errors"))
-    print("=== CHECKBOXES ===")
-    cb = report["checkboxes"]
-    print(" ok=", cb["ok"], "core_count=", cb["core_count"], "shown_rows=", cb["shown_rows"], "stored=", cb["stored"], "after_reload=", cb.get("after_reload"), "other_look=", cb.get("other_look", {}).get("ok"), cb.get("other_look", {}).get("probe"))
-    print("=== OPTIONAL ALL ENABLED ===")
+    print("=== V28: 선택 5종 제거 · 3컷 스택 · 라이트박스 ===")
+    _v28p = report.get("v28_opts_removed", {})
+    print(" d0_cuts_ok=", _v28p.get("d0_cuts_ok"), "lightbox_ok=", _v28p.get("lightbox_ok"), "reload_legacy_prefs=", _v28p.get("reload_legacy_prefs"), "other_look=", _v28p.get("other_look", {}).get("ok"))
+    _lbp = _v28p.get("lightbox", {})
+    print(" lightbox steps:", {k: {kk: _lbp.get(k, {}).get(kk) for kk in ("open", "stageCls", "w", "h", "imgW", "active", "drawerOpen")} for k in ("top", "after_top_esc", "low", "after_low_close", "full", "after_full_backdrop", "reopen")})
+    print("=== OPTIONAL ALL ENABLED / 10대 ===")
     print(report["belt_null"])
-    print("=== KIDS RESTORED (Phase 3) ===")
+    print("=== KIDS ===")
     print(report.get("kids_restore"))
+    print("=== static v28 ===")
+    print(st.get("v28"))
     print("=== ALL LOOKS ===")
     print(" ok=", report["all_looks"]["ok"], "looks=", len(report["all_looks"]["looks"]), "rows=", sum(x["rows"] for x in report["all_looks"]["looks"]), "bad=", [x for x in report["all_looks"]["looks"] if not x["ok"]], "errors=", report["all_looks"]["errors"])
     print("=== BUY ORDER (v26: 쿠팡 비슷한 옷 찾기 1버튼) ===")

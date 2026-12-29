@@ -636,14 +636,13 @@
    *   · 상품 데이터: /assets/catalog_v3.json (16룩 × 실제 상품 142개)
    *   · 필터: 성별(전체·남성·여성) · 연령(전체·키즈·10대·20대·30대·40대+) · 컨셉(전체·데일리·미니멀·비즈니스·클래식)
    *     - 상단 인라인 바의 성별·연령과 필터가 하나의 상태로 묶여 있어 항상 엄격하게 같은 결과를 보여 줍니다.
-   *   · 상세 드로어: 기본 4종(아우터·상의·하의·신발) + 선택 5종 체크박스(악세서리·안경/선글라스·가방·향수·벨트)
-   *     - 체크 상태는 localStorage 에 저장되어 모든 룩에서 유지되고, 체크한 아이템이 나타나며 담은 아이템 개수가 즉시 갱신됩니다.
+   *   · 상세 드로어: 기본 4종(아우터·상의·하의·신발) 아이템 구성 + 왼쪽 컬럼 룩 이미지 3컷(전신 · 상의 디테일 · 하의·슈즈 클로즈업)
+   *     - v28: '추가 구성 선택 5종' 체크박스 섹션 제거 — 보유 이미지가 룩당 1장(800×1000)이므로 같은 원본을 CSS 크롭(object-position/transform)으로 3컷 구성, 클릭 시 라이트박스로 크게 보기.
    *     - v22: 구 참고 상품 브랜드·모델명·예상가는 표시하지 않고 AI 이미지 기준 아이템명(search_desc)만 보여 줍니다.
    *     - 각 아이템은 catalog 의 product_url 로 정확히 연결(새 탭), 없으면 exact_search_query 로 정확 검색.
    *   · 개인 정보(성별·연령·키·몸무게·핏)는 브라우저에만 저장됩니다.
    * ───────────────────────────────────────────── */
   const PROFILE_KEY = 'yozm.profile.v3';
-  const OPTIONAL_KEY = 'yozm.optional.v3';
   const CATALOG_URL = CFG.CATALOG_URL || '/assets/catalog_v3.json';
 
   const GENDER_LABEL = { m: '남성', f: '여성', u: '전체' };
@@ -660,10 +659,8 @@
 
   const CORE_KEYS = ['outer', 'top', 'bottom', 'shoes'];
   const CORE_LABELS = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발' };
-  const OPTIONAL_KEYS = Array.isArray(CFG.OPTIONAL_KEYS) && CFG.OPTIONAL_KEYS.length ? CFG.OPTIONAL_KEYS : ['accessory', 'sunglasses', 'bag', 'perfume', 'belt'];
-  const OPTIONAL_LABELS = { accessory: '악세서리', sunglasses: '안경/선글라스', bag: '가방', perfume: '향수', belt: '벨트' };
-  const OPTIONAL_SLOT = { accessory: '악세서리', sunglasses: '선글라스', bag: '가방', perfume: '향수', belt: '벨트' };
-  const OPTIONAL_DEFAULT = { accessory: false, sunglasses: false, bag: false, perfume: false, belt: false };
+  /* v28: 선택 5종 체크박스 제거 — 바구니 라벨용 슬롯 이름만 유지(구 바구니 저장값 호환) */
+  const SLOT_LABELS = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발', accessory: '악세서리', sunglasses: '선글라스', bag: '가방', perfume: '향수', belt: '벨트' };
 
   /* URL 호스트 → 판매처 이름 (정확 상품 링크 라벨) */
   const STORE_BY_HOST = [
@@ -681,7 +678,8 @@
   let keywordFilter = '';
   let adultApplied = false; /* v24: 키>=150cm 성인 프로필을 적용(추천 보기·키 입력)한 뒤에는 명시적 '키즈' 선택 전까지 키즈 룩 금지 */
   let drawerId = null;
-  let optionalPrefs = sanitizeOptional(null);
+  let lightboxOpen = false;
+  let lightboxReturnFocus = null;
 
   /* ─────────────────────────────────────────────
    * v23: 찜(하트) · 공유 딥링크 · 오늘 기온 코디 배너 · 경량 클릭 통계
@@ -721,11 +719,6 @@
     if (VALID.f.indexOf(raw.f) !== -1) p.f = raw.f;
     return p;
   }
-  function sanitizeOptional(raw) {
-    const o = Object.assign({}, OPTIONAL_DEFAULT);
-    if (raw) OPTIONAL_KEYS.forEach(function (k) { if (raw[k] === true) o[k] = true; });
-    return o;
-  }
   function readProfile() {
     try {
       const raw = localStorage.getItem(PROFILE_KEY);
@@ -735,15 +728,6 @@
   }
   function saveProfile() {
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) { /* ignore */ }
-  }
-  function readOptional() {
-    try {
-      const raw = localStorage.getItem(OPTIONAL_KEY);
-      return sanitizeOptional(raw ? JSON.parse(raw) : null);
-    } catch (e) { return sanitizeOptional(null); }
-  }
-  function saveOptional() {
-    try { localStorage.setItem(OPTIONAL_KEY, JSON.stringify(optionalPrefs)); } catch (e) { /* ignore */ }
   }
 
   /* ── v23 찜(하트) ───────────────────────────── */
@@ -938,7 +922,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=27'; /* v27(모바일 UX 개선·캐시 갱신) */
+    if (l.image.indexOf('?') === -1) l.image += '?v=28'; /* v28(선택 5종 제거·3컷 스택·캐시 갱신) */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -1304,22 +1288,22 @@
       '</ul></section>';
   }
 
-  function optionalChecksHTML(l) {
-    return OPTIONAL_KEYS.map(function (k) {
-      const it = l.items ? l.items[k] : null;
-      const missing = !it;
-      const id = 'opt-' + k;
-      return '<label class="opt-check' + (missing ? ' is-disabled' : '') + '" for="' + id + '">' +
-        '<input type="checkbox" id="' + id + '" data-opt="' + k + '"' + (missing ? ' disabled' : '') + '>' +
-        '<span class="opt-plus" aria-hidden="true">+</span>' +
-        '<span class="opt-label">' + esc(OPTIONAL_LABELS[k]) + (missing ? ' <em>(해당 없음)</em>' : '') + '</span>' +
-        '</label>';
+  /* v28: 왼쪽 컬럼 사진 3장 세로 배치 — 보유 이미지는 룩당 1장(800×1000)이라
+     CSS 크롭으로 ① 전신 ② 상의·디테일 ③ 하의·슈즈 클로즈업 3컷을 만든다. 클릭 → 라이트박스. */
+  const DRAWER_CUTS = [
+    { kind: 'full', tag: '전신', desc: '전신' },
+    { kind: 'top', tag: '상의 디테일', desc: '상의·디테일 클로즈업' },
+    { kind: 'low', tag: '하의·슈즈', desc: '하의·슈즈 클로즈업' }
+  ];
+  function drawerCutsHTML(l) {
+    const t = esc(l.title);
+    const cuts = DRAWER_CUTS.map(function (c) {
+      return '<button class="dm-cut dm-cut-' + c.kind + '" type="button" data-zoom="' + c.kind + '" aria-label="' + esc(l.title + ' ' + c.desc + ' 크게 보기') + '">' +
+        '<img class="dm-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(l.title + ' (' + c.desc + ' · AI 스타일 참고 이미지)') + '" decoding="async">' +
+        '<span class="dm-cut-tag">' + esc(c.tag) + '</span>' +
+        '</button>';
     }).join('');
-  }
-
-  function optCountText(l) {
-    const n = checkedOptionalKeys(l).length;
-    return '선택 ' + n + '/' + OPTIONAL_KEYS.length + '종';
+    return '<div class="drawer-stack" role="group" aria-label="룩 이미지 3컷 — 전신 · 상의 디테일 · 하의·슈즈">' + cuts + '</div>';
   }
 
   function drawerShell(l) {
@@ -1340,7 +1324,7 @@
       '</div>' +
       '<div class="drawer-grid">' +
       '<div class="drawer-media">' +
-      '<div class="drawer-frame"><img class="drawer-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(l.title + ' (AI 스타일 참고 이미지)') + '" decoding="async"></div>' +
+      drawerCutsHTML(l) +
       '<p class="drawer-note">' + esc(LOOKBOOK_NOTICE) + '</p>' +
       '</div>' +
       '<div class="drawer-main">' +
@@ -1367,26 +1351,17 @@
       '<div class="inline-form" id="drawer-profile">' + inlineProfileHTML('d') + '</div>' +
       '</section>' +
       fitNotesHTML(l) +
-      '<section class="dsec dsec-options-prominent" aria-label="선택 아이템 추가">' +
-      '<div class="dsec-head"><h3>추가 구성 <em>선택 5종</em></h3><span class="dsec-meta opt-count-badge" id="opt-count">' + esc(optCountText(l)) + '</span></div>' +
-      '<p class="opt-lead">원하는 아이템을 체크하면 아래 구성에 함께 표시돼요. (기본은 모두 꺼짐)</p>' +
-      '<div class="opt-checks opt-checks-prominent" role="group" aria-label="선택 아이템 추가">' + optionalChecksHTML(l) + '</div>' +
-      '</section>' +
       '<section class="dsec" aria-label="추천 아이템 구성">' +
-      '<div class="dsec-head"><h3>추천 아이템 구성</h3><span class="dsec-meta">기본 4종 + 선택 5종 · AI 이미지 기준 아이템명</span></div>' +
+      '<div class="dsec-head"><h3>추천 아이템 구성</h3><span class="dsec-meta" id="spec-count-meta">' + esc(specCountText(l)) + '</span></div>' +
       '<p class="affiliate-inline" id="drawer-affiliate-notice" role="note">' + esc(COUPANG_DISCLOSURE) + '</p>' +
       '<p class="search-notice" id="drawer-search-notice" role="note">' + esc(SEARCH_NOTICE) + '</p>' +
       '<div id="dyn-spec"></div>' +
-      '<div class="opt-block">' +
-      '<p class="spec-group">체크한 추가 아이템</p>' +
-      '<ul class="spec-list spec-optional-list" id="dyn-optional" aria-live="polite"></ul>' +
-      '</div>' +
       '</section>' +
       '<div class="total-bar" id="dyn-total" aria-live="polite">' +
       '<div class="total-info">' +
-      /* v27: '담은 아이템'은 바구니와 혼동 → '추천 구성 N종'(이 룩에 표시된 구성: 기본 4 + 선택 N) vs '바구니 (N)' */
-      '<div class="total-label"><span>추천 구성</span><em id="total-base-note">기본 4 · 선택 0</em></div>' +
-      '<strong class="total-count" id="total-count">0종</strong>' +
+      /* v28: 선택 UI 없음 → '추천 구성' + 기본 아이템 개수만 (바구니와 분리) */
+      '<div class="total-label"><span>추천 구성</span></div>' +
+      '<strong class="total-count" id="total-count">' + esc(coreCount(l) + '종') + '</strong>' +
       '</div>' +
       '<button type="button" class="total-bag" id="drawer-bag-btn" data-open-bag aria-label="바구니 보기">바구니 (0)</button>' +
       '</div>' +
@@ -1457,25 +1432,21 @@
     html += '</ul>';
     return html;
   }
-  function checkedOptionalKeys(l) {
-    return OPTIONAL_KEYS.filter(function (k) { return optionalPrefs[k] && l.items && l.items[k]; });
-  }
-  function optionalSpecHTML(l) {
-    return checkedOptionalKeys(l).map(function (k) {
-      return specRowHTML(k, OPTIONAL_SLOT[k], l.items[k], '', l.id);
-    }).join('');
-  }
-  /* v22: 금액 표시 제거 — 화면에 보이는 구성 아이템 개수만 표시
-     v27: '추천 구성 N종' + '기본 4 · 선택 N' — 바구니(누적 담기)와 의미를 분리 */
-  function updateItemCount(l) {
+  function coreCount(l) {
     let base = 0;
     CORE_KEYS.forEach(function (k) { if (l.items && l.items[k]) base++; });
-    const opt = checkedOptionalKeys(l).length;
-    const n = base + opt;
+    return base;
+  }
+  function specCountText(l) {
+    return '기본 ' + coreCount(l) + '종 · AI 이미지 기준 아이템명';
+  }
+  /* v28: 선택 아이템 제거 — 금액·선택 표시 없이 기본 아이템 개수만 표시 */
+  function updateItemCount(l) {
+    const base = coreCount(l);
     const el = document.getElementById('total-count');
-    if (el) el.textContent = n + '종';
-    const note = document.getElementById('total-base-note');
-    if (note) note.textContent = '기본 ' + base + ' · 선택 ' + opt;
+    if (el) el.textContent = base + '종';
+    const meta = document.getElementById('spec-count-meta');
+    if (meta) meta.textContent = specCountText(l);
   }
 
   function refreshDrawerDynamic() {
@@ -1489,10 +1460,6 @@
     if (meta) meta.textContent = '내 추천 · ' + GENDER_FULL[profile.g] + ' · ' + profile.h + 'cm · ' + profile.w + 'kg · ' + FIT_LABEL[profile.f];
     const spec = document.getElementById('dyn-spec');
     if (spec) spec.innerHTML = coreSpecHTML(l, sz);
-    const opt = document.getElementById('dyn-optional');
-    if (opt) opt.innerHTML = optionalSpecHTML(l);
-    const cnt = document.getElementById('opt-count');
-    if (cnt) cnt.textContent = optCountText(l);
     updateItemCount(l);
     syncBagButtons();
     syncDrawerBagBtn();
@@ -1517,18 +1484,61 @@
     const f = root.querySelector('[data-pf="f"]'); if (f && document.activeElement !== f) f.value = profile.f;
   }
 
-  /* 드로어 체크박스 상태 동기화 (체크 상태는 모든 룩에서 유지 · 해당 아이템이 없는 룩은 비활성) */
-  function syncOptionalChecks(l) {
-    const drawer = document.getElementById('drawer');
-    if (!drawer) return;
-    drawer.querySelectorAll('input[data-opt]').forEach(function (cb) {
-      const k = cb.getAttribute('data-opt');
-      const has = !!(l.items && l.items[k]);
-      if (!has) cb.disabled = true;
-      cb.checked = has && !!optionalPrefs[k];
-      const wrap = cb.closest ? cb.closest('.opt-check') : null;
-      if (wrap) wrap.classList.toggle('is-checked', cb.checked);
-    });
+  /* v28: 선택 5종 체크박스 제거 → 체크박스 상태 동기화 함수 삭제 */
+
+  /* ─────────────────────────────────────────────
+   * v28: 룩 이미지 라이트박스 — 3컷(전신·상의·하의) 클릭 시 크게 보기
+   * ───────────────────────────────────────────── */
+  function lightboxStageKind() {
+    const stage = document.getElementById('lightbox-stage');
+    if (!stage) return 'full';
+    if (stage.classList.contains('lb-top')) return 'top';
+    if (stage.classList.contains('lb-low')) return 'low';
+    return 'full';
+  }
+  function isLightboxOpen() { return !!lightboxOpen; }
+  function openLightbox(lookId, kind, trigger) {
+    const l = lookId ? findLook(lookId) : null;
+    const lb = document.getElementById('lightbox');
+    if (!l || !lb) return;
+    const cut = DRAWER_CUTS.filter(function (c) { return c.kind === kind; })[0] || DRAWER_CUTS[0];
+    const stage = document.getElementById('lightbox-stage');
+    const cap = document.getElementById('lightbox-cap');
+    if (stage) {
+      stage.classList.remove('lb-full', 'lb-top', 'lb-low');
+      stage.classList.add('lb-' + cut.kind);
+      /* v28: 빈 src 이미지를 초기 HTML에 두면 '깨진 이미지'로 잡히므로 열 때마다 img 를 만든다 */
+      let img = document.getElementById('lightbox-img');
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'lightbox-img';
+        img.id = 'lightbox-img';
+        img.decoding = 'async';
+        img.alt = '';
+        stage.appendChild(img);
+      }
+      img.src = l.image;
+      img.alt = l.title + ' (' + cut.desc + ' · AI 스타일 참고 이미지)';
+    }
+    if (cap) cap.textContent = cut.desc + ' · ' + l.title;
+    lightboxReturnFocus = trigger || null;
+    lb.hidden = false;
+    lightboxOpen = true;
+    document.body.classList.add('lightbox-open');
+    const closeBtn = document.getElementById('lightbox-close');
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeLightbox() {
+    const lb = document.getElementById('lightbox');
+    if (!lb || !lightboxOpen) return;
+    lb.hidden = true;
+    lightboxOpen = false;
+    document.body.classList.remove('lightbox-open');
+    const ret = lightboxReturnFocus;
+    lightboxReturnFocus = null;
+    if (ret && typeof ret.focus === 'function' && document.body.contains(ret)) {
+      try { ret.focus(); } catch (e) { /* ignore */ }
+    }
   }
 
   /* ─────────────────────────────────────────────
@@ -1609,7 +1619,7 @@
     const pref = BAG_STORES[bagPref] ? bagPref : 'coupang';
     return {
       key: bagKey(entry.lookId, entry.slot), entry: entry, look: l, slot: entry.slot,
-      slotLabel: OPTIONAL_SLOT[entry.slot] || CORE_LABELS[entry.slot] || entry.slot,
+      slotLabel: SLOT_LABELS[entry.slot] || entry.slot,
       item: it, query: q, urls: urls, prefKey: pref,
       prefUrl: urls[pref], prefStore: BAG_STORES[pref].label,
       title: it.search_desc || it.search_query || '',
@@ -1807,13 +1817,13 @@
     void drawer.offsetWidth;
     drawer.classList.add('is-open');
     bd.classList.add('is-open');
-    syncOptionalChecks(l);
     refreshDrawerDynamic();
     bindDrawer(drawer);
     const closeBtn = drawer.querySelector('.drawer-close');
     if (closeBtn) closeBtn.focus();
   }
   function uiCloseDrawer() {
+    closeLightbox();
     const drawer = document.getElementById('drawer');
     const bd = document.getElementById('drawer-backdrop');
     if (!drawer || drawer.hidden) { drawerId = null; return; }
@@ -2037,24 +2047,10 @@
     if (prof) {
       prof.addEventListener('change', function () { commitProfile(readProfileFrom(prof)); });
     }
-    drawer.onchange = function (ev) {
-      const t = ev.target;
-      const k = t && t.getAttribute ? t.getAttribute('data-opt') : null;
-      if (!k || OPTIONAL_KEYS.indexOf(k) === -1) return;
-      optionalPrefs[k] = !!t.checked;
-      saveOptional();
-      const wrap = t.closest ? t.closest('.opt-check') : null;
-      if (wrap) wrap.classList.toggle('is-checked', !!t.checked);
-      const l = findLook(drawerId);
-      if (l) {
-        const opt = document.getElementById('dyn-optional');
-        if (opt) opt.innerHTML = optionalSpecHTML(l);
-        const cnt = document.getElementById('opt-count');
-        if (cnt) cnt.textContent = optCountText(l);
-        updateItemCount(l);
-      }
-    };
+    drawer.onchange = function () { /* v28: 선택 5종 체크박스 제거 — 드로어 내 체크박스 없음 */ };
     drawer.onclick = function (ev) {
+      const cut = ev.target.closest ? ev.target.closest('[data-zoom]') : null;
+      if (cut && drawerId) { openLightbox(drawerId, cut.getAttribute('data-zoom'), cut); return; }
       const favBtn = ev.target.closest ? ev.target.closest('[data-fav-toggle]') : null;
       if (favBtn) { toggleFav(favBtn.getAttribute('data-fav-toggle')); return; }
       const shBtn = ev.target.closest ? ev.target.closest('[data-share]') : null;
@@ -2212,9 +2208,18 @@
       if (ev.target.closest && ev.target.closest('[data-toast-open-bag]')) { hideToast(); openBag(); }
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && drawerId) { ev.preventDefault(); closeDrawer(); }
+      if (ev.key === 'Escape' && lightboxOpen) { ev.preventDefault(); closeLightbox(); }
+      else if (ev.key === 'Escape' && drawerId) { ev.preventDefault(); closeDrawer(); }
       else if (ev.key === 'Escape' && bagOpen) { ev.preventDefault(); closeBag(); }
     });
+    /* v28: 라이트박스 닫기 — 배경 클릭 · 닫기 버튼 */
+    const lb = document.getElementById('lightbox');
+    if (lb) {
+      lb.addEventListener('click', function (ev) {
+        if (ev.target === lb) { closeLightbox(); return; }
+        if (ev.target.closest && ev.target.closest('#lightbox-close')) closeLightbox();
+      });
+    }
   }
 
   /* 단일 SITE_URL 설정으로 canonical·og:url 동기화 */
@@ -2251,7 +2256,6 @@
     if (qw) next.w = qw;
     if (qf) next.f = qf;
     profile = sanitizeProfile(next);
-    optionalPrefs = readOptional();
     bagLoad();
     favLoad();
     statsLoad();
@@ -2318,8 +2322,10 @@
     setKeyword: setKeyword,
     parseKeywordQuery: parseKeywordQuery,
     isAdultGuard: function () { return !!adultApplied; },
-    getOptionalPrefs: function () { return Object.assign({}, optionalPrefs); },
-    setOptional: function (k, on) { if (OPTIONAL_KEYS.indexOf(k) !== -1) { optionalPrefs[k] = !!on; saveOptional(); } },
+    /* v28: 룩 이미지 3컷 · 라이트박스 */
+    isLightboxOpen: isLightboxOpen,
+    openLightbox: function (lookId, kind) { openLightbox(lookId, kind, null); },
+    closeLightbox: closeLightbox,
     sizesForLook: sizesForLook,
     sizeBadgeText: sizeBadgeText,
     storeLabel: storeLabel,
