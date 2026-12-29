@@ -922,7 +922,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=28'; /* v28(선택 아이템 제거·3컷 스택·캐시 갱신) */
+    if (l.image.indexOf('?') === -1) l.image += '?v=29'; /* v29(20대 여 60컷 v4 재생성 · 이미지 캐시 갱신) */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;

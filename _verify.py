@@ -2298,7 +2298,7 @@ def main():
             "cards": len(_cards),
             "hrefs_ok": _hrefs == _cards and all(x in LOOKS for x in _cards) and len(_cards) == len(set(_cards)),
             "imgs_exist": len(_imgs) == len(_cards) and all(os.path.exists(os.path.join(ROOT, u.split("?")[0].lstrip("/"))) for u in _imgs),
-            "img_v28": bool(_imgs) and all("?v=28" in u for u in _imgs),
+            "img_v28": bool(_imgs) and all(("?v=28" in u or "?v=29" in u) for u in _imgs),
             "canonical": ('<link rel="canonical" href="%s">' % _canon) in _h,
             "ogurl": ('<meta property="og:url" content="%s">' % _canon) in _h,
             "disclosure": (COUPANG_DISC in _h and COUPANG_SHORT in _h and 'rel="noopener noreferrer sponsored"' in _h and _h.index('id="affiliate-bar"') < _h.index('class="collection-grid"')),
