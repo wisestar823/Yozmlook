@@ -14,7 +14,7 @@ import re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://yozmlook.com"
-V = "25"
+V = "26"
 COUPANG_SHORT = "https://link.coupang.com/a/jQO8GZUb6W"
 COUPANG_DISC = "이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 
@@ -225,7 +225,7 @@ def footer():
       <span class="footer-collections-label">추천 컬렉션</span>
 {others}
     </nav>
-    <p class="footer-note" id="affiliate-notice-foot">{COUPANG_DISC} 그 외 판매처 링크는 제휴 수수료가 없는 일반 상품 링크입니다.</p>
+    <p class="footer-note" id="affiliate-notice-foot">{COUPANG_DISC}</p>
     <p class="footer-note">브랜드명·상표는 각 소유자의 자산이며, 브랜드 공식 사진·로고는 사용하지 않습니다. 비주얼은 스타일 참고용 AI 생성 룩북 이미지(실제 판매 상품 아님)로 구성됩니다. 룩북 입력값은 서버로 전송되지 않고 브라우저에만 저장되며, 비공개 문의게시판에 작성한 글만 서버에 저장됩니다.</p>
     <p class="footer-copy">© 2026 요즘룩 (YOZM LOOK). All rights reserved.</p>
     <p class="footer-count" id="site-counter" data-site="yozmlook"></p>

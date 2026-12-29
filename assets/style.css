@@ -476,6 +476,7 @@ body.drawer-open { overflow: hidden; }
 }
 .bag-pref-btn:hover { border-color: var(--ink); }
 .bag-pref-btn.is-active { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.bag-pref-single { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: var(--r-pill); background: var(--ink); border: 1px solid var(--ink); color: #fff; font-size: 11.5px; font-weight: 600; }
 .bag-pref-hint { font-size: 10px; color: var(--muted-2); }
 .bag-body { flex: 1 1 auto; overflow-y: auto; padding: 4px 28px 14px; }
 .bag-empty { padding: 56px 8px; text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.9; }

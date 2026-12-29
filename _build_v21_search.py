@@ -4,7 +4,7 @@
 ----
 단품 오매칭 직접 링크(product_url)를 UI에서 없애고, 391룩 전 상품 행(3,479행)이
 "AI 코디 이미지에 실제로 보이는 아이템"의 컬러·소재·핏·품목을 한국어 검색어(search_query)로
-쿠팡(파트너스 AF8094267)·판매처·29CM 검색으로 연결되도록 한다.
+쿠팡(파트너스 AF8094267) 비슷한 옷 찾기 검색으로 연결되도록 한다.
 
 - 보존: 룩 이미지·title·연령·컨셉·필터·palette·tags·style_note·fit_notes·model_spec,
         상품의 brand·model_name·color·fit·est_price_krw·product_url·exact_search_query·
@@ -391,7 +391,7 @@ def main():
     m["updated_at"] = "2026-12-28"
     m["search_links_v21"] = {
         "date": "2026-12-28",
-        "summary": "391룩 전 상품 행(3,479행) 구매 버튼을 쿠팡 비슷한 옷 찾기(파트너스 AF8094267) → 검색 → 29CM 검색 3종으로 통일."
+        "summary": "391룩 전 상품 행(3,479행) 구매 버튼을 쿠팡 비슷한 옷 찾기(파트너스 AF8094267) 검색 버튼 중심으로 통일."
                    "검색어는 AI 코디 이미지에 보이는 아이템(성별+컬러+소재/핏+품목) 기준이며, 이미지에 없는 추가 옵션은 상품 자체의 컬러·종류 기준.",
         "source_counts": dict(stats),
         "q_origin": {"note": "상품 note 의 '이미지는 X' 묘사", "override": "직접 지정(묘사 없음/부정확 교정)",
