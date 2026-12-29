@@ -291,7 +291,7 @@ def build(c):
     <p class="overline">COLLECTION · 요즘룩 룩북</p>
     <h1>{esc(c["h1"])}</h1>
     <p class="collection-lead">{esc(c["lead"])}</p>
-    <p class="collection-meta">{esc(meta_line)} · 498컷 룩북에서 발췌</p>
+    <p class="collection-meta">{esc(meta_line)} · 488컷 룩북에서 발췌</p>
   </div>
   <section class="wrap collection-section" aria-label="{esc(c["heading"])}">
     <h2>{esc(c["heading"])}</h2>
@@ -401,13 +401,13 @@ def main():
   <div class="wrap collection-head">
     <p class="overline">COLLECTIONS</p>
     <h1>추천 코디 컬렉션 6종</h1>
-    <p class="collection-lead">연령·성별·상황별로 자주 찾는 코디를 모은 추천 컬렉션입니다. 498컷 룩북에서 해당 룩만 골라 12~24컷씩 정리했어요.</p>
+    <p class="collection-lead">연령·성별·상황별로 자주 찾는 코디를 모은 추천 컬렉션입니다. 488컷 룩북에서 해당 룩만 골라 12~24컷씩 정리했어요.</p>
   </div>
   <section class="wrap collection-section">
     <div class="collection-grid">
 {chr(10).join(items)}
     </div>
-    <div class="collection-cta"><a class="btn-primary" href="/#lookbook">498컷 룩북 전체 보기 <span aria-hidden="true">→</span></a></div>
+    <div class="collection-cta"><a class="btn-primary" href="/#lookbook">488컷 룩북 전체 보기 <span aria-hidden="true">→</span></a></div>
   </section>
 </main>
 {footer()}

@@ -66,7 +66,7 @@ def concepts_of(look):
 # v21(2026-12-28): 391룩 전 상품 행에 search_query·search_desc·search_type 추가 + note 새 문구 → old140/old240 해시 재계산
 OLD140_SHA256 = "00a1a4a3b8b234ac80a8fa0e5fd6d8ba444e6cc09da69ad9125dd3fa240164ab"  # v26: 추가 검색 판매처 URL·메모 삭제 반영 재계산
 OLD240_SHA256 = "76488b82886eaa347b8e53219263964f33229d0e65250c4ab707452c9c9d2134"  # v26: 추가 검색 판매처 URL·메모 삭제 반영 재계산
-assert len(CATALOG["looks"]) == 498, len(CATALOG["looks"])  # Phase 16 (v13 · 488 → 498룩 · 20대 여성 8.5등신 신규 10컷 추가)
+assert len(CATALOG["looks"]) == 488, len(CATALOG["looks"])  # Phase 15 (v23 · 491 → 488룩 · v8 뒷모습 불량 3컷 제거)
 # Phase 11 뒷모습(back) 컷 102개 — work/yozmlook_audit_1228/audit_1228.json view 기준 (제거 2컷 반영)
 BACK_IDS = set("""v6_f_01_daily v6_f_02_minimal v6_f_04_classic v6_f_06_gf v6_m_07_minimal v6_m_08_daily v6_m_10_business v7_f_01_mermaid v7_f_04_wrap v7_f_06_corduroy v7_f_09_flare_maxi v7_f_10_denim_mini v8_business_01 v8_business_02 v8_business_03 v8_business_04 v8_business_05 v8_business_06 v8_business_07 v8_business_08 v8_business_09 v8_business_10 v8_business_11 v8_business_12 v8_business_13 v8_business_14 v8_business_15 v8_business_16 v8_business_17 v8_business_18 v8_business_19 v8_business_20 v8_classic_01 v8_classic_02 v8_classic_03 v8_classic_04 v8_classic_05 v8_classic_06 v8_classic_07 v8_classic_08 v8_classic_09 v8_classic_10 v8_classic_11 v8_classic_12 v8_classic_13 v8_classic_14 v8_classic_15 v8_classic_16 v8_classic_18 v8_classic_19 v8_classic_20 v8_daily_01 v8_daily_04 v8_daily_05 v8_daily_08 v8_daily_09 v8_daily_10 v8_daily_11 v8_daily_12 v8_daily_13 v8_daily_14 v8_daily_17 v8_daily_18 v8_daily_20 v8_gf_01 v8_gf_02 v8_gf_03 v8_gf_04 v8_gf_05 v8_gf_06 v8_gf_07 v8_gf_08 v8_gf_09 v8_gf_10 v8_gf_11 v8_gf_12 v8_gf_13 v8_gf_14 v8_gf_15 v8_gf_16 v8_gf_17 v8_gf_18 v8_gf_19 v8_gf_20 v8_minimal_01 v8_minimal_02 v8_minimal_04 v8_minimal_05 v8_minimal_06 v8_minimal_07 v8_minimal_08 v8_minimal_09 v8_minimal_10 v8_minimal_11 v8_minimal_12 v8_minimal_13 v8_minimal_14 v8_minimal_15 v8_minimal_16 v8_minimal_17 v8_minimal_19 v8_minimal_20""".split())
 
@@ -96,12 +96,9 @@ V11_IDS = [l["id"] for l in V11_LOOKS]
 # Phase 14 (v23 · 491룩): v12 20·30대 다양한 스타일 100컷 추가 — 기존 391룩 부분집합 정의에는 v12_ 를 제외한다
 V12_LOOKS = [l for l in CATALOG["looks"] if l["id"].startswith("v12_")]
 V12_IDS = [l["id"] for l in V12_LOOKS]
-# Phase 16 (v13 · 498룩): v13 20대 여성 8.5등신 신규 10컷 추가 — 기존 부분집합 정의에는 v13_ 를 제외한다
-V13_LOOKS = [l for l in CATALOG["looks"] if l["id"].startswith("v13_")]
-V13_IDS = [l["id"] for l in V13_LOOKS]
-OLD241_LOOKS = [l for l in CATALOG["looks"] if not l["id"].startswith("t50_") and not l["id"].startswith("v11_") and not l["id"].startswith("v12_") and not l["id"].startswith("v13_")]
+OLD241_LOOKS = [l for l in CATALOG["looks"] if not l["id"].startswith("t50_") and not l["id"].startswith("v11_") and not l["id"].startswith("v12_")]
 NEW3_LOOKS = [l for l in CATALOG["looks"] if l["id"].startswith("v10_")]
-OLD240_LOOKS = [l for l in CATALOG["looks"] if not l["id"].startswith("v10_") and not l["id"].startswith("t50_") and not l["id"].startswith("v11_") and not l["id"].startswith("v12_") and not l["id"].startswith("v13_")]
+OLD240_LOOKS = [l for l in CATALOG["looks"] if not l["id"].startswith("v10_") and not l["id"].startswith("t50_") and not l["id"].startswith("v11_") and not l["id"].startswith("v12_")]
 OLD140_LOOKS = [l for l in OLD240_LOOKS if not l["id"].startswith("v8_")]
 NEW100_LOOKS = [l for l in OLD240_LOOKS if l["id"].startswith("v8_")]
 _pool241 = set()
@@ -136,9 +133,6 @@ V12_KEYWORDS = ["카고", "바시티", "고프코어", "핀스트라이프", "�
                 "스웨이드", "원피스", "머메이드", "A라인", "H라인", "펜슬", "와이드", "부츠컷", "데님", "미니스커트",
                 "미디스커트", "앵클부츠", "첼시부츠", "로퍼", "스니커즈", "메리제인", "옥스퍼드", "크로스백", "숄더백",
                 "토트백", "백팩", "비니", "터틀넥", "크루넥", "케이블", "골지", "스트라이프", "치노", "슬랙스", "블레이저"]
-# Phase 16 (v13 · 498룩): v13 20대 여성 8.5등신 신규 10컷 — 5컨셉×2컷 맨 앞 0~9
-V13_CONCEPTS = ("daily", "minimal", "business", "classic", "gf")
-V13_EXPECT_IDS = ["v13_f20_%s_%02d" % (c, i) for c in V13_CONCEPTS for i in range(1, 3)]
 COLLECTION_SLUGS = ["20s-women-winter-date", "30s-men-office", "20s-men-daily", "30s-women-business", "10s-student-winter", "40s-modern-daily"]
 # Phase 13: 쿠팡 파트너스(AF8094267) 대가성 문구·링크
 COUPANG_DISC = "이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
@@ -220,11 +214,11 @@ CONCEPT_EXP = {c: sum(1 for _l in CATALOG["looks"] if c in _l["_concepts"]) for 
 # Phase 12 (v5.4 · 291룩): 10대 50컷 추가 반영 (f: daily/minimal/business/classic/gf +5씩 · m: daily/minimal/business/classic/bf +5씩)
 # Phase 13 (v5.5 · v20 · 391룩): v11 20·30대 100컷 반영 (f/m 각각 20대 25 · 30대 25 · 컨셉 5종×5컷)
 P5_CONCEPT_MATRIX = {
-    "f": {"daily": 62, "minimal": 62, "business": 62, "classic": 63, "gf": 62},
+    "f": {"daily": 60, "minimal": 60, "business": 60, "classic": 61, "gf": 60},
     "m": {"daily": 38, "minimal": 38, "business": 37, "classic": 36, "bf": 38},
 }
 P5_AGE_MATRIX = {
-    "f": {"kids": 10, "10": 25, "20": 70, "30": 124, "40": 82},
+    "f": {"kids": 10, "10": 25, "20": 60, "30": 124, "40": 82},
     "m": {"kids": 10, "10": 25, "20": 60, "30": 65, "40": 27},
 }
 V8_IDS = [x for x in ("v8_%s_%02d" % (c, i) for i in range(1, 21) for c in ("daily", "minimal", "business", "classic", "gf")) if x != "v8_daily_16" and x not in REMOVED_V23]
@@ -687,7 +681,7 @@ def main():
                            and all(((t[-1].startswith("+") and t[-1][1:] == str(n - _tag_k)) if n > _tag_k else (not t[-1].startswith("+"))) for t, n in zip(g["tagVisible"], _tag_n)))
             _tag_lines_ok = max(g["tagRows"]) <= 18 and max(g["tagOverflow"]) <= 0
             fold_ok = bool(
-                g["count"] == N_LOOKS and N_LOOKS == 498 and g["ids"][:10] == V13_EXPECT_IDS and g["ids"][10:110] == V12_EXPECT_IDS and g["ids"][110:260] == FRONT_MIX_IDS and g["ids"][260:263] == V10_IDS and g["broken"] == 0 and g["overflow"] <= 0
+                g["count"] == N_LOOKS and N_LOOKS == 488 and g["ids"][:100] == V12_EXPECT_IDS and g["ids"][100:250] == FRONT_MIX_IDS and g["ids"][250:253] == V10_IDS and g["broken"] == 0 and g["overflow"] <= 0
                 and _bar.get("visible") and _bar.get("aboveGrid") and _bar.get("text") == COUPANG_DISC
                 and _bar.get("linkHref") == COUPANG_SHORT and _bar.get("linkTarget") == "_blank"
                 and "noopener" in (_bar.get("linkRel") or "") and "sponsored" in (_bar.get("linkRel") or "")
@@ -717,9 +711,9 @@ def main():
                 and g["filterGroups"].get("concept") == ["all", "daily", "minimal", "business", "classic", "gf", "bf"]
                 and g["activePills"] == {"concept": "all"}
                 and g["infoGender"] == "u" and g["infoAge"] == "all"
-                and g["countLabel"].startswith("498")
-                and sum(1 for x in g["ids"][:8] if x.startswith("v13_")) == 8
-                and sum(1 for x in g["ids"][110:118] if x.startswith("t50_")) == 3
+                and g["countLabel"].startswith("488")
+                and sum(1 for x in g["ids"][:8] if x.startswith("v12_")) == 8
+                and sum(1 for x in g["ids"][100:108] if x.startswith("t50_")) == 3
                 and g["favBtns"] == N_LOOKS and g["favActive"] == 0 and g["favCount"] == "0"
                 and g["favFilter"] and g["favFilter"]["text"] == "♥ 찜 (0)" and g["favFilter"]["pressed"] == "false"
                 and g["weather"] and not g["weather"]["hidden"] and g["weather"]["visible"] and g["weather"]["text"] == WEATHER_TEXT
@@ -752,7 +746,7 @@ def main():
                     ok = ok and info["genders"].count("m") == N_MEN and info["genders"].count("f") == N_WOMEN
                 flt["gender_" + code] = {"ok": bool(ok), **info}
             # 연령 (키즈 20 · 10대 20 · 20대 20 · 30대 20 · 40대+ 20)
-            assert AGE_EXP == {"kids": 20, "10": 50, "20": 130, "30": 189, "40": 109}, AGE_EXP
+            assert AGE_EXP == {"kids": 20, "10": 50, "20": 120, "30": 189, "40": 109}, AGE_EXP
             for code, exp in (("kids", AGE_EXP["kids"]), ("10", AGE_EXP["10"]), ("20", AGE_EXP["20"]), ("30", AGE_EXP["30"]), ("40", AGE_EXP["40"]), ("all", N_LOOKS)):
                 page.select_option('#info-form [data-pf="a"]', code)
                 page.wait_for_timeout(160)
@@ -767,7 +761,7 @@ def main():
                     ok = ok and all(x == code for x in info["ages"])
                 flt["age_" + code] = {"ok": bool(ok), **info}
             # 컨셉 — 카탈로그에서 기대값을 직접 계산 (데일리 20 · 미니멀 20 · 비즈니스 20 · 클래식 20 · 여친룩 10 · 남친룩 10)
-            assert CONCEPT_EXP == {"daily": 100, "minimal": 100, "business": 99, "classic": 99, "gf": 62, "bf": 38}, CONCEPT_EXP
+            assert CONCEPT_EXP == {"daily": 98, "minimal": 98, "business": 97, "classic": 97, "gf": 60, "bf": 38}, CONCEPT_EXP
             for code, exp in (("daily", CONCEPT_EXP["daily"]), ("minimal", CONCEPT_EXP["minimal"]), ("business", CONCEPT_EXP["business"]), ("classic", CONCEPT_EXP["classic"]), ("gf", CONCEPT_EXP["gf"]), ("bf", CONCEPT_EXP["bf"]), ("all", N_LOOKS)):
                 page.locator('.pill[data-fk="concept"][data-fv="%s"]' % code).click()
                 page.wait_for_timeout(160)
@@ -796,7 +790,7 @@ def main():
             page.locator('.pill[data-fk="concept"][data-fv="gf"]').click()
             page.wait_for_timeout(150)
             gf_ids = page.evaluate("() => Array.from(document.querySelectorAll('#look-grid .look-card')).map(c => c.dataset.id)")
-            flt["concept_gf_ids"] = {"ok": gf_ids == ids_for(None, None, "gf") and len(gf_ids) == 62 and all(LOOKS[x]["gender"] == "f" for x in gf_ids), "ids": gf_ids}
+            flt["concept_gf_ids"] = {"ok": gf_ids == ids_for(None, None, "gf") and len(gf_ids) == 60 and all(LOOKS[x]["gender"] == "f" for x in gf_ids), "ids": gf_ids}
             reset_filters(page)
             page.locator('#info-form input[type=radio][value="m"]').check(force=True)
             page.select_option('#info-form [data-pf="a"]', "kids")
@@ -1467,7 +1461,7 @@ def main():
             all_detail.append({"id": lid, "rows": len(dd["rows"]), "items": len(exp_items), "itemCount": dd["itemCount"], "expected_count": exp_count, "wonMatches": dd["wonMatches"], "ok": ok, "cutCount": len(cs), "bad_rows": [r["slot"] for r in rows_check["rows"] if not r["ok"]]})
         page.evaluate("() => window.YOZM_APP.closeDetail()")
         page.wait_for_function("() => document.getElementById('drawer').hidden", timeout=5000)
-        report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == N_LOOKS and sum(x["items"] for x in all_detail) == N_CORE_ROWS and N_CORE_ROWS == 1992), "looks": all_detail, "errors": list(errs)}
+        report["all_looks"] = {"ok": bool(all_ok and len(all_detail) == N_LOOKS and sum(x["items"] for x in all_detail) == N_CORE_ROWS and N_CORE_ROWS == 1952), "looks": all_detail, "errors": list(errs)}
         report["buy_order"] = {
             "ok": bool(order_stats["rows"] == N_CORE_ROWS and order_stats["order_ok"] == N_CORE_ROWS and not order_stats["bad"]),
             "rows": order_stats["rows"], "order_ok": order_stats["order_ok"], "bad": order_stats["bad"],
@@ -2247,7 +2241,7 @@ def main():
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
         "v28_all_html": all(all("?v=28" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27) for v in vs) for vs in static["asset_versions"].values()),
         "index_has_data_js": "/assets/data.js?v=28" in index_html,
-        "index_count_498": 'id="look-count" aria-live="polite">498 LOOKS<' in index_html,
+        "index_count_488": 'id="look-count" aria-live="polite">488 LOOKS<' in index_html,
         "coupang_bar_in_index": ('id="affiliate-bar"' in index_html and 'id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>' in index_html
                                  and 'href="' + COUPANG_SHORT + '"' in index_html and 'rel="noopener noreferrer sponsored"' in index_html
                                  and "쿠팡 겨울 코트 특가 보기" in index_html
@@ -2587,20 +2581,6 @@ def main():
     except Exception as _e:  # pragma: no cover
         _lb_v12_bad.append(str(_e))
     _v12_kw_missing = [k for k in V12_KEYWORDS if not any(x.startswith("v12_") for x in ids_for_search(k))]
-    # Phase 16 (v13 · 498룩): 20대 여성 8.5등신 신규 10컷 이미지 스펙
-    _lb_v13_bad = []
-    try:
-        from PIL import Image as _ImV13
-        for _l in V13_LOOKS:
-            _p = os.path.join(ROOT, "assets", "lookbook", _l["id"] + ".jpg")
-            try:
-                _im = _ImV13.open(_p)
-                if _im.size != (800, 1000) or len(_im.getexif()) != 0 or not _im.info.get("progressive") or os.path.getsize(_p) > 200000:
-                    _lb_v13_bad.append(_l["id"])
-            except Exception:
-                _lb_v13_bad.append(_l["id"])
-    except Exception as _e:  # pragma: no cover
-        _lb_v13_bad.append(str(_e))
     static["catalog"] = {
         "looks": len(CATALOG["looks"]), "items_total": sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v),
         "with_url": sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v and v.get("product_url")),
@@ -2612,7 +2592,7 @@ def main():
         "kids_optional_null": sorted((l["id"], k) for l in CATALOG["looks"] if "kids" in l["id"].lower() for k in OPTIONAL if not l["items"].get(k)) == sorted((l["id"], k) for l in CATALOG["looks"] if l["_age"] == "kids" for k in ("belt", "sunglasses")) and sum(1 for l in CATALOG["looks"] if l["_age"] == "kids") == 20,
         "concept_matrix_p5": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and c in l["_concepts"]) == n for g, row in P5_CONCEPT_MATRIX.items() for c, n in row.items()) and all(len(l["_concepts"]) == 1 for l in CATALOG["looks"]),
         "age_matrix_p5": all(sum(1 for l in CATALOG["looks"] if l["gender"] == g and l["_age"] == a) == n for g, row in P5_AGE_MATRIX.items() for a, n in row.items()),
-        "removed_2_cuts_gone": "v8_daily_16" not in CATALOG_ORDER and "v7_f_02_tweed_a" not in CATALOG_ORDER and all(r not in CATALOG_ORDER for r in REMOVED_V23) and len(set(CATALOG_ORDER)) == 498 and sum(1 for x in CATALOG_ORDER if x.startswith("v13_")) == 10 and sum(1 for x in CATALOG_ORDER if x.startswith("t50_")) == 50 and sum(1 for x in CATALOG_ORDER if x.startswith("v11_")) == 100 and sum(1 for x in CATALOG_ORDER if x.startswith("v12_")) == 100 and sum(1 for x in CATALOG_ORDER if x.startswith("v10_")) == 3 and sum(1 for x in CATALOG_ORDER if x.startswith("v8_")) == 96 and sum(1 for x in CATALOG_ORDER if x.startswith("v7_")) == 9 and sum(1 for x in CATALOG_ORDER if x.startswith("v6_")) == 10 and sum(1 for x in CATALOG_ORDER if x.startswith("t26_")) == 20 and sorted(x for x in CATALOG_ORDER if x.startswith("v7_")) == sorted(V7_IDS) and sorted(x for x in CATALOG_ORDER if x.startswith("v8_")) == sorted(V8_IDS),
+        "removed_2_cuts_gone": "v8_daily_16" not in CATALOG_ORDER and "v7_f_02_tweed_a" not in CATALOG_ORDER and all(r not in CATALOG_ORDER for r in REMOVED_V23) and len(set(CATALOG_ORDER)) == 488 and sum(1 for x in CATALOG_ORDER if x.startswith("t50_")) == 50 and sum(1 for x in CATALOG_ORDER if x.startswith("v11_")) == 100 and sum(1 for x in CATALOG_ORDER if x.startswith("v12_")) == 100 and sum(1 for x in CATALOG_ORDER if x.startswith("v10_")) == 3 and sum(1 for x in CATALOG_ORDER if x.startswith("v8_")) == 96 and sum(1 for x in CATALOG_ORDER if x.startswith("v7_")) == 9 and sum(1 for x in CATALOG_ORDER if x.startswith("v6_")) == 10 and sum(1 for x in CATALOG_ORDER if x.startswith("t26_")) == 20 and sorted(x for x in CATALOG_ORDER if x.startswith("v7_")) == sorted(V7_IDS) and sorted(x for x in CATALOG_ORDER if x.startswith("v8_")) == sorted(V8_IDS),
         "back_run_all_le2": _max_back_run(CATALOG_ORDER) <= 2,
         "back_run_f_le2": _max_back_run([l["id"] for l in CATALOG["looks"] if l["gender"] == "f"]) <= 2,
         "back_run_f40_le2": _max_back_run([l["id"] for l in CATALOG["looks"] if l["gender"] == "f" and l["age_group"] == "40대"]) <= 2,
@@ -2685,16 +2665,8 @@ def main():
         "v12_no_teen_label": not any(("10대" in l["title"] or "15세" in l["title"] or "10대" in l["style_note"] or "15세" in l["style_note"]) for l in V12_LOOKS),
         "v12_keywords_covered": _v12_kw_missing == [],
         "v12_male_gf_to_bf": all(l["gender"] == "m" and "bf" in l["_concepts"] and "남친룩" in l["title"] for l in V12_LOOKS if "_bf_" in l["id"]) and sum(1 for l in V12_LOOKS if "_bf_" in l["id"]) == 10 and sum(1 for l in V12_LOOKS if "_gf_" in l["id"]) == 10,
-        # Phase 16 (v13 · 498룩): 20대 여성 8.5등신 신규 10컷
-        "v13_set_10": V13_IDS == V13_EXPECT_IDS and len(V13_LOOKS) == 10 and all(l["gender"] == "f" and l["age_group"] == "20대" and l["concept"] in l["_concepts"] and len(l["_concepts"]) == 1 for l in V13_LOOKS) and all(sum(1 for l in V13_LOOKS if l["concept"] == c) == 2 for c in V13_CONCEPTS),
-        "v13_all_9_items": all(len([v for v in l["items"].values() if v]) == 9 and all(l["items"].get(k) for k in CORE + OPTIONAL) for l in V13_LOOKS),
-        "v13_pool_only": all((v.get("brand"), v.get("model_name"), v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _pool241 for l in V13_LOOKS for v in l["items"].values() if v),
-        "v13_notes_honest": all(v21_item_ok(v) and v21_gender_ok(l, v) for l in V13_LOOKS for v in l["items"].values() if v),
-        "v13_images_ok": _lb_v13_bad == [],
-        "v13_meta_fields": all(l.get("location") and l.get("outfit_summary") and l.get("concept") and l.get("age") and l.get("tags") and len(l["tags"]) >= 3 and l.get("palette") and len(l["palette"]) == 3 and l.get("model_spec", "").startswith("모델 기준 ") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("style_note") for l in V13_LOOKS),
-        "v13_no_teen_label": not any(("10대" in l["title"] or "15세" in l["title"] or "10대" in l["style_note"] or "15세" in l["style_note"]) for l in V13_LOOKS),
-        "front_v13_10_v12_100_then_mix_then_v10": CATALOG_ORDER[:10] == V13_EXPECT_IDS and CATALOG_ORDER[10:110] == V12_EXPECT_IDS and CATALOG_ORDER[110:260] == FRONT_MIX_IDS and CATALOG_ORDER[260:263] == V10_IDS and all(x not in BACK_IDS for x in CATALOG_ORDER[:260]) and _max_back_run(FRONT_MIX_IDS) == 0 and _max_back_run(V12_EXPECT_IDS) == 0 and _max_back_run(V13_EXPECT_IDS) == 0,
-        "women311_men187": N_WOMEN == 311 and N_MEN == 187,
+        "front_v12_100_then_mix_then_v10": CATALOG_ORDER[:100] == V12_EXPECT_IDS and CATALOG_ORDER[100:250] == FRONT_MIX_IDS and CATALOG_ORDER[250:253] == V10_IDS and all(x not in BACK_IDS for x in CATALOG_ORDER[:260]) and _max_back_run(FRONT_MIX_IDS) == 0 and _max_back_run(V12_EXPECT_IDS) == 0,
+        "women301_men187": N_WOMEN == 301 and N_MEN == 187,
         # v21(2026-12-28): 391룩 전 상품 행(3,479행) — AI 코디 이미지 기준 검색어 + 검색 버튼 3종 통일
         "v21_all_search_query": all(v21_item_ok(v) and v21_gender_ok(l, v) for l in CATALOG["looks"] for v in l["items"].values() if v),
         "v21_search_counts": (sum(1 for l in CATALOG["looks"] for v in l["items"].values() if v and v.get("search_type") == "image"),
@@ -2704,7 +2676,7 @@ def main():
         "v21_meta": CATALOG["meta"].get("search_links_v21", {}).get("source_counts", {}).get("note", 0) > 0,
         # v22(2026-12-28): 구 상품명·가격 제거 — 이미지 아이템명(search_desc) 전용 · UI/meta 가격 노출 0건
         "v22_meta": (CATALOG["meta"].get("version") == "v5.11-v26" and "cleanup_v22" in CATALOG["meta"] and "phase14" in CATALOG["meta"] and "phase15" in CATALOG["meta"]
-                     and CATALOG["meta"].get("total_looks") == 498
+                     and CATALOG["meta"].get("total_looks") == 488
                      and sorted(r["id"] for r in CATALOG["meta"]["phase15"]["removed_looks"]) == sorted(REMOVED_V23)
                      and all(not os.path.exists(os.path.join(ROOT, "assets", "lookbook", r + ".jpg")) for r in REMOVED_V23)
                      and not any(w in (CATALOG["meta"].get("notice") or "") for w in ("가격", "예상가", "합계", "확인일 기준", "후기"))
@@ -2798,7 +2770,7 @@ def main():
     st = report["static"]
     if st["inline_style_attrs"] or st["inline_event_attrs"] or st["inline_script_tags"] or st["external_static_refs"] or st["forbidden_words"] or st["pages_dev_refs"]:
         fails.append("static hygiene " + json.dumps({k: st[k] for k in ("inline_style_attrs", "inline_event_attrs", "inline_script_tags", "external_static_refs", "forbidden_words", "pages_dev_refs")}, ensure_ascii=False)[:500])
-    if not (len(st["lookbook_files"]) == 498 and all(v == [800, 1000] for v in st["lookbook_files"].values())):
+    if not (len(st["lookbook_files"]) == 488 and all(v == [800, 1000] for v in st["lookbook_files"].values())):
         fails.append("lookbook files")
     if not all(st["csp"].values()):
         fails.append("csp " + str(st["csp"]))
@@ -2829,7 +2801,7 @@ def main():
         fails.append("static v28 " + str(_st28_bad))
     _cat = st["catalog"]
     _cat_bool_bad = [k for k, v in _cat.items() if isinstance(v, bool) and not v]
-    if not (_cat["looks"] == 498 and _cat["items_total"] == 4442 and _cat["with_url"] == 933 and _cat["urls_https"] and _cat["images_exist"] and _cat["image_paths_assets"] and not _cat["forbidden_in_catalog"] and not _cat["wisestar_in_html"] and not _cat_bool_bad):
+    if not (_cat["looks"] == 488 and _cat["items_total"] == 4352 and _cat["with_url"] == 923 and _cat["urls_https"] and _cat["images_exist"] and _cat["image_paths_assets"] and not _cat["forbidden_in_catalog"] and not _cat["wisestar_in_html"] and not _cat_bool_bad):
         fails.append("catalog " + str(_cat_bool_bad + [k for k in ("forbidden_in_catalog", "wisestar_in_html") if _cat[k]]))
 
     out_path = os.path.join(ROOT, "_verify_report.json")
