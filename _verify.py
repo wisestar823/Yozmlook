@@ -64,8 +64,8 @@ def concepts_of(look):
 # Phase 11 (2026-12-28 · v5.3 · 241룩): 불량 2컷(v8_daily_16 · v7_f_02_tweed_a) 제거 + 연령 한 단계 상향
 # (10→20 · 20→30 · 30→40, 키즈·40대+ 유지) + 뒷모습 분산 재배치 뒤 old140/old240 해시 재계산.
 # v21(2026-12-28): 391룩 전 상품 행에 search_query·search_desc·search_type 추가 + note 새 문구 → old140/old240 해시 재계산
-OLD140_SHA256 = "6ab54569d4fffc742f52e1a5a74f07c45a5d4fba911521366fb3e5677610a7c7"
-OLD240_SHA256 = "1010ea5766c50f0780d70bebde5f603a736080f23be725465d3e1cf5f315f5e6"  # Phase 15: v8 뒷모습 불량 3컷(v8_daily_04·v8_gf_02·v8_gf_17) 제거 반영 재계산
+OLD140_SHA256 = "da6feb91478e6d968cb6e6da086df6566fe4997c8e8228ae63db8376b054c0cf"  # v25: 판매처 관련 필드 삭제 반영 재계산
+OLD240_SHA256 = "9f87a3deef23c9774cf1cb2caed1ed866e70177c047dc0b6dba555f5d705a4b8"  # v25: 판매처 관련 필드 삭제 반영 재계산
 assert len(CATALOG["looks"]) == 488, len(CATALOG["looks"])  # Phase 15 (v23 · 491 → 488룩 · v8 뒷모습 불량 3컷 제거)
 # Phase 11 뒷모습(back) 컷 102개 — work/yozmlook_audit_1228/audit_1228.json view 기준 (제거 2컷 반영)
 BACK_IDS = set("""v6_f_01_daily v6_f_02_minimal v6_f_04_classic v6_f_06_gf v6_m_07_minimal v6_m_08_daily v6_m_10_business v7_f_01_mermaid v7_f_04_wrap v7_f_06_corduroy v7_f_09_flare_maxi v7_f_10_denim_mini v8_business_01 v8_business_02 v8_business_03 v8_business_04 v8_business_05 v8_business_06 v8_business_07 v8_business_08 v8_business_09 v8_business_10 v8_business_11 v8_business_12 v8_business_13 v8_business_14 v8_business_15 v8_business_16 v8_business_17 v8_business_18 v8_business_19 v8_business_20 v8_classic_01 v8_classic_02 v8_classic_03 v8_classic_04 v8_classic_05 v8_classic_06 v8_classic_07 v8_classic_08 v8_classic_09 v8_classic_10 v8_classic_11 v8_classic_12 v8_classic_13 v8_classic_14 v8_classic_15 v8_classic_16 v8_classic_18 v8_classic_19 v8_classic_20 v8_daily_01 v8_daily_04 v8_daily_05 v8_daily_08 v8_daily_09 v8_daily_10 v8_daily_11 v8_daily_12 v8_daily_13 v8_daily_14 v8_daily_17 v8_daily_18 v8_daily_20 v8_gf_01 v8_gf_02 v8_gf_03 v8_gf_04 v8_gf_05 v8_gf_06 v8_gf_07 v8_gf_08 v8_gf_09 v8_gf_10 v8_gf_11 v8_gf_12 v8_gf_13 v8_gf_14 v8_gf_15 v8_gf_16 v8_gf_17 v8_gf_18 v8_gf_19 v8_gf_20 v8_minimal_01 v8_minimal_02 v8_minimal_04 v8_minimal_05 v8_minimal_06 v8_minimal_07 v8_minimal_08 v8_minimal_09 v8_minimal_10 v8_minimal_11 v8_minimal_12 v8_minimal_13 v8_minimal_14 v8_minimal_15 v8_minimal_16 v8_minimal_17 v8_minimal_19 v8_minimal_20""".split())
@@ -105,7 +105,7 @@ _pool241 = set()
 for _l in OLD241_LOOKS:
     for _v in _l["items"].values():
         if _v:
-            _pool241.add((_v["brand"], _v["model_name"], _v.get("color"), _v.get("product_url"), _v.get("est_price_krw"), _v.get("link_verified"), _v.get("link_note"), _v.get("http_status")))
+            _pool241.add((_v.get("brand"), _v.get("model_name"), _v.get("color"), _v.get("product_url"), _v.get("est_price_krw"), _v.get("link_verified"), _v.get("link_note"), _v.get("http_status")))
 TEEN_EXPECT_IDS = [x for _i in range(1, 6) for x in (
     "t50_daily_f_%02d" % _i, "t50_daily_m_%02d" % _i, "t50_minimal_f_%02d" % _i, "t50_minimal_m_%02d" % _i,
     "t50_business_f_%02d" % _i, "t50_business_m_%02d" % _i, "t50_classic_f_%02d" % _i, "t50_classic_m_%02d" % _i,
@@ -143,15 +143,19 @@ def coupang_search_url(q):
     e = enc_js(q)
     return "https://www.coupang.com/np/search?q=" + e + (COUPANG_QRY_SUFFIX % (e, e))
 
-def musinsa_search_url(q):
-    return "https://www.musinsa.com/search/goods?keyword=" + enc_js(q)
-
 def cm29_search_url(q):
     return "https://search.29cm.co.kr/search?keyword=" + enc_js(q)
 
 # v21: 룩 드로어 상품 목록 위 1줄 안내 (쿠팡 대가성 문구 바로 아래)
 SEARCH_NOTICE = "AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다."
-BUY_LABELS = ("쿠팡 비슷한 옷 찾기", "무신사 검색", "29CM 검색")
+BUY_LABELS = ("쿠팡 비슷한 옷 찾기", "29CM 검색")
+# v25: 사이트 전역에서 제거한 판매처 이름 — 검출 전용(리터럴은 조합해 둬 저장소 grep 0건 유지)
+BANNED_STORE = ("musin" + "sa", "무" + "신사")
+
+
+def has_banned_store(s):
+    low = str(s or "").lower()
+    return any(n.lower() in low for n in BANNED_STORE)
 V21_BAD_Q_WORDS = ("실제 상품", "미노출", "미착용", "동일", "자체", "시력교정", "근접 매칭")
 
 
@@ -181,11 +185,11 @@ _old_pool = set()
 for _l in OLD140_LOOKS:
     for _v in _l["items"].values():
         if _v:
-            _old_pool.add((_v["brand"], _v["model_name"], _v.get("color"), _v.get("product_url"), _v.get("est_price_krw"), _v.get("link_verified"), _v.get("link_note"), _v.get("http_status")))
+            _old_pool.add((_v.get("brand"), _v.get("model_name"), _v.get("color"), _v.get("product_url"), _v.get("est_price_krw"), _v.get("link_verified"), _v.get("link_note"), _v.get("http_status")))
 # Phase 11: 제거된 v7_f_02_tweed_a 의 검증 상품(어반드레스 Chess Tweed Mini Skirt BLACK)은
 # 기존 풀 상품으로 v8/v10 에서 계속 쓰이므로 풀에 포함한다.
-_old_pool.add(("어반드레스", "Chess Tweed Mini Skirt BLACK", "블랙", "https://www.musinsa.com/products/3599495", 58000, False,
-               "curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-27)에서 상품명·정가·판매가·후기수 일치 확인", 403))
+# v25(2026-12-29): 판매처 정리로 그 판매처 URL·브랜드·검색어·메모 필드가 카탈로그에서 삭제 → None.
+_old_pool.add(("어반드레스", "Chess Tweed Mini Skirt BLACK", "블랙", None, 58000, False, None, 403))
 
 
 for _l in CATALOG["looks"]:
@@ -503,6 +507,7 @@ BAG_PROBE = """() => {
     coupangLinksSponsored: Array.from(d.querySelectorAll('.bag-item .buy-row a')).filter(a => /coupang\\.com/.test(a.getAttribute('href') || '')).every(a => (a.getAttribute('rel') || '').indexOf('sponsored') !== -1),
     bagTagged: Array.from(d.querySelectorAll('.bag-item .buy-row a')).filter(a => (a.getAttribute('href') || '').indexOf('lptag=AF8094267') !== -1).length,
     pref: ((d.querySelector('.bag-pref-btn.is-active') || {}).textContent || '').trim(),
+    prefBtns: Array.from(d.querySelectorAll('.bag-pref-btn')).map(b => (b.textContent || '').trim()),
     groups: Array.from(d.querySelectorAll('.bag-group')).map(g => ({ store: g.dataset.store, head: ((g.querySelector('.bag-group-head h3') || {}).textContent || '').replace(/\\s+/g, ' ').trim(), items: g.querySelectorAll('.bag-item').length })),
     items: Array.from(d.querySelectorAll('.bag-item')).map(it => ({
       key: it.dataset.bagKey,
@@ -783,7 +788,7 @@ def main():
             sq = {}
             base = page.evaluate(probe_search)
             sq["base"] = {"ok": bool(base.get("exists") and base["boxW"] >= 150 and base["boxH"] >= 28 and base["clearHidden"] is True and base["overflow"] <= 0 and base["inputW"] >= 120 and base["ids"] == CATALOG_ORDER and base["overlapRight"] <= 0), **{k: base.get(k) for k in ("boxW", "boxH", "inputW", "inputH", "clearHidden", "overflow", "overlapRight")}}
-            for q in ("패딩", "무신사 스탠다드", "버건디", "데님", "와이드", "미니스커트", "미디스커트", "롱스커트", "H라인", "A라인", "머메이드", "랩", "새틴", "코듀로이", "펜슬", "트위드", "레더", "플리츠", "슬릿", "슬랙스", "니트", "시어링", "성수", "광화문", "한남", "연남", "삼청", "서촌", "청담", "여의도", "압구정", "북촌", "이태원", "망원", "합정", "도산", "잠실", "건대", "홍대", "신촌", "강남", "을지로", "7등신", "롱다리", "하이웨스트", "부츠컷", "호보백", "발마칸", "더플코트", "셔파", "치노", "하프집", "오버코트", "케이블", "터틀넥", "크로스백", "zz없는검색어", "카고", "바시티", "고프코어", "핀스트라이프", "워크부츠", "이어링", "새첼", "브리프", "플리스", "퀼팅", "트렌치", "맥코트", "가디건", "스웻셔츠", "조거", "무스탕", "벨벳", "스웨이드", "원피스", "앵클부츠", "첼시부츠", "메리제인", "옥스퍼드", "숄더백", "토트백", "백팩", "비니", "크루넥", "골지", "스트라이프", "블레이저"):
+            for q in ("패딩", "스니커즈", "버건디", "데님", "와이드", "미니스커트", "미디스커트", "롱스커트", "H라인", "A라인", "머메이드", "랩", "새틴", "코듀로이", "펜슬", "트위드", "레더", "플리츠", "슬릿", "슬랙스", "니트", "시어링", "성수", "광화문", "한남", "연남", "삼청", "서촌", "청담", "여의도", "압구정", "북촌", "이태원", "망원", "합정", "도산", "잠실", "건대", "홍대", "신촌", "강남", "을지로", "7등신", "롱다리", "하이웨스트", "부츠컷", "호보백", "발마칸", "더플코트", "셔파", "치노", "하프집", "오버코트", "케이블", "터틀넥", "크로스백", "zz없는검색어", "카고", "바시티", "고프코어", "핀스트라이프", "워크부츠", "이어링", "새첼", "브리프", "플리스", "퀼팅", "트렌치", "맥코트", "가디건", "스웻셔츠", "조거", "무스탕", "벨벳", "스웨이드", "원피스", "앵클부츠", "첼시부츠", "메리제인", "옥스퍼드", "숄더백", "토트백", "백팩", "비니", "크루넥", "골지", "스트라이프", "블레이저"):
                 exp_ids = ids_for_search(q)
                 page.fill('#look-search', q)
                 page.wait_for_timeout(140)
@@ -936,25 +941,24 @@ def main():
                     continue
                 q = it.get("search_query") or ""
                 cq = coupang_search_url(q)
-                mq = musinsa_search_url(q)
                 c29 = cm29_search_url(q)
                 btns = r.get("buttons") or []
                 links = r.get("allLinks") or []
                 p_ok = bool(r["primary"] and r["primary"]["href"] == cq and btn_text(r["primary"]) == BUY_LABELS[0]
                             and "sponsored" in (r["primary"].get("rel") or "") and len(links) > 0 and "buy-primary" in (links[0]["cls"] or ""))
-                s_ok = bool(r["secondary"] and r["secondary"]["href"] == mq and btn_text(r["secondary"]) == BUY_LABELS[1])
+                s_ok = bool(r["secondary"] and r["secondary"]["href"] == c29 and btn_text(r["secondary"]) == BUY_LABELS[1]
+                            and "sponsored" not in (r["secondary"].get("rel") or ""))
                 ch = r.get("children") or []
                 bag_ok = bool(r.get("bagAdd") and r["bagAdd"]["label"] in ("+ 담기", "담김 ✓") and r["bagAdd"]["pressed"] in ("true", "false") and "bag-add" in (r["bagAdd"]["cls"] or ""))
                 bag_pos_ok = bool(len(ch) >= 2 and ch[-1].startswith("BUTTON.bag-add"))
-                # v21 [버튼 순서] 쿠팡 비슷한 옷 찾기(buy-primary·sponsored) → 무신사 검색(buy-search) → 29CM 검색(buy-search) → '+ 담기'(bag-add). 후기 버튼 없음.
+                # v25 [버튼 순서] 쿠팡 비슷한 옷 찾기(buy-primary·sponsored) → 29CM 검색(buy-search) → '+ 담기'(bag-add). 2종만, 후기·제거 판매처 링크 없음.
+                no_banned_links = not any(has_banned_store(b.get("href")) or has_banned_store(b.get("label")) for b in links)
                 order_ok = bool(
-                    len(links) == 3 and not r.get("review")
+                    len(links) == 2 and not r.get("review") and no_banned_links
                     and links[0]["href"] == cq and is_coupang_href(links[0]["href"]) and btn_text(links[0]) == BUY_LABELS[0]
                     and "buy-primary" in (links[0]["cls"] or "") and "sponsored" in (links[0].get("rel") or "")
-                    and links[1]["href"] == mq and not is_coupang_href(links[1]["href"]) and btn_text(links[1]) == BUY_LABELS[1]
-                    and "buy-search" in (links[1]["cls"] or "") and "sponsored" not in (links[1].get("rel") or "")
-                    and links[2]["href"] == c29 and not is_coupang_href(links[2]["href"]) and btn_text(links[2]) == BUY_LABELS[2]
-                    and "buy-search" in (links[2]["cls"] or "") and "buy-primary" not in (links[2]["cls"] or "") and "sponsored" not in (links[2].get("rel") or "")
+                    and links[1]["href"] == c29 and not is_coupang_href(links[1]["href"]) and btn_text(links[1]) == BUY_LABELS[1]
+                    and "buy-search" in (links[1]["cls"] or "") and "buy-primary" not in (links[1]["cls"] or "") and "sponsored" not in (links[1].get("rel") or "")
                     and bag_ok and bag_pos_ok
                 )
                 order_stats["rows"] += 1
@@ -1161,7 +1165,7 @@ def main():
         page.wait_for_timeout(900)
         bag = {"steps": {}}
         bag["header_zero"] = page.evaluate("() => ({btn: document.getElementById('bag-open-btn').textContent.replace(/\\s+/g, ' ').trim(), count: document.getElementById('bag-count').textContent, stored: localStorage.getItem('yozm.bag.v1')})")
-        # 1) 세 상품 담기 (두 상점: 무신사 2 · 29CM 1)
+        # 1) 세 상품 담기 (기본 상점: 쿠팡)
         page.locator('.look-card[data-id="m_20_daily_fw"] .look-btn').click()
         page.wait_for_timeout(600)
         for slot in ("outer", "shoes"):
@@ -1201,7 +1205,7 @@ def main():
                     return False
                 if it["price"] != "" or it.get("hasPriceEl"):
                     return False
-                if cit["brand"] in it["name"] or cit["model_name"] in it["name"]:
+                if (cit.get("brand") or "\u0000") in it["name"] or (cit.get("model_name") or "\u0000") in it["name"]:
                     return False
                 if it["meta"] not in ("아직 안 열음", "✓ 열었음"):
                     return False
@@ -1210,19 +1214,21 @@ def main():
                         return False
                 elif it.get("chip"):
                     return False
-                if not all((cit["search_desc"] in (x.get("aria") or "")) and ((cit["brand"] or "\u0000") not in (x.get("aria") or "")) for x in it["links"]):
+                if not all((cit["search_desc"] in (x.get("aria") or "")) and ((cit.get("brand") or "\u0000") not in (x.get("aria") or "")) for x in it["links"]):
                     return False
             return True
         def _bag_links_ok(probe, pref_idx):
-            """v21: 바구니 상품도 3종 검색 버튼 — 선택한 상점(pref_idx)이 buy-primary·맨 앞, 나머지는 buy-search."""
+            """v25: 바구니 상품도 2종 검색 버튼 — 선택한 상점(pref_idx)이 buy-primary·맨 앞, 나머지는 buy-search."""
             if len(probe["items"]) != 3:
                 return False
             for it, q in zip(probe["items"], bag_q):
-                exp = [coupang_search_url(q), musinsa_search_url(q), cm29_search_url(q)]
+                exp = [coupang_search_url(q), cm29_search_url(q)]
                 lk = it["links"]
-                if len(lk) != 3 or [btn_text(x).replace("↗", "").strip() for x in lk] != list(BUY_LABELS):
+                if len(lk) != 2 or [btn_text(x).replace("↗", "").strip() for x in lk] != list(BUY_LABELS):
                     return False
                 if [x["href"] for x in lk] != exp:
+                    return False
+                if any(has_banned_store(x.get("href")) or has_banned_store(x.get("label")) for x in lk):
                     return False
                 for i, x in enumerate(lk):
                     if i == pref_idx:
@@ -1251,20 +1257,17 @@ def main():
             and b0["bodyLocked"]
         )
         bag["steps"]["open"] = {"probe": b0, "expected_count": "3개", "ok": b0_ok}
-        # 4) 열 상점 토글: 무신사 → 29CM → 쿠팡 (기본)
-        page.locator('#bag-drawer [data-bag-pref="musinsa"]').click()
-        page.wait_for_timeout(250)
-        b1 = page.evaluate(BAG_PROBE)
+        # 4) 열 상점 토글: 29CM → 쿠팡 (기본) — 버튼은 쿠팡·29CM 2종
         page.locator('#bag-drawer [data-bag-pref="29cm"]').click()
         page.wait_for_timeout(250)
         b1b = page.evaluate(BAG_PROBE)
         page.locator('#bag-drawer [data-bag-pref="coupang"]').click()
         page.wait_for_timeout(250)
         b1c = page.evaluate(BAG_PROBE)
-        b1_ok = bool(b1["pref"] == "무신사" and [(g["store"], g["items"]) for g in b1["groups"]] == [("무신사", 3)] and _bag_links_ok(b1, 1)
-                     and b1b["pref"] == "29CM" and [(g["store"], g["items"]) for g in b1b["groups"]] == [("29CM", 3)] and _bag_links_ok(b1b, 2)
+        b1_ok = bool(b1b.get("prefBtns") == ["쿠팡", "29CM"]
+                     and b1b["pref"] == "29CM" and [(g["store"], g["items"]) for g in b1b["groups"]] == [("29CM", 3)] and _bag_links_ok(b1b, 1)
                      and b1c["pref"] == "쿠팡" and [(g["store"], g["items"]) for g in b1c["groups"]] == [("쿠팡", 3)] and _bag_links_ok(b1c, 0))
-        bag["steps"]["pref_toggle"] = {"musinsa_groups": b1["groups"], "29cm_groups": b1b["groups"], "coupang_groups": b1c["groups"], "ok": b1_ok}
+        bag["steps"]["pref_toggle"] = {"pref_btns": b1b.get("prefBtns"), "29cm_groups": b1b["groups"], "coupang_groups": b1c["groups"], "ok": b1_ok}
         # 5) 다음 상품 열기 → 새 탭(쿠팡 비슷한 옷 찾기 URL = 쿠팡 파트너스 추적 링크) + ✓ 표시 + 라벨 갱신
         page.locator('#bag-next').click()
         page.wait_for_timeout(700)
@@ -1406,7 +1409,7 @@ def main():
         mb = page.evaluate(BAG_PROBE)
         page.screenshot(path=os.path.join(SHOTS, "v43_bag_mob.png"))
         mb_keys = [("m_30_business_fw", "outer"), ("f_20_daily_fw", "bottom"), ("m_30_business_fw", "shoes")]
-        mb_ok = bool(mb["open"] and mb["panelW"] == 390 and mb["overflow"] <= 0 and mb["panelOverflow"] <= 0 and len(mb["items"]) == 3 and mb["count"] == "3" and mb["countText"] == "3개" and not mb["wonMatches"] and not mb["hasOldSumLabel"] and [g["store"] for g in mb["groups"]] == ["쿠팡"] and all(len(it["links"]) == 3 and it["links"][0]["label"].replace("↗", "").strip() == "쿠팡 비슷한 옷 찾기" for it in mb["items"]) and _bag_items_v22_ok(mb, mb_keys))
+        mb_ok = bool(mb["open"] and mb["panelW"] == 390 and mb["overflow"] <= 0 and mb["panelOverflow"] <= 0 and len(mb["items"]) == 3 and mb["count"] == "3" and mb["countText"] == "3개" and not mb["wonMatches"] and not mb["hasOldSumLabel"] and [g["store"] for g in mb["groups"]] == ["쿠팡"] and all(len(it["links"]) == 2 and [btn_text(x).replace("↗", "").strip() for x in it["links"]] == list(BUY_LABELS) for it in mb["items"]) and _bag_items_v22_ok(mb, mb_keys))
         report["mobile_bag"] = {"probe": {k: mb.get(k) for k in ("panelW", "panelH", "overflow", "panelOverflow", "count", "countText", "wonMatches", "groups", "nextLabel")}, "ok": mb_ok, "errors": list(errs)}
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
@@ -1467,7 +1470,7 @@ def main():
                             and f3["ids"] == [fav_a, fav_b] and f3["label"].startswith("2") and f3["pressed"] == "true" and f3["active"] is True
                             and f4["cards"] == N_LOOKS and f4["pressed"] == "false")
 
-        # 룩 드로어: 찜 토글 · 공유(링크 복사) · 구매 버튼 클릭 통계(쿠팡 → 무신사 → 29CM)
+        # 룩 드로어: 찜 토글 · 공유(링크 복사) · 구매 버튼 클릭 통계(쿠팡 → 29CM)
         page.locator('.look-card[data-id="%s"] .look-btn' % fav_a).click()
         page.wait_for_timeout(700)
         dd23 = page.evaluate(DRAWER_PROBE)
@@ -1476,10 +1479,8 @@ def main():
         sh = page.evaluate(r"""() => ({ toast: document.getElementById('toast').textContent, show: document.getElementById('toast').classList.contains('show'), stats: window.__yozmStats(), ls: JSON.parse(localStorage.getItem('yozm_click_stats') || '{}') })""")
         page.locator("#drawer a.buy-primary").first.click()
         page.wait_for_timeout(300)
-        page.locator("#drawer a.buy-search").nth(0).click()
-        page.wait_for_timeout(300)
-        page.locator("#drawer a.buy-search").nth(1).click()
-        page.wait_for_timeout(300)
+        page.locator("#drawer a.buy-search").first.click()
+        page.wait_for_timeout(1500)  # 29CM 검색 리다이렉트 팝업 캡처 대기
         st2 = page.evaluate("window.__yozmStats()")
         page.locator("#drawer [data-fav-toggle]").click()
         page.wait_for_timeout(250)
@@ -1495,9 +1496,9 @@ def main():
             and len(dd23["shareBtns"]) == 2 and dd23["actionsAboveSpec"]
             and sh["show"] and ("https://yozmlook.com/?look=" + fav_a) in sh["toast"] and "복사" in sh["toast"]
             and sh["stats"]["share"] == 1 and sh["ls"].get("share") == 1
-            and st2["coupang"] == 1 and st2["musinsa"] == 1 and st2["29cm"] == 1 and st2["fav"] == 2 and st2["share"] == 1 and st2["total"] == 6
-            and len(popups23) >= 2 and "coupang.com" in popups23[0] and "lptag=AF8094267" in popups23[0]
-            and "musinsa.com" in popups23[1]
+            and st2["coupang"] == 1 and st2["29cm"] == 1 and st2["fav"] == 2 and st2["share"] == 1 and st2["total"] == 5
+            and len(popups23) == 2 and "coupang.com" in popups23[0] and "lptag=AF8094267" in popups23[0]
+            and "29cm.co.kr" in popups23[1] and not any(has_banned_store(u) for u in popups23)
             and dfav["pressed"] == "false" and dfav["text"] == "♡ 찜하기" and dfav["count"] == "1" and dfav["stored"] == [fav_b] and dfav["grid"] == 1
             and dfav2["pressed"] == "true" and "찜함" in dfav2["text"] and dfav2["count"] == "2" and sorted(dfav2["stored"]) == sorted([fav_a, fav_b])
         )
@@ -1895,7 +1896,7 @@ def main():
                 site_files.append(os.path.join(dirpath, fn))
     static["files"] = len(site_files)
     # Phase 13(v20): 쿠팡 파트너스 대가성 링크(lptag=AF8094267 · link.coupang.com/a/jQO8GZUb6W)는 의도된 허용 — 개인정보·금지어만 검사
-    forbidden = ["더존", "현규", "임현규", "wisestar", "dujon", "picsum", "unsplash"]
+    forbidden = ["더존", "현규", "임현규", "wisestar", "dujon", "picsum", "unsplash", "musin" + "sa", "무" + "신사"]
     for f in site_files:
         txt = open(f, encoding="utf-8").read()
         rel = os.path.relpath(f, ROOT)
@@ -1949,8 +1950,8 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v24_all_html": all(all("?v=24" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23) for v in vs) for vs in static["asset_versions"].values()),
-        "index_has_data_js": "/assets/data.js?v=24" in index_html,
+        "v25_all_html": all(all("?v=25" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24) for v in vs) for vs in static["asset_versions"].values()),
+        "index_has_data_js": "/assets/data.js?v=25" in index_html,
         "index_count_488": 'id="look-count" aria-live="polite">488 LOOKS<' in index_html,
         "coupang_bar_in_index": ('id="affiliate-bar"' in index_html and 'id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>' in index_html
                                  and 'href="' + COUPANG_SHORT + '"' in index_html and 'rel="noopener noreferrer sponsored"' in index_html
@@ -2008,7 +2009,7 @@ def main():
             "cards": len(_cards),
             "hrefs_ok": _hrefs == _cards and all(x in LOOKS for x in _cards) and len(_cards) == len(set(_cards)),
             "imgs_exist": len(_imgs) == len(_cards) and all(os.path.exists(os.path.join(ROOT, u.split("?")[0].lstrip("/"))) for u in _imgs),
-            "img_v24": bool(_imgs) and all("?v=24" in u for u in _imgs),
+            "img_v25": bool(_imgs) and all("?v=25" in u for u in _imgs),
             "canonical": ('<link rel="canonical" href="%s">' % _canon) in _h,
             "ogurl": ('<meta property="og:url" content="%s">' % _canon) in _h,
             "disclosure": (COUPANG_DISC in _h and COUPANG_SHORT in _h and 'rel="noopener noreferrer sponsored"' in _h and _h.index('id="affiliate-bar"') < _h.index('class="collection-grid"')),
@@ -2017,7 +2018,7 @@ def main():
             "no_price": not re.search(r"\d[\d,]*원", _h),
             "no_brand": not _brand_hit,
             "main_link": ('href="/#lookbook"' in _h and 'href="/size-guide/"' in _h),
-            "assets_v24": all(x in _h for x in ('/assets/style.css?v=24', '/assets/app.js?v=24', '/assets/counter.js?v=24')) and '?v=23' not in _h,
+            "assets_v25": all(x in _h for x in ('/assets/style.css?v=25', '/assets/app.js?v=25', '/assets/counter.js?v=25')) and '?v=24' not in _h,
             "sitemap": _canon in sm_txt,
         }
         _ent["ok"] = bool(12 <= len(_cards) <= 24 and all(v for k, v in _ent.items() if k not in ("cards", "ok")))
@@ -2050,6 +2051,48 @@ def main():
         "kids_search_parse_js": all(t in app_js for t in ("'20대': '20'", "'키즈': 'kids'", "out.height = +mh[1]", "SEARCH_AGE_TOKEN[tk]", "effAge = (profile.age === 'all' || profile.age === q.age) ? q.age : 'none'")),
         "kids_search_parse_outputs": all(t in app_js for t in ("검색어의 연령(", "연령 필터를 ‘전체’로 바꾸거나", "에 맞는 룩이 없어요")),
         "kids_guard_age_label": all(t in app_js for t in ("AGE_LABEL[qNow.age]", "AGE_LABEL[profile.age]")),
+    }
+    # v25 (2026-12-29): 판매처 정리 — 제휴는 쿠팡 파트너스(AF8094267) 단독, 상품 행 버튼 2종(쿠팡 · 29CM), 사이트 전체 제거 판매처 0건
+    _banned_site = []
+    for _f in site_files:
+        try:
+            _txt = open(_f, encoding="utf-8").read()
+        except Exception:
+            continue
+        if has_banned_store(_txt):
+            _banned_site.append(os.path.relpath(_f, ROOT))
+    _banned_repo = []
+    for _dirpath, _dirnames, _filenames in os.walk(ROOT):
+        _dirnames[:] = [d for d in _dirnames if d not in ("_shots", ".git", "__pycache__")]
+        for _fn in _filenames:
+            if _fn == "_verify_report.json" or _fn.endswith((".jpg", ".png", ".jpeg", ".gif", ".webp", ".ico", ".pyc", ".pdf")):
+                continue
+            _fp = os.path.join(_dirpath, _fn)
+            try:
+                _txt = open(_fp, encoding="utf-8").read()
+            except Exception:
+                continue
+            if has_banned_store(_rel := os.path.relpath(_fp, ROOT)) or has_banned_store(_txt):
+                _banned_repo.append(_rel)
+    static["v25"] = {
+        "no_banned_store_site": _banned_site == [],
+        "no_banned_store_repo": _banned_repo == [],
+        "banned_site_files": _banned_site,
+        "banned_repo_files": _banned_repo,
+        "buy_stores_two_js": (app_js.count("key: '29cm', label: '29CM 검색'") == 1
+                              and "key: 'coupang', label: '쿠팡 비슷한 옷 찾기'" in app_js
+                              and "BUY_STORES.forEach" in app_js),
+        "coupang_single_affiliate_js": (app_js.count("on: true") == 1 and "coupang: { label: '쿠팡', on: true }" in app_js
+                                        and "COUPANG_PARTNER_TAG = 'AF8094267'" in app_js),
+        "bag_store_order_two_js": "BAG_STORE_ORDER = ['coupang', '29cm']" in app_js and app_js.count("BAG_STORE_ORDER") >= 2,
+        "coupang_links_kept": ("lptag=' + COUPANG_PARTNER_TAG" in app_js and COUPANG_SHORT in index_html
+                               and ('id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>') in index_html),
+        "catalog_no_banned_store": not has_banned_store(json.dumps(CATALOG, ensure_ascii=False)),
+        "catalog_cleanup_meta": bool(CATALOG["meta"].get("store_cleanup_v25")
+                                     and CATALOG["meta"]["store_cleanup_v25"]["removed_fields"].get("product_url") == 2729
+                                     and CATALOG["meta"]["store_cleanup_v25"]["removed_fields"].get("brand") == 1840
+                                     and CATALOG["meta"]["store_cleanup_v25"]["removed_fields"].get("exact_search_query") == 1840),
+        "drawer_labels_js": "'29CM 검색'" in app_js and "'쿠팡 비슷한 옷 찾기'" in app_js and "'무" not in app_js.split("BUY_STORES")[1].split("];")[0],
     }
     # v8 manifest 원문 대조 (manifest.json 의 age·location·skirt_type·outfit_summary·concept 그대로)
     _man = json.load(open(os.path.join(WS, "downloads", "lookbook_v8", "manifest.json"), encoding="utf-8"))
@@ -2224,7 +2267,7 @@ def main():
         "v10_manifest_match": V10_MANIFEST_OK,
         "v10_all_9_items": all(len([v for v in l["items"].values() if v]) == 9 and all(l["items"].get(k) for k in CORE + OPTIONAL) for l in NEW3_LOOKS),
         "v10_women_only": all(l["gender"] == "f" and l["age_group"] == "30대" and l["age"] == "30대 초반" and l.get("season") == "fw" for l in NEW3_LOOKS),
-        "v10_pool_only": all((v["brand"], v["model_name"], v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _old_pool for l in NEW3_LOOKS for v in l["items"].values() if v),
+        "v10_pool_only": all((v.get("brand"), v.get("model_name"), v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _old_pool for l in NEW3_LOOKS for v in l["items"].values() if v),
         "v10_notes_honest": all(v21_item_ok(v) and v21_gender_ok(l, v) for l in NEW3_LOOKS for v in l["items"].values() if v),
         "v10_tags_covered": V10_TAG_MISSING == [],
         "v10_images_ok": _lb_v10_bad == [],
@@ -2234,7 +2277,7 @@ def main():
         "v8_women_only": all(l["gender"] == "f" and l["age_group"] in ("30대", "40대") for l in NEW100_LOOKS),
         "v8_meta_fields": all(l.get("location") and l.get("skirt_type") and l.get("outfit_summary") and l.get("concept") and l.get("age") and l.get("tags") and l.get("palette") and len(l["palette"]) == 3 for l in NEW100_LOOKS),
         "v8_manifest_match": V8_MANIFEST_OK,
-        "v8_pool_only": all((v["brand"], v["model_name"], v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _old_pool for l in NEW100_LOOKS for v in l["items"].values() if v),
+        "v8_pool_only": all((v.get("brand"), v.get("model_name"), v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _old_pool for l in NEW100_LOOKS for v in l["items"].values() if v),
         "v8_notes_honest": all(v21_item_ok(v) and v21_gender_ok(l, v) for l in NEW100_LOOKS for v in l["items"].values() if v),
         "v8_keywords_covered": V8_KW_MISSING == [],
         "v8_places_covered": V8_PLACE_MISSING == [],
@@ -2244,8 +2287,8 @@ def main():
         "teen_age_group": all(l["age_group"] == "10대" and re.match(r"^(14|15|16|17)세 (중2|중3|고1|고2)$", l["age"]) and l["school"] in ("중2", "중3", "고1", "고2") for l in TEEN_LOOKS) and all(14 <= int(l["age"][:2]) <= 17 for l in TEEN_LOOKS),
         "teen_manifest_match": TEEN_MANIFEST_OK,
         "teen_all_9_items": all(len([v for v in l["items"].values() if v]) == 9 and all(l["items"].get(k) for k in CORE + OPTIONAL) for l in TEEN_LOOKS),
-        "teen_pool_only": all((v["brand"], v["model_name"], v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _pool241 for l in TEEN_LOOKS for v in l["items"].values() if v),
-        "teen_no_kids_brands": not any(any(b in v["brand"] for b in ("TOPTEN KIDS", "BEBE DE PINO", "NEW BALANCE KIDS")) for l in TEEN_LOOKS for v in l["items"].values() if v),
+        "teen_pool_only": all((v.get("brand"), v.get("model_name"), v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _pool241 for l in TEEN_LOOKS for v in l["items"].values() if v),
+        "teen_no_kids_brands": not any(any(b in (v.get("brand") or "") for b in ("TOPTEN KIDS", "BEBE DE PINO", "NEW BALANCE KIDS")) for l in TEEN_LOOKS for v in l["items"].values() if v),
         "teen_notes_honest": all(v21_item_ok(v) and v21_gender_ok(l, v) for l in TEEN_LOOKS for v in l["items"].values() if v),
         "teen_images_ok": _lb_teen_bad == [],
         "teen_meta_fields": all(l.get("location") and l.get("outfit_summary") and l.get("concept") and l.get("age") and l.get("school") and l.get("tags") and len(l["tags"]) >= 3 and l.get("palette") and len(l["palette"]) == 3 and l.get("model_spec", "").startswith("모델 기준 ") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("style_note") for l in TEEN_LOOKS),
@@ -2256,8 +2299,8 @@ def main():
         "v11_concept_matrix": all(sum(1 for l in V11_LOOKS if l["gender"] == g[0] and l["age_group"] == a and c in l["_concepts"]) == 5 for g in V11_GROUPS for a, c in ((("20대" if g[1:3] == "20" else "30대"), ("bf" if (c0 == "gf" and g[0] == "m") else c0)) for c0 in V11_CONCEPTS)) and all(l["concept"] in l["_concepts"] and len(l["_concepts"]) == 1 for l in V11_LOOKS),
         "v11_manifest_match": V11_MANIFEST_OK,
         "v11_all_9_items": all(len([v for v in l["items"].values() if v]) == 9 and all(l["items"].get(k) for k in CORE + OPTIONAL) for l in V11_LOOKS),
-        "v11_pool_only": all((v["brand"], v["model_name"], v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _pool241 for l in V11_LOOKS for v in l["items"].values() if v),
-        "v11_no_kids_brands": not any(any(b in v["brand"] for b in ("TOPTEN KIDS", "BEBE DE PINO", "NEW BALANCE KIDS")) or "BERKELEY PACK MINI" in v["model_name"] or "키즈 헤어 퍼퓸" in v["model_name"] for l in V11_LOOKS for v in l["items"].values() if v),
+        "v11_pool_only": all((v.get("brand"), v.get("model_name"), v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _pool241 for l in V11_LOOKS for v in l["items"].values() if v),
+        "v11_no_kids_brands": not any(any(b in (v.get("brand") or "") for b in ("TOPTEN KIDS", "BEBE DE PINO", "NEW BALANCE KIDS")) or "BERKELEY PACK MINI" in (v.get("model_name") or "") or "키즈 헤어 퍼퓸" in (v.get("model_name") or "") for l in V11_LOOKS for v in l["items"].values() if v),
         "v11_notes_honest": all(v21_item_ok(v) and v21_gender_ok(l, v) for l in V11_LOOKS for v in l["items"].values() if v),
         "v11_images_ok": _lb_v11_bad == [],
         "v11_meta_fields": all(l.get("location") and l.get("outfit_summary") and l.get("concept") and l.get("age") and l.get("tags") and len(l["tags"]) >= 3 and l.get("palette") and len(l["palette"]) == 3 and l.get("model_spec", "").startswith("모델 기준 ") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("style_note") for l in V11_LOOKS),
@@ -2269,8 +2312,8 @@ def main():
         "v12_concept_matrix": all(sum(1 for l in V12_LOOKS if l["gender"] == g[0] and l["age_group"] == a and c in l["_concepts"]) == 5 for g in V12_GROUPS for a, c in (((("20대" if g[1:3] == "20" else "30대"), ("bf" if (c0 == "gf" and g[0] == "m") else c0)) for c0 in V12_CONCEPTS))) and all(l["concept"] in l["_concepts"] and len(l["_concepts"]) == 1 for l in V12_LOOKS),
         "v12_manifest_match": V12_MANIFEST_OK,
         "v12_all_9_items": all(len([v for v in l["items"].values() if v]) == 9 and all(l["items"].get(k) for k in CORE + OPTIONAL) for l in V12_LOOKS),
-        "v12_pool_only": all((v["brand"], v["model_name"], v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _pool241 for l in V12_LOOKS for v in l["items"].values() if v),
-        "v12_no_kids_brands": not any(any(b in v["brand"] for b in ("TOPTEN KIDS", "BEBE DE PINO", "NEW BALANCE KIDS")) or "BERKELEY PACK MINI" in v["model_name"] or "키즈 헤어 퍼퓸" in v["model_name"] for l in V12_LOOKS for v in l["items"].values() if v),
+        "v12_pool_only": all((v.get("brand"), v.get("model_name"), v.get("color"), v.get("product_url"), v.get("est_price_krw"), v.get("link_verified"), v.get("link_note"), v.get("http_status")) in _pool241 for l in V12_LOOKS for v in l["items"].values() if v),
+        "v12_no_kids_brands": not any(any(b in (v.get("brand") or "") for b in ("TOPTEN KIDS", "BEBE DE PINO", "NEW BALANCE KIDS")) or "BERKELEY PACK MINI" in (v.get("model_name") or "") or "키즈 헤어 퍼퓸" in (v.get("model_name") or "") for l in V12_LOOKS for v in l["items"].values() if v),
         "v12_notes_honest": all(v21_item_ok(v) and v21_gender_ok(l, v) for l in V12_LOOKS for v in l["items"].values() if v),
         "v12_images_ok": _lb_v12_bad == [],
         "v12_meta_fields": all(l.get("location") and l.get("outfit_summary") and l.get("concept") and l.get("age") and l.get("tags") and len(l["tags"]) >= 3 and l.get("palette") and len(l["palette"]) == 3 and l.get("model_spec", "").startswith("모델 기준 ") and l.get("fit_notes", {}).get("pros") and l.get("fit_notes", {}).get("cons") and l.get("style_note") for l in V12_LOOKS),
@@ -2287,7 +2330,7 @@ def main():
         "v21_no_dupe_q_in_look": all(len(set(v["search_query"] for v in l["items"].values() if v)) == len([v for v in l["items"].values() if v]) for l in CATALOG["looks"]),
         "v21_meta": CATALOG["meta"].get("search_links_v21", {}).get("source_counts", {}).get("note", 0) > 0,
         # v22(2026-12-28): 구 상품명·가격 제거 — 이미지 아이템명(search_desc) 전용 · UI/meta 가격 노출 0건
-        "v22_meta": (CATALOG["meta"].get("version") == "v5.9-v23" and "cleanup_v22" in CATALOG["meta"] and "phase14" in CATALOG["meta"] and "phase15" in CATALOG["meta"]
+        "v22_meta": (CATALOG["meta"].get("version") == "v5.10-v25" and "cleanup_v22" in CATALOG["meta"] and "phase14" in CATALOG["meta"] and "phase15" in CATALOG["meta"]
                      and CATALOG["meta"].get("total_looks") == 488
                      and sorted(r["id"] for r in CATALOG["meta"]["phase15"]["removed_looks"]) == sorted(REMOVED_V23)
                      and all(not os.path.exists(os.path.join(ROOT, "assets", "lookbook", r + ".jpg")) for r in REMOVED_V23)
@@ -2388,9 +2431,14 @@ def main():
     _st24_bad = [k for k, v in _st24.items() if isinstance(v, bool) and not v]
     if _st24_bad:
         fails.append("static v24 " + str(_st24_bad))
+    _st25 = st.get("v25", {})
+    _st25_bad = [k for k, v in _st25.items() if isinstance(v, bool) and not v]
+    if _st25_bad:
+        fails.append("static v25 " + str(_st25_bad) + " site=" + str(_st25.get("banned_site_files"))
+                     + " repo=" + str(_st25.get("banned_repo_files")))
     _cat = st["catalog"]
     _cat_bool_bad = [k for k, v in _cat.items() if isinstance(v, bool) and not v]
-    if not (_cat["looks"] == 488 and _cat["items_total"] == 4352 and _cat["with_url"] == 4259 and _cat["urls_https"] and _cat["images_exist"] and _cat["image_paths_assets"] and not _cat["forbidden_in_catalog"] and not _cat["wisestar_in_html"] and not _cat_bool_bad):
+    if not (_cat["looks"] == 488 and _cat["items_total"] == 4352 and _cat["with_url"] == 1530 and _cat["urls_https"] and _cat["images_exist"] and _cat["image_paths_assets"] and not _cat["forbidden_in_catalog"] and not _cat["wisestar_in_html"] and not _cat_bool_bad):
         fails.append("catalog " + str(_cat_bool_bad + [k for k in ("forbidden_in_catalog", "wisestar_in_html") if _cat[k]]))
 
     out_path = os.path.join(ROOT, "_verify_report.json")
@@ -2427,7 +2475,7 @@ def main():
     print(report.get("kids_restore"))
     print("=== ALL LOOKS ===")
     print(" ok=", report["all_looks"]["ok"], "looks=", len(report["all_looks"]["looks"]), "rows=", sum(x["rows"] for x in report["all_looks"]["looks"]), "bad=", [x for x in report["all_looks"]["looks"] if not x["ok"]], "errors=", report["all_looks"]["errors"])
-    print("=== BUY ORDER (v21: 쿠팡 비슷한 옷 찾기 → 무신사 검색 → 29CM 검색) ===")
+    print("=== BUY ORDER (v25: 쿠팡 비슷한 옷 찾기 → 29CM 검색) ===")
     print(" ok=", report["buy_order"]["ok"], "rows=", report["buy_order"]["rows"], "order_ok=", report["buy_order"]["order_ok"], "bad=", report["buy_order"]["bad"][:3])
     print("=== MOBILE DRAWER ===")
     print(report["mobile_drawer"])
@@ -2455,6 +2503,7 @@ def main():
     print(" x_close:", {k: (_v24p.get("x_close") or {}).get(k) for k in ("len",)})
     print(" kids_guard:", {k: ((v or {}).get("n"), (v or {}).get("ages")) for k, v in ((_v24p.get("kids_guard") or {}).get("steps") or {}).items()})
     print(" static v24:", st.get("v24"))
+    print(" static v25:", st.get("v25"))
     print("FAILURES:", len(fails))
     for x in fails:
         print(" -", x)

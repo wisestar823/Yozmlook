@@ -99,9 +99,6 @@
   const G_ALL = ['m', 'f', 'u'];
 
   const BRANDS = [
-    { id: 'musinsa', name: '무신사 스탠다드', gender: G_ALL, ages: ALL_AGES, slots: ['outer', 'top', 'bottom'],
-      styles: ['daily', 'minimal', 'street', 'business'], tiers: ['value', 'basic'],
-      price: { outer: [49000, 89000], top: [19000, 39000], bottom: [29000, 49000] } },
     { id: 'uniqlo', name: '유니클로', gender: G_ALL, ages: ALL_AGES, slots: ['outer', 'top', 'bottom'],
       styles: ['daily', 'minimal', 'business'], tiers: ['value', 'basic'],
       price: { outer: [49000, 99000], top: [19000, 39000], bottom: [29000, 49000] } },
@@ -198,9 +195,6 @@
       styles: ['minimal', 'business', 'daily'], tiers: ['basic'], price: { necklace: [39000, 99000], watch: [89000, 149000] } },
     { id: 'lloyd', name: '로이드', gender: ['f'], ages: [10, 20, 30, 40], types: ['necklace', 'watch'],
       styles: ['daily', 'street', 'minimal', 'business'], tiers: ['value'], price: { necklace: [19000, 49000], watch: [49000, 89000] } },
-    { id: 'amus', name: '무신사 스탠다드', gender: G_ALL, ages: ALL_AGES, types: ['bag', 'belt', 'hat', 'scarf'],
-      styles: ['daily', 'minimal', 'street', 'business'], tiers: ['value', 'basic'],
-      price: { bag: [29000, 59000], belt: [19000, 29000], hat: [19000, 29000], scarf: [19000, 29000] } },
     { id: 'auniqlo', name: '유니클로', gender: G_ALL, ages: ALL_AGES, types: ['scarf'],
       styles: ['daily', 'minimal', 'business'], tiers: ['value', 'basic'], price: { scarf: [19000, 29000] } },
     { id: 'acos', name: '코스', gender: G_ALL, ages: [20, 30, 40, 50], types: ['bag', 'belt', 'scarf'],

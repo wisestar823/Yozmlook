@@ -6,7 +6,7 @@
   · 전체 120룩 (여 62 · 남 58) — 신규 룩 id 는 모두 `t26_` prefix (기존 id 와 겹치지 않음)
 - 신규 20룩 이미지: downloads/lookbook_p5/final → assets/lookbook/t26_*.jpg
   (승인 샘플 4컷: downloads/lookbook_trend_sample/final/trend_*.jpg 재사용)
-- 상품: 기존 검증 풀(184종) 재사용 + 2026 대표 상품 31종은 2026-12-26 무신사 검색 SSR에서
+- 상품: 기존 검증 풀(184종) 재사용 + 2026 대표 상품 31종은 2026-12-26 검색 결과 SSR에서
   상품명·정가·판매가·후기 수를 실제 확인해 추가(`link_verified: false`, curl 403 봇차단, link_note에 근거 기재).
   가짜 URL·가짜 후기 0건.
 """
@@ -24,8 +24,8 @@ BASE_ORDER = [l['id'] for l in d['looks']]
 OPT5 = ['accessory', 'sunglasses', 'bag', 'perfume', 'belt']
 CORE = ['outer', 'top', 'bottom', 'shoes']
 
-MUSINSA_NOTE = 'curl 403 (Cloudflare 봇차단) — 무신사 검색 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인'
-P5_NOTES = 'Phase 5 (2026 F/W 트렌드) 룩 — 예상가는 2026-12-26 무신사 검색 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인.'
+STORE_NOTE = 'curl 403 (Cloudflare 봇차단) — 검색 결과 SSR(2026-12-26)에서 상품명·정가·판매가·후기수 일치 확인'
+P5_NOTES = 'Phase 5 (2026 F/W 트렌드) 룩 — 예상가는 2026-12-26 검색 결과 기준 정가, 링크는 검증 결과를 함께 표기. 후기는 원사이트 상품 페이지 후기 탭에서 확인.'
 
 
 def score(rs):
@@ -41,7 +41,7 @@ def rv(rc, rs, rate, price):
     return s
 
 
-# ── 2026 대표 신규 상품 (무신사 검색 SSR 확인, 2026-12-26) ──────────────────
+# ── 2026 대표 신규 상품 (검색 결과 SSR 확인, 2026-12-26) ──────────────────
 def NP(brand, model, color, fit, normal, price, rate, rc, rs, url, sq=None):
     return {
         'brand': brand, 'model_name': model, 'color': color, 'fit': fit,
@@ -54,72 +54,72 @@ def NP(brand, model, color, fit, normal, price, rate, rc, rs, url, sq=None):
 NEW_PRODUCTS = {
     # women outer
     'mp_wine_puffer': NP('미니멀프로젝트', '미니멀 글로시 크롭 푸퍼 숏패딩 MPJ109 [WINE]', '와인(버건디)', 'regular',
-                         199000, 138000, 31, 3, 100, 'https://www.musinsa.com/products/4498990'),
-    'mswn_shearling': NP('무신사 스탠다드 우먼', '[한소희 PICK] 우먼즈 리버서블 신세틱 스웨이드 시어링 하프 코트 [라이트 브라운]', '라이트 브라운', 'over',
-                         199900, 165890, 17, 77, 98, 'https://www.musinsa.com/products/7096824'),
+                         199000, 138000, 31, 3, 100, None),
+    'mswn_shearling': NP('', '[한소희 PICK] 우먼즈 리버서블 신세틱 스웨이드 시어링 하프 코트 [라이트 브라운]', '라이트 브라운', 'over',
+                         199900, 165890, 17, 77, 98, None),
     'odd_khaki': NP('오드스튜디오', '글로시 푸퍼 숏패딩 - KHAKI', '카키(올리브)', 'regular',
-                    148000, 99000, 33, 46, 96, 'https://www.musinsa.com/products/3542761'),
+                    148000, 99000, 33, 46, 96, None),
     'odd_black': NP('오드스튜디오', '글로시 푸퍼 숏패딩 - BLACK', '블랙', 'regular',
-                    148000, 99000, 33, 465, 96, 'https://www.musinsa.com/products/3542762'),
+                    148000, 99000, 33, 465, 96, None),
     'misso_short': NP('미쏘', '울블렌디드 반더블 스탠카라 숏코트_MIWJHGV32B', '그레이(차콜 계열)', 'regular',
-                      129000, 79900, 38, 126, 96, 'https://www.musinsa.com/products/7391476'),
+                      129000, 79900, 38, 126, 96, None),
     'mireco_tulip': NP('미레코', 'TULIP DOUBLE HALF WOOL COAT BROWN', '브라운', 'over',
-                       198000, 168300, 15, 15, 98, 'https://www.musinsa.com/products/7310999'),
+                       198000, 168300, 15, 15, 98, None),
     'rhode_belted': NP('로제프란츠', 'Belted Funnel-Neck Wool Half Coat [Charcoal]', '차콜', 'regular',
-                       332000, 249000, 25, 6, 96, 'https://www.musinsa.com/products/7443400'),
+                       332000, 249000, 25, 6, 96, None),
     'mbw_nonquilt': NP('마인드브릿지 우먼', '[ON][W]두굿_논퀼팅 벨티드 하프 하이넥 덕다운 점퍼 - 2color', '크림(2color)', 'regular',
-                       299000, 219000, 27, 6, 90, 'https://www.musinsa.com/products/7352858'),
+                       299000, 219000, 27, 6, 90, None),
     'dickies_shearling': NP('디키즈', '시어링 페인터 재킷 Burgundy', '버건디', 'regular',
-                            179000, 170050, 5, 36, 100, 'https://www.musinsa.com/products/6967981'),
+                            179000, 170050, 5, 36, 100, None),
     'maremonte_coat': NP('마레몬떼', '벨티드 하프코트_M24OMCT16S0', '와인(컬러 옵션 확인 필요)', 'regular',
-                         570000, 102000, 82, 0, 0, 'https://www.musinsa.com/products/7475095'),
+                         570000, 102000, 82, 0, 0, None),
     # men outer
     'badblood_bomber': NP('배드블러드', '바이퍼21 시어링 무스탕 봄버 자켓 - 워시드브라운', '워시드 브라운', 'over',
-                          296000, 236800, 20, 8, 92, 'https://www.musinsa.com/products/5662223'),
+                          296000, 236800, 20, 8, 92, None),
     'misseki_hoodie_coat': NP('미세키서울', 'Hoodie double button coat CHARCOAL', '차콜', 'over',
-                              278000, 236300, 15, 551, 94, 'https://www.musinsa.com/products/5515190'),
+                              278000, 236300, 15, 551, 94, None),
     'mood_glossy': NP('무드인사이드', '미니멀 경량 후디드 패딩 자켓 _Glossy Black', 'Glossy Black', 'regular',
-                      99900, 49900, 50, 63, 94, 'https://www.musinsa.com/products/5658711'),
+                      99900, 49900, 50, 63, 94, None),
     'trilion_suede': NP('트릴리온', '투 포켓 버튼 스웨이드 봄버 자켓_브라운', '브라운', 'regular',
-                        90000, 53990, 40, 7, 94, 'https://www.musinsa.com/products/5276059'),
+                        90000, 53990, 40, 7, 94, None),
     'havehead_navy': NP('해브해드', '시티 울 하프 코트 (네이비)', '네이비', 'over',
-                        264000, 211200, 20, 15, 90, 'https://www.musinsa.com/products/5618647'),
+                        264000, 211200, 20, 15, 90, None),
     'mb_balmacaan': NP('마인드브릿지', '[ON]캐시미어 발마칸 오버핏 하프 코트 - 2color', '차콜(2color)', 'over',
-                       259000, 179000, 31, 165, 96, 'https://www.musinsa.com/products/4482786'),
+                       259000, 179000, 31, 165, 96, None),
     'edit_camel': NP('210에디트', '남성 발마칸 롱코트_ZD4CT010_CAM', '카멜', 'regular',
-                     399000, 169000, 58, 21, 100, 'https://www.musinsa.com/products/3651739'),
+                     399000, 169000, 58, 21, 100, None),
     # bottoms
     'setter_denim': NP('세터', '브루클린 뉴트로 와이드 워시드 데님 팬츠 뉴트로 블랙', '뉴트로 블랙', 'wide',
-                       159000, 49000, 69, 1217, 98, 'https://www.musinsa.com/products/2683542'),
+                       159000, 49000, 69, 1217, 98, None),
     'fabrega_slacks': NP('파브레가', '리치 울 블렌드 와이드 슬랙스 (차콜)', '차콜', 'wide',
-                         97000, 87300, 10, 8, 98, 'https://www.musinsa.com/products/6830694'),
+                         97000, 87300, 10, 8, 98, None),
     'cinder_skirt': NP('카인더베이비', 'Black Satin Slit Long Skirt', '블랙', 'regular',
-                       89000, 57850, 35, 13, 96, 'https://www.musinsa.com/products/2615669'),
+                       89000, 57850, 35, 13, 96, None),
     # shoes
     'ugg_w_mini': NP('어그', '[WOMEN] 클래식 울트라 미니 - 체스넛 / 1116109-CHE', '체스넛', 'regular',
-                     258000, 258000, 0, 585, 98, 'https://www.musinsa.com/products/5437433'),
+                     258000, 258000, 0, 585, 98, None),
     'ugg_m_mini': NP('어그', '[MEN] 클래식 울트라 미니 - 체스넛 / 1137391-CHE', '체스넛', 'regular',
-                     258000, 258000, 0, 84, 100, 'https://www.musinsa.com/products/5437442'),
+                     258000, 258000, 0, 84, 100, None),
     'komorebi_boots': NP('코모레비뮤지엄', 'KM095 핸드메이드 버클 클래식 카우 스웨이드 롱부츠 I 2Colors', '2Colors(블랙/브라운)', 'regular',
-                         204000, 164000, 20, 57, 96, 'https://www.musinsa.com/products/3653052'),
+                         204000, 164000, 20, 57, 96, None),
     'spener_chelsea': NP('슈페너', '칸테2 스웨이드 밴딩 첼시 부츠 블랙', '블랙', 'regular',
-                         149000, 74500, 50, 3, 100, 'https://www.musinsa.com/products/4702722'),
+                         149000, 74500, 50, 3, 100, None),
     # bags
     'sand_hobo': NP('샌드뮤지엄', 'CACTUS HOBO BAG [Suede Mocha]', '스웨이드 모카', 'regular',
-                    155000, 139500, 10, 92, 98, 'https://www.musinsa.com/products/5327768'),
+                    155000, 139500, 10, 92, 98, None),
     'alice_hobo': NP('알리스', '슬롯 벨티드 스웨이드 호보 크로스백 [브라운]', '브라운', 'regular',
-                     77000, 53900, 30, 765, 96, 'https://www.musinsa.com/products/5288154'),
+                     77000, 53900, 30, 765, 96, None),
     # accessories / scarves / beanie
     'wp_scarf': NP('화이트프로젝트', '[기프트박스]_램스울 100 머플러_버터 옐로우_남녀공용', '버터 옐로우', 'regular',
-                   55000, 31000, 44, 1, 100, 'https://www.musinsa.com/products/4517027'),
+                   55000, 31000, 44, 1, 100, None),
     'odd_check_scarf': NP('오드스튜디오', '베이직 니트 체크 머플러 - 32COLOR', '체크(32컬러)', 'regular',
-                          39000, 28500, 27, 29700, 96, 'https://www.musinsa.com/products/1688909'),
+                          39000, 28500, 27, 29700, 96, None),
     'suare_scarf': NP('수아레', '캐시미어 100 데일리 머플러 - 6 COLOR', '라이트 그레이', 'regular',
-                      71000, 59900, 16, 222, 94, 'https://www.musinsa.com/products/5666648'),
+                      71000, 59900, 16, 222, 94, None),
     'mb_check_scarf': NP('마인드브릿지', '100%울 체크 데일리 머플러 -2color', '2color(체크)', 'regular',
-                         49900, 39900, 20, 2, 100, 'https://www.musinsa.com/products/7352093'),
-    'ms_beanie': NP('무신사 스탠다드 스포츠', '웜 골지 비니 (3color)', '블랙', 'regular',
-                    22900, 22900, 0, 11, 100, 'https://www.musinsa.com/products/6277399'),
+                         49900, 39900, 20, 2, 100, None),
+    'ms_beanie': NP('', '웜 골지 비니 (3color)', '블랙', 'regular',
+                    22900, 22900, 0, 11, 100, None),
 }
 
 
@@ -142,7 +142,7 @@ def N(key, note=None):
         'brand': p['brand'], 'model_name': p['model_name'], 'color': p['color'], 'fit': p['fit'],
         'est_price_krw': p['est_price_krw'], 'product_url': p['product_url'],
         'exact_search_query': p['exact_search_query'], 'note': note or '',
-        'http_status': 403, 'link_verified': False, 'link_note': MUSINSA_NOTE,
+        'http_status': 403, 'link_verified': False, 'link_note': STORE_NOTE,
     }
     return it
 
@@ -183,7 +183,7 @@ add((
         'top': ('R', 'm_20_daily_fw:top', '이미지는 헤더그레이 크롭 후디 — 실제 상품은 헤비웨이트 오버사이즈 후디드 스웨트셔츠 [멜란지 라이트 그레이]'),
         'bottom': ('R', 'f_10_daily_fw:bottom', '이미지는 다크 워시 배럴 데님 — 실제 상품은 우먼즈 스트레이트 데님 팬츠 [딥 인디고]'),
         'shoes': ('N', 'ugg_w_mini', '이미지는 체스넛 스웨이드 타즈먼 스타일 슬립온 — 실제 상품은 어그 [WOMEN] 클래식 울트라 미니 - 체스넛 · ' + rv(585, 98, 0, 258000)),
-        'accessory': ('N', 'ms_beanie', '이미지와 같은 블랙 골지 비니 — 무신사 스탠다드 스포츠 웜 골지 비니 (3color) · ' + rv(11, 100, 0, 22900)),
+        'accessory': ('N', 'ms_beanie', '이미지와 같은 블랙 골지 비니 — 웜 골지 비니 (3color) ·' + rv(11, 100, 0, 22900)),
         'sunglasses': ('R', 'f_10_daily_fw:sunglasses', '이미지에 선글라스 미착용 — 스트릿 무드 추가 옵션'),
         'bag': ('N', 'sand_hobo', '이미지는 초콜릿 스웨이드 슬라우치 호보백 — 실제 상품은 샌드뮤지엄 CACTUS HOBO BAG [Suede Mocha] · ' + rv(92, 98, 10, 139500)),
         'perfume': ('R', 'f_40_daily_fw:perfume', '이미지에 향수 미노출 — 겨울 스트릿용 추가 옵션'),
@@ -200,7 +200,7 @@ add((
     '시어링 무스탕은 도톰해 팔이 낄 수 있으니 이너는 슬림 터틀넥을 추천하고, 스웨이드 소재는 눈·비에 젖지 않게 관리하세요.',
     '30대 여성. 한남 우드 카페 앞에서 초콜릿 브라운 스웨이드 크롭 시어링 무스탕 안에 크림 터틀넥 니트를 입고, 차콜 와이드 울 슬랙스·초콜릿 스웨이드 앵클부츠·버건디 슬라우치 레더 숄더백으로 절제된 미니멀 무드를 완성했습니다.',
     {
-        'outer': ('N', 'mswn_shearling', '이미지는 초콜릿 브라운 크롭 시어링 무스탕 — 실제 상품은 무신사 스탠다드 우먼 [한소희 PICK] 우먼즈 리버서블 신세틱 스웨이드 시어링 하프 코트 [라이트 브라운] · ' + rv(77, 98, 17, 165890)),
+        'outer': ('N', 'mswn_shearling', '이미지는 초콜릿 브라운 크롭 시어링 무스탕 — 실제 상품은 [한소희 PICK] 우먼즈 리버서블 신세틱 스웨이드 시어링 하프 코트 [라이트 브라운] ·' + rv(77, 98, 17, 165890)),
         'top': ('R', 'f_30_minimal_coat_fw:top', '이미지는 크림 터틀넥 — 실제 상품은 우먼즈 캐시미어 100 터틀 넥 니트 [아이보리]'),
         'bottom': ('R', 'f_40_minimal_wide_fw:bottom', '이미지는 차콜 와이드 울 슬랙스 — 실제 상품은 우먼즈 헤비웨이트 속기모 와이드 히든 밴딩 슬랙스 [차콜 그레이]'),
         'shoes': ('R', 'f_30_minimal_coat_fw:shoes', '이미지는 초콜릿 스웨이드 슬라우치 앵클부츠 — 우먼즈 스트랩 슬라우치 부츠 [다크 브라운]'),
@@ -224,7 +224,7 @@ add((
         'outer': ('N', 'odd_khaki', '이미지는 올리브 글로시 크롭 패딩 — 실제 상품은 오드스튜디오 글로시 푸퍼 숏패딩 - KHAKI · ' + rv(46, 96, 33, 99000)),
         'top': ('R', 'f_30_minimal_fw:top', '이미지는 블랙 크롭 터틀넥 — 실제 상품은 [프리미엄] 우먼즈 캐시미어 100 터틀 넥 니트 [블랙]'),
         'bottom': ('R', 'f_40_minimal_wide_fw:bottom', '이미지는 차콜 와이드 울 슬랙스 — 실제 상품은 우먼즈 헤비웨이트 속기모 와이드 히든 밴딩 슬랙스 [차콜 그레이]'),
-        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]'),
+        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 플레인 더비 슈즈 [블랙]'),
         'accessory': ('R', 'f_20_gf_mini_fw:accessory', '이미지의 작은 이어링 — 로즈필드 Chunky oval Earings'),
         'sunglasses': ('R', 'f_10_cargo_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('R', 'f_20_gf_midi_slit_fw:bag', '이미지와 같은 블랙 슬라우치 호보백 — 오소이 TONI HOBO [BLACK]'),
@@ -266,7 +266,7 @@ add((
         'outer': ('R', 'f_30_business_suit_fw:outer', '이미지는 차콜 크롭 블레이저 — 실제 상품은 우먼즈 베이식 블레이저 [미디엄 그레이]'),
         'top': ('R', 'f_30_minimal_fw:top', '이미지는 블랙 터틀넥 — [프리미엄] 우먼즈 캐시미어 100 터틀 넥 니트 [블랙]'),
         'bottom': ('R', 'f_40_minimal_wide_fw:bottom', '이미지는 차콜 와이드 울 슬랙스 — 우먼즈 헤비웨이트 속기모 와이드 히든 밴딩 슬랙스 [차콜 그레이]'),
-        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]'),
+        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 플레인 더비 슈즈 [블랙]'),
         'accessory': ('N', 'odd_check_scarf', '이미지와 같은 라이트 그레이 체크 머플러 — 오드스튜디오 베이직 니트 체크 머플러 - 32COLOR · ' + rv(29700, 96, 27, 28500)),
         'sunglasses': ('R', 'f_30_daily_denim_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('R', 'f_20_minimal_slacks_fw:bag', '이미지는 블랙 토트백 — 실제 상품은 오소이 TOTE BROCLE [STONE BLACK]'),
@@ -436,7 +436,7 @@ add((
         'top': ('R', 'm_20_daily_fw:top', '이미지는 헤더그레이 후디 — 헤비웨이트 오버사이즈 후디드 스웨트셔츠 [멜란지 라이트 그레이]'),
         'bottom': ('N', 'setter_denim', '이미지는 워시드 블랙 배럴 데님 — 실제 상품은 세터 브루클린 뉴트로 와이드 워시드 데님 팬츠 뉴트로 블랙 · ' + rv(1217, 98, 69, 49000)),
         'shoes': ('N', 'ugg_m_mini', '이미지는 체스넛 스웨이드 타즈먼 스타일 — 실제 상품은 어그 [MEN] 클래식 울트라 미니 - 체스넛 · ' + rv(84, 100, 0, 258000)),
-        'accessory': ('N', 'ms_beanie', '이미지와 같은 블랙 골지 비니 — 무신사 스탠다드 스포츠 웜 골지 비니 (3color) · ' + rv(11, 100, 0, 22900)),
+        'accessory': ('N', 'ms_beanie', '이미지와 같은 블랙 골지 비니 — 웜 골지 비니 (3color) ·' + rv(11, 100, 0, 22900)),
         'sunglasses': ('R', 'f_10_daily_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('R', 'm_20_daily_fw:bag', '이미지는 블랙 슬링백 — 실제 상품은 포터 Tanker Shoulder Bag (L) 622-66686 (블랙)'),
         'perfume': ('R', 'm_20_minimal_fw:perfume', '이미지에 향수 미노출 — 겨울 스트릿 잔향 추가 옵션'),
@@ -453,10 +453,10 @@ add((
     '후드가 달린 코트는 목이 답답해 보일 수 있어 터틀넥 대신 크루넥을 택해도 좋고, 롱 머플러는 코트 안으로 넣지 말고 밖으로 자연스럽게 늘어뜨리세요.',
     '30대 남성. 한남 모던 석재·유리 건물 앞에서 차콜 후드 더블 버튼 하프 코트 안에 블랙 터틀넥을 입고, 차콜 와이드 울 슬랙스·블랙 레더 더비·라이트 그레이 울 머플러·블랙 레더 장갑으로 단정한 미니멀 룩을 완성했습니다.',
     {
-        'outer': ('N', 'misseki_hoodie_coat', '이미지와 같은 차콜 후드 더블 버튼 하프 코트 — 미세키서울 Hoodie double button coat CHARCOAL · ' + rv(551, 94, 15, 236300) + ' · 무신사 여성 카테고리 등록(공용 핏) 상품으로 남성 착용 시 실측 사이즈 확인 필요'),
+        'outer': ('N', 'misseki_hoodie_coat', '이미지와 같은 차콜 후드 더블 버튼 하프 코트 — 미세키서울 Hoodie double button coat CHARCOAL · ' + rv(551, 94, 15, 236300) + '· 판매처 여성 카테고리 등록(공용 핏) 상품으로 남성 착용 시 실측 사이즈 확인 필요'),
         'top': ('R', 'm_10_minimal_puffer_fw:top', '이미지는 블랙 터틀넥 — 캐시미어 블렌드 터틀 넥 니트 [블랙]'),
         'bottom': ('N', 'fabrega_slacks', '이미지는 차콜 와이드 울 슬랙스 — 실제 상품은 파브레가 리치 울 블렌드 와이드 슬랙스 (차콜) · ' + rv(8, 98, 10, 87300)),
-        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]'),
+        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 플레인 더비 슈즈 [블랙]'),
         'accessory': ('N', 'suare_scarf', '이미지는 라이트 그레이 울 머플러 — 실제 상품은 수아레 캐시미어 100 데일리 머플러 - 6 COLOR · ' + rv(222, 94, 16, 59900)),
         'sunglasses': ('R', 'm_30_minimal_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('R', 'm_20_minimal_knit_fw:bag', '이미지에 가방 미착용 — 스탠드오일 Square Low Bag 스퀘어 로우백 / 블랙 추가 옵션'),
@@ -478,7 +478,7 @@ add((
         'top': ('R', 'm_20_daily_fw:top', '이미지는 멜란지 그레이 후디 — 헤비웨이트 오버사이즈 후디드 스웨트셔츠 [멜란지 라이트 그레이]'),
         'bottom': ('N', 'setter_denim', '이미지는 워시드 블랙 와이드 데님 — 세터 브루클린 뉴트로 와이드 워시드 데님 팬츠 뉴트로 블랙 · ' + rv(1217, 98, 69, 49000)),
         'shoes': ('N', 'ugg_m_mini', '이미지는 체스넛 스웨이드 타즈먼 스타일 — 어그 [MEN] 클래식 울트라 미니 - 체스넛 · ' + rv(84, 100, 0, 258000)),
-        'accessory': ('N', 'ms_beanie', '이미지와 같은 블랙 골지 비니 — 무신사 스탠다드 스포츠 웜 골지 비니 (3color) · ' + rv(11, 100, 0, 22900)),
+        'accessory': ('N', 'ms_beanie', '이미지와 같은 블랙 골지 비니 — 웜 골지 비니 (3color) ·' + rv(11, 100, 0, 22900)),
         'sunglasses': ('R', 'f_10_cargo_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('R', 'm_20_daily_fw:bag', '이미지는 블랙 크로스백 — 포터 Tanker Shoulder Bag (L) 622-66686 (블랙)'),
         'perfume': ('R', 'f_20_daily_fw:perfume', '이미지에 향수 미노출 — 추가 옵션'),
@@ -498,7 +498,7 @@ add((
         'outer': ('N', 'trilion_suede', '이미지는 브라운 스웨이드 봄버 — 실제 상품은 트릴리온 투 포켓 버튼 스웨이드 봄버 자켓_브라운 · ' + rv(7, 94, 40, 53990)),
         'top': ('R', 'm_10_classic_coat_fw:top', '이미지는 크림 케이블 니트 — 케이블 크루 넥 니트 [크림]'),
         'bottom': ('R', 'm_10_date_fw:bottom', '이미지는 차콜 와이드 슬랙스 — [플러스] 스트레이트 울 슬랙스 [차콜 그레이]'),
-        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]'),
+        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 플레인 더비 슈즈 [블랙]'),
         'accessory': ('N', 'odd_check_scarf', '이미지는 버터 옐로 체크 머플러 — 실제 상품은 오드스튜디오 베이직 니트 체크 머플러 - 32COLOR (버터 옐로 컬러 선택) · ' + rv(29700, 96, 27, 28500)),
         'sunglasses': ('R', 'm_40_casual_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('R', 'm_20_minimal_knit_fw:bag', '이미지에 가방 미착용 — 스탠드오일 Square Low Bag 스퀘어 로우백 / 블랙 추가 옵션'),
@@ -538,9 +538,9 @@ add((
     '40대+ 남성. 여의도 유리 오피스 광장을 걷는 룩. 차콜 발마칸 하프 코트 안에 화이트 드레스 셔츠를 입고, 차콜 울 슬랙스·블랙 레더 더비·블랙 브리프백으로 정돈된 비즈니스 룩을 완성했습니다.',
     {
         'outer': ('N', 'mb_balmacaan', '이미지는 차콜 발마칸 하프 코트 — 실제 상품은 마인드브릿지 [ON]캐시미어 발마칸 오버핏 하프 코트 - 2color · ' + rv(165, 96, 31, 179000)),
-        'top': ('R', 'm_10_business_shirt_fw:top', '이미지와 같은 화이트 드레스 셔츠 — 무신사 스탠다드 베이식 드레스 셔츠 [화이트]'),
+        'top': ('R', 'm_10_business_shirt_fw:top', '이미지와 같은 화이트 드레스 셔츠 — 베이식 드레스 셔츠 [화이트]'),
         'bottom': ('N', 'fabrega_slacks', '이미지는 차콜 슬랙스 — 파브레가 리치 울 블렌드 와이드 슬랙스 (차콜) · ' + rv(8, 98, 10, 87300)),
-        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]'),
+        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 플레인 더비 슈즈 [블랙]'),
         'accessory': ('R', 'm_20_minimal_fw:accessory', '이미지에 손목시계 미노출 — 티쏘 PRX 40mm 쿼츠 추가 옵션'),
         'sunglasses': ('R', 'f_10_daily_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('R', 'm_20_business_suit_fw:bag', '이미지와 같은 블랙 브리프백 — 투미 Alpha Bravo 칼훈 브리프 서류가방'),
@@ -558,7 +558,7 @@ add((
     '레더 블루종은 안에 도톰한 니트를 넣으면 팔이 뻣뻣할 수 있어 슬림 터틀넥을 추천하고, 스웨이드 첼시 부츠는 눈·비 오는 날 물자국을 주의하세요.',
     '30대 남성. 한남 카페 골목에서 벽에 기대어 선 룩. 블랙 레더 블루종 안에 크림 터틀넥을 입고, 워시드 블랙 데님·블랙 스웨이드 첼시 부츠·다크 체크 머플러로 분위기 있는 저녁 남친룩을 완성했습니다.',
     {
-        'outer': ('R', 'm_30_bf_leather_fw:outer', '이미지와 같은 블랙 레더 블루종 — 무신사 스탠다드 신세틱 레더 오버사이즈 블루종 재킷 [블랙]'),
+        'outer': ('R', 'm_30_bf_leather_fw:outer', '이미지와 같은 블랙 레더 블루종 — 신세틱 레더 오버사이즈 블루종 재킷 [블랙]'),
         'top': ('R', 'm_10_business_coat_fw:top', '이미지는 크림 터틀넥 — 캐시미어 블렌드 터틀 넥 니트 [아이보리]'),
         'bottom': ('N', 'setter_denim', '이미지는 워시드 블랙 데님 — 세터 브루클린 뉴트로 와이드 워시드 데님 팬츠 뉴트로 블랙 · ' + rv(1217, 98, 69, 49000)),
         'shoes': ('N', 'spener_chelsea', '이미지는 블랙 스웨이드 첼시 부츠 — 실제 상품은 슈페너 칸테2 스웨이드 밴딩 첼시 부츠 블랙 · ' + rv(3, 100, 50, 74500)),
@@ -582,7 +582,7 @@ add((
         'outer': ('N', 'edit_camel', '이미지는 카멜 캐시미어 발마칸 코트 — 실제 상품은 210에디트 남성 발마칸 롱코트_ZD4CT010_CAM · ' + rv(21, 100, 58, 169000)),
         'top': ('R', 'm_10_minimal_puffer_fw:top', '이미지는 블랙 터틀넥 — 캐시미어 블렌드 터틀 넥 니트 [블랙]'),
         'bottom': ('N', 'fabrega_slacks', '이미지는 차콜 와이드 슬랙스 — 파브레가 리치 울 블렌드 와이드 슬랙스 (차콜) · ' + rv(8, 98, 10, 87300)),
-        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 무신사 스탠다드 플레인 더비 슈즈 [블랙]'),
+        'shoes': ('R', 'm_10_minimal_slacks_fw:shoes', '이미지와 같은 블랙 레더 더비 — 플레인 더비 슈즈 [블랙]'),
         'accessory': ('R', 'm_20_daily_fw:accessory', '이미지에 손목시계 미노출 — 세이코 5 Sports SRPD55K1 스틸 시계 추가 옵션'),
         'sunglasses': ('R', 'f_20_daily_fw:sunglasses', '이미지에 선글라스 미착용 — 추가 옵션'),
         'bag': ('N', 'alice_hobo', '이미지는 브라운 스웨이드 숄더백 — 실제 상품은 알리스 슬롯 벨티드 스웨이드 호보 크로스백 [브라운] · ' + rv(765, 96, 30, 53900)),
@@ -693,7 +693,7 @@ m['phase5'] = {
     'trend_brief': 'work/yozmlook_2026_trend/TREND_BRIEF_1226.md',
     'sample_reused': ['t26_f_01_street', 't26_f_02_cafe', 't26_m_01_street', 't26_m_02_minimal'],
     'image_spec': '800×1000 progressive JPEG · EXIF 0 · ≤190KB · 로고/텍스트/워터마크 0 · 35mm 필름 감도(성수·한남 스트릿/카페)',
-    'new_products_note': '2026 대표 신규 상품은 2026-12-26 무신사 검색 SSR에서 상품명·정가·판매가·후기 수를 확인해 추가(curl 403 봇차단 → link_verified false, link_note 근거 기재). 가짜 URL·가짜 후기 0건. 이미지와 실제 상품의 색·실루엣 차이는 각 상품 note에 정직 기재.',
+    'new_products_note': '2026 대표 신규 상품은 2026-12-26 검색 결과 SSR에서 상품명·정가·판매가·후기 수를 확인해 추가(curl 403 봇차단 → link_verified false, link_note 근거 기재). 가짜 URL·가짜 후기 0건. 이미지와 실제 상품의 색·실루엣 차이는 각 상품 note에 정직 기재.',
     'freeze_note': '기존 100룩(이미지·제목·상품·엔트리)은 데이터 변경 0건 — 순서만 신규 20룩 뒤로 이동.',
 }
 

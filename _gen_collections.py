@@ -14,7 +14,7 @@ import re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://yozmlook.com"
-V = "24"
+V = "25"
 COUPANG_SHORT = "https://link.coupang.com/a/jQO8GZUb6W"
 COUPANG_DISC = "이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 

@@ -16,8 +16,9 @@
   /* ─────────────────────────────────────────────
    * 제휴(어필리에이트) 전환 슬롯
    *  - Phase 13(v20 · 2026-12-28): 쿠팡 파트너스(AF8094267) 연동.
-   *  - v21(2026-12-28): 단품 오매칭 직접 링크를 없애고, AI 코디 이미지 기준 검색어(item.search_query)로
-   *    '쿠팡 비슷한 옷 찾기'(쿠팡 파트너스 추적 링크) → '무신사 검색' → '29CM 검색' 3종에 연결합니다.
+   *  - v21(2026-12-28): 단품 오매칭 직접 링크를 없애고, AI 코디 이미지 기준 검색어(item.search_query)로 검색 버튼을 통일.
+   *  - v25(2026-12-29): 제휴 판매처를 쿠팡 파트너스 단독으로 정리 — 상품 행 버튼은
+   *    '쿠팡 비슷한 옷 찾기'(쿠팡 파트너스 추적 링크) → '29CM 검색'(비제휴 일반 검색) 2종.
    *  - 2024년 12월 개정 공정위 추천·보증심사 지침에 따라 상단 안내 바·룩 드로어·바구니 드로어의 상품 목록 바로 위에
    *    대가성 문구를 표시합니다. (쿠팡 외 판매처 링크는 제휴 코드 없는 일반 링크)
    *  - 그 외 제휴: AFFILIATE_MAP[platform][검색어] = '발급받은 제휴 링크' 를 넣고 platforms[platform].on = true 로 교체.
@@ -25,10 +26,9 @@
   const COUPANG_PARTNER_TAG = 'AF8094267';
   const COUPANG_DISCLOSURE = '이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
   const SEARCH_NOTICE = 'AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다.';
-  /* v21: 상품 행 구매 버튼 3종 — 1순위(기본·검정 강조) 쿠팡 비슷한 옷 찾기 → 무신사 검색 → 29CM 검색 */
+  /* v25: 상품 행 구매 버튼 2종 — 1순위(기본·검정 강조) 쿠팡 비슷한 옷 찾기(제휴) → 29CM 검색(비제휴 일반 검색) */
   const BUY_STORES = [
     { key: 'coupang', label: '쿠팡 비슷한 옷 찾기', rel: 'noopener noreferrer sponsored' },
-    { key: 'musinsa', label: '무신사 검색', rel: 'noopener noreferrer' },
     { key: '29cm', label: '29CM 검색', rel: 'noopener noreferrer' }
   ];
   const AFFILIATE_CONFIG = {
@@ -37,7 +37,6 @@
     deepLink: false,
     platforms: {
       coupang: { label: '쿠팡', on: true },
-      musinsa: { label: '무신사', on: false },
       '29cm': { label: '29CM', on: false },
       oliveyoung: { label: '올리브영', on: false },
       mytheresa: { label: 'Mytheresa', on: false },
@@ -47,10 +46,7 @@
 
   const AFFILIATE_MAP = {
     coupang: {
-      /* 예) '무신사 스탠다드 숏패딩': '<쿠팡 파트너스 승인 후 발급받은 제휴 링크>' */
-    },
-    musinsa: {
-      /* 무신사 큐레이터 승인 후 발급 링크 */
+      /* 예) '겨울 숏패딩': '<쿠팡 파트너스 승인 후 발급받은 제휴 링크>' */
     },
     '29cm': {
       /* 29CM 큐레이터 승인 후 발급 링크 */
@@ -64,12 +60,12 @@
     yoox: {
       /* YOOX 어필리에이트 승인 후 발급 링크 */
     },
-    /* v3 정확 상품 딥링크용: AFFILIATE_MAP.deeplink['https://www.musinsa.com/products/123'] = '발급받은 제휴 링크' */
+    /* v3 정확 상품 딥링크용: AFFILIATE_MAP.deeplink['https://example.com/products/123'] = '발급받은 제휴 링크' */
     deeplink: {}
   };
 
   const PLATFORM_LABELS = {
-    coupang: '쿠팡', musinsa: '무신사', '29cm': '29CM',
+    coupang: '쿠팡', '29cm': '29CM',
     oliveyoung: '올리브영', mytheresa: 'Mytheresa', yoox: 'YOOX'
   };
 
@@ -80,7 +76,6 @@
       return 'https://www.coupang.com/np/search?q=' + e + '&src=1139000&spec=10799999&addtag=200&ctag=' + e +
         '&lptag=' + COUPANG_PARTNER_TAG + '&pageType=SEARCH&pageValue=' + e + '&redirect=landing';
     },
-    musinsa: function (q) { return 'https://www.musinsa.com/search/goods?keyword=' + encodeURIComponent(q); },
     '29cm': function (q) { return 'https://search.29cm.co.kr/search?keyword=' + encodeURIComponent(q); },
     oliveyoung: function (q) { return 'https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query=' + encodeURIComponent(q); },
     mytheresa: function (q) { return 'https://www.mytheresa.com/kr/ko/search?q=' + encodeURIComponent(q); },
@@ -118,7 +113,7 @@
       return '현재 모든 구매 링크는 제휴 수수료가 없는 일반 상품 링크·검색 링크입니다.';
     }
     if (on.indexOf('coupang') !== -1) {
-      return COUPANG_DISCLOSURE + ' 그 외 판매처 링크는 제휴 수수료가 없는 일반 상품 링크입니다.';
+      return COUPANG_DISCLOSURE + ' 그 외 29CM 검색 링크는 제휴 수수료가 없는 일반 검색 링크입니다.';
     }
     const names = on.map(function (k) { return AFFILIATE_CONFIG.platforms[k].label; }).join(' · ');
     return '일부 구매 링크(' + names + ')는 제휴 프로그램 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.';
@@ -548,7 +543,7 @@
       query: shoeBrand.name + ' ' + sh.query, shape: sh.shape, colorName: shColor.name, colorHex: shColor.hex,
       size: sizes.shoe.label, price: calcPrice(shoeBrand.price.shoes, sh.f),
       meta: shColor.name + ' · ' + sizes.shoe.label, note: sizes.shoe.hint,
-      platforms: ['coupang', 'musinsa', '29cm'], image_url: sh.image_url || null
+      platforms: ['coupang', '29cm'], image_url: sh.image_url || null
     });
 
     /* 시계 */
@@ -562,7 +557,7 @@
       size: '', price: calcPrice(wBrand.price.watch, isSummer ? 1.1 : 1),
       meta: wSw.name + ' · ' + (isSummer ? '메탈 케이스' : '가죽 스트랩'),
       note: state.st === 'business' ? '출근 룩의 완성은 손목 한 끗' : '어떤 룩에도 자연스럽게 얹히는 데일리 워치',
-      platforms: ['coupang', 'musinsa', '29cm']
+      platforms: ['coupang', '29cm']
     });
 
     /* 가방 */
@@ -578,7 +573,7 @@
       size: '', price: calcPrice(bBrand.price.bag, 1),
       meta: bSw.name + ' · ' + ({ business: 'A4 노트북 수납', outdoor: '경량 데일리 백팩' }[state.st] || '데일리 사이즈'),
       note: '휴대폰·지갑·보조배터리까지 들어가는 실용 사이즈',
-      platforms: ['coupang', 'musinsa', '29cm']
+      platforms: ['coupang', '29cm']
     });
 
     /* 액세서리 (머플러 / 벨트 / 모자) */
@@ -599,7 +594,7 @@
       size: '', price: calcPrice(aBrand.price[accType], 1),
       meta: aSw.name + ' · ' + (accType === 'scarf' ? '보온 + 포인트' : accType === 'belt' ? '허리선 정리' : '모자로 완성하는 실루엣'),
       note: state.s === 'winter' ? '겨울 아우터의 칼라를 살려 주는 머플러' : '작은 포인트로 룩의 완성도를 올려 주는 아이템',
-      platforms: ['coupang', 'musinsa', '29cm']
+      platforms: ['coupang', '29cm']
     });
 
     /* 향수 2종 */
@@ -678,7 +673,6 @@
 
   /* URL 호스트 → 판매처 이름 (정확 상품 링크 라벨) */
   const STORE_BY_HOST = [
-    ['musinsa.com', '무신사'],
     ['29cm.co.kr', '29CM'],
     ['wconcept.co.kr', 'W컨셉'],
     ['kream.co.kr', 'KREAM'],
@@ -701,7 +695,7 @@
    *  - 찜: localStorage yozm.favs.v1 (룩 id 배열) — 서버 전송 없음
    *  - 공유: 모바일 navigator.share → PC ?look=<id> 링크 복사(클립보드/execCommand fallback)
    *  - 날씨: Open-Meteo 무료 API (서울 37.57, 126.98 · 현재 기온만) → 실패 시 기본 겨울 안내
-   *  - 통계: localStorage yozm_click_stats (쿠팡·무신사·29CM·공유·찜) → window.__yozmStats() 로 확인
+   *  - 통계: localStorage yozm_click_stats (쿠팡·29CM·공유·찜) → window.__yozmStats() 로 확인
    *          기존 counter.js Worker(방문 집계 전용)는 건드리지 않고, CFG.STATS_BEACON_URL 이 있을 때만 sendBeacon 시도
    * ───────────────────────────────────────────── */
   const FAV_KEY = 'yozm.favs.v1';
@@ -710,7 +704,7 @@
   /* v24(2026-12-29): 뒤로가기 히스토리(pushState/popstate) · 외부 링크 복귀 스냅샷
    *  - 룩/바구니 드로어를 열 때마다 history.pushState 로 상태를 쌓아, 뒤로가기 = 드로어 닫기(이전 화면·메인 복귀).
    *  - ?look=<id> 딥링크 직접 진입 시 메인 상태를 아래에 깔고 룩을 푸시 → 뒤로가기 = 요즘룩 메인.
-   *  - 외부 구매 링크(쿠팡·무신사·29CM) 클릭 직전 sessionStorage 에 복귀 스냅샷 저장 → 인앱 브라우저 왕복 후 복구. */
+   *  - 외부 구매 링크(쿠팡·29CM) 클릭 직전 sessionStorage 에 복귀 스냅샷 저장 → 인앱 브라우저 왕복 후 복구. */
   const RETURN_KEY = 'yozm.return.v1';
   const RETURN_TTL = 30 * 60 * 1000;
   let appInited = false;
@@ -720,7 +714,7 @@
   let favOnly = false;
   let weatherTemp = null;
   let weatherAppliedKw = null;
-  let clickStats = { coupang: 0, musinsa: 0, '29cm': 0, share: 0, fav: 0, total: 0 };
+  let clickStats = { coupang: 0, '29cm': 0, share: 0, fav: 0, total: 0 };
 
   function defaultProfile() { return { g: 'u', age: 'all', h: 172, w: 65, f: 'regular' }; }
   function sanitizeProfile(raw) {
@@ -806,7 +800,7 @@
       const raw = localStorage.getItem(STATS_KEY);
       const j = raw ? JSON.parse(raw) : null;
       if (j && typeof j === 'object') {
-        ['coupang', 'musinsa', '29cm', 'share', 'fav'].forEach(function (k) { clickStats[k] = Math.max(0, Number(j[k]) || 0); });
+        ['coupang', '29cm', 'share', 'fav'].forEach(function (k) { clickStats[k] = Math.max(0, Number(j[k]) || 0); });
         clickStats.total = Math.max(0, Number(j.total) || 0);
       }
     } catch (e) { /* ignore */ }
@@ -828,7 +822,7 @@
   }
   function statsSnapshot() {
     return {
-      coupang: clickStats.coupang, musinsa: clickStats.musinsa, '29cm': clickStats['29cm'],
+      coupang: clickStats.coupang, '29cm': clickStats['29cm'],
       share: clickStats.share, fav: clickStats.fav, total: clickStats.total,
       favorites: favIds.length, fav_only: favOnly, weather_temp: weatherTemp, storage_key: STATS_KEY
     };
@@ -950,7 +944,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=24'; /* v24(뒤로가기 히스토리·키즈 가드·'20대 180' 검색) 캐시 갱신 */
+    if (l.image.indexOf('?') === -1) l.image += '?v=25'; /* v25(판매처 정리·구매 버튼 2종) 캐시 갱신 */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
@@ -1386,8 +1380,8 @@
       '</li>';
   }
 
-  /* v21: 구매 버튼 3종 — AI 코디 이미지 기준 검색어(item.search_query)로 연결
-     순서: ① 쿠팡 비슷한 옷 찾기(기본·검정 강조 · 쿠팡 파트너스 AF8094267 · sponsored) → ② 무신사 검색 → ③ 29CM 검색 → '+ 담기'
+  /* v25: 구매 버튼 2종 — AI 코디 이미지 기준 검색어(item.search_query)로 연결
+     순서: ① 쿠팡 비슷한 옷 찾기(기본·검정 강조 · 쿠팡 파트너스 AF8094267 · sponsored) → ② 29CM 검색 → '+ 담기'
      단품 product_url 직접 링크·실제 후기 링크는 단품 오매칭 때문에 제거. */
   function buyRowHTML(item, lookId, slot) {
     const name = item.search_desc || item.search_query || '';
@@ -1504,17 +1498,16 @@
   /* ─────────────────────────────────────────────
    * Phase 2: 내 코디 바구니 (localStorage yozm.bag.v1 · 서버 0 · 로그인 0)
    *  - 상품 행의 '+ 담기' / '담김 ✓' 토글로 담기
-   *  - 헤더의 '바구니 (N)' 버튼으로 열기 · 열 상점(쿠팡 기본 · 무신사 · 29CM) 선택 · 선택한 상점 기준으로 그룹
-   *  - v21: 바구니 상품도 '쿠팡 비슷한 옷 찾기'(기본) → 무신사 검색 → 29CM 검색 3종으로 연결
+   *  - 헤더의 '바구니 (N)' 버튼으로 열기 · 열 상점(쿠팡 기본 · 29CM) 선택 · 선택한 상점 기준으로 그룹
+   *  - v25: 바구니 상품도 '쿠팡 비슷한 옷 찾기'(기본) → 29CM 검색 2종으로 연결
    *  - '다음 상품 열기': 아직 안 연 상품 하나를 선택한 상점 검색으로 새 탭에 열고 ✓ 표시 (팝업 차단 회피)
    * ───────────────────────────────────────────── */
   const BAG_KEY = 'yozm.bag.v1';
   const BAG_STORES = {
     coupang: { label: '쿠팡', linkLabel: '쿠팡 비슷한 옷 찾기', rel: 'noopener noreferrer sponsored' },
-    musinsa: { label: '무신사', linkLabel: '무신사 검색', rel: 'noopener noreferrer' },
     '29cm': { label: '29CM', linkLabel: '29CM 검색', rel: 'noopener noreferrer' }
   };
-  const BAG_STORE_ORDER = ['coupang', 'musinsa', '29cm'];
+  const BAG_STORE_ORDER = ['coupang', '29cm'];
   const BAG_NOTE = '각 상품은 AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다. 검색 결과에서 원하는 상품을 골라 판매처 장바구니·결제를 진행하세요.';
   let bagItems = [];
   let bagPref = 'coupang';
@@ -1973,7 +1966,7 @@
       histReplace({ yozm: 'home' }, lookParam ? histUrlWithoutLook() : null);
     }
 
-    /* 외부 링크(쿠팡·무신사·29CM) 왕복 후 돌아온 경우: sessionStorage 스냅샷 복구 */
+    /* 외부 링크(쿠팡·29CM) 왕복 후 돌아온 경우: sessionStorage 스냅샷 복구 */
     const saved = readReturnState();
     if (saved) {
       clearReturnState();
@@ -2118,13 +2111,12 @@
     const weatherBtn = document.getElementById('weather-btn');
     if (weatherBtn) weatherBtn.addEventListener('click', applyWeatherFilter);
 
-    /* v23: 경량 클릭 통계 — 구매 검색 버튼(쿠팡·무신사·29CM) 클릭을 로컬 카운터에 누적 */
+    /* v25: 경량 클릭 통계 — 구매 검색 버튼(쿠팡·29CM) 클릭을 로컬 카운터에 누적 */
     document.addEventListener('click', function (ev) {
       const a = ev.target && ev.target.closest ? ev.target.closest('a.buy') : null;
       if (!a) return;
       const href = String(a.getAttribute('href') || '');
       if (href.indexOf('coupang.com') !== -1) recordClick('coupang');
-      else if (href.indexOf('musinsa.com') !== -1) recordClick('musinsa');
       else if (href.indexOf('29cm.co.kr') !== -1) recordClick('29cm');
     }, true);
 
@@ -2136,7 +2128,7 @@
       applyHistoryState(st);
       if (!st || !st.yozm || st.yozm === 'home') clearReturnState();
     });
-    /* v24: 외부 구매 링크(쿠팡·무신사·29CM 등) 클릭 직전 복귀 스냅샷 저장 (인앱 브라우저 왕복 대비) */
+    /* v24: 외부 구매 링크(쿠팡·29CM 등) 클릭 직전 복귀 스냅샷 저장 (인앱 브라우저 왕복 대비) */
     document.addEventListener('click', function (ev) {
       const a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
       if (!a) return;
