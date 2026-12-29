@@ -4,7 +4,7 @@
   "brand": "YOZM LOOK (요즘룩)",
   "version": "v5.11-v26",
   "created_at": "2026-12-25",
-  "total_looks": 488,
+  "total_looks": 490,
   "currency": "KRW",
   "notice": "모든 사진은 AI 스타일 참고 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 표시된 아이템명은 AI 코디 이미지 기준 검색어이며, 실제 구매는 검색 결과에서 직접 고릅니다.",
   "verification_legend": {
@@ -40,15 +40,15 @@
    "40대+"
   ],
   "stats": {
-   "items_total": 4352,
+   "items_total": 4370,
    "items_with_url": 1530,
    "links_verified_http200_or_content": 1425,
    "links_pdp_but_botblocked": 138,
    "links_no_deeplink": 2822,
    "unique_products": 243
   },
-  "lookbook_style": "v4.1 editorial studio 100 cuts (키즈 20 + Phase2 12 + Phase3 20 + Phase4 52) + Phase 5 2026 F/W trend 20 cuts (성수·한남 스트릿/카페 35mm 필름 감도 · 2026-12-26) + Phase 6 v6 10 cuts (성수·한남·서촌·을지로·연남·종로·망원·서울숲·이태원·여의도 · 2026-12-27) + Phase 7 v7 10 cuts (스커트 10종: 머메이드 니트·트위드 A라인·레더 H라인·울 랩·새틴 슬립·코듀로이·하운드투스 펜슬·샤 레이어드·울 맥시 플레어·워시드 데님 · 성수·한남·서촌·광화문·도산·연남·합정·이태원·압구정·삼청 · 2026-12-27) + Phase 8 v8 100 cuts (2030 여성 5컨셉×20: daily·minimal·business·classic·gf · 서울 50여 지명 · 2026-12-27) + Phase 9 v10 7등신·롱다리 3 cuts (20대 초반 여 22·23·24세 · 연남동·한남동·성수동 · 2026-12-28) = 243 cuts → Phase 11 v5.3 241 cuts (불량 2컷 v8_daily_16·v7_f_02_tweed_a 제거 · 연령 한 단계 상향 · 뒷모습 분산 배치 · 2026-12-28) + Phase 12 v19 10대 50 cuts (중·고등학생 일상 사복 5컨셉×남·여×5컷 · 데일리·미니멀·비즈니스·클래식·주말 나들이 · 2026-12-28) + Phase 13 v20 20·30대 100 cuts (20대 여 25·30대 여 25·20대 남 25·30대 남 25 · 5컨셉×5컷 · 2026-12-28) + Phase 14 v23 v12 20·30대 다양한 스타일 100 cuts (20대 여 25·30대 여 25·20대 남 25·30대 남 25 · 5컨셉×5컷 · 스트릿·고프코어·프레피·올드머니·레더·시어링·무스탕·트렌치·맥코트·바시티·퀼팅·다운·데님온데님·카고·조거·플리츠·머메이드·새틴원피스 · 2026-12-28) = 488 cuts (v8 뒷모습 불량 3컷 제거)",
-  "updated_at": "2026-12-29",
+  "lookbook_style": "v4.1 editorial studio 100 cuts (키즈 20 + Phase2 12 + Phase3 20 + Phase4 52) + Phase 5 2026 F/W trend 20 cuts (성수·한남 스트릿/카페 35mm 필름 감도 · 2026-12-26) + Phase 6 v6 10 cuts (성수·한남·서촌·을지로·연남·종로·망원·서울숲·이태원·여의도 · 2026-12-27) + Phase 7 v7 10 cuts (스커트 10종: 머메이드 니트·트위드 A라인·레더 H라인·울 랩·새틴 슬립·코듀로이·하운드투스 펜슬·샤 레이어드·울 맥시 플레어·워시드 데님 · 성수·한남·서촌·광화문·도산·연남·합정·이태원·압구정·삼청 · 2026-12-27) + Phase 8 v8 100 cuts (2030 여성 5컨셉×20: daily·minimal·business·classic·gf · 서울 50여 지명 · 2026-12-27) + Phase 9 v10 7등신·롱다리 3 cuts (20대 초반 여 22·23·24세 · 연남동·한남동·성수동 · 2026-12-28) = 243 cuts → Phase 11 v5.3 241 cuts (불량 2컷 v8_daily_16·v7_f_02_tweed_a 제거 · 연령 한 단계 상향 · 뒷모습 분산 배치 · 2026-12-28) + Phase 12 v19 10대 50 cuts (중·고등학생 일상 사복 5컨셉×남·여×5컷 · 데일리·미니멀·비즈니스·클래식·주말 나들이 · 2026-12-28) + Phase 13 v20 20·30대 100 cuts (20대 여 25·30대 여 25·20대 남 25·30대 남 25 · 5컨셉×5컷 · 2026-12-28) + Phase 14 v23 v12 20·30대 다양한 스타일 100 cuts (20대 여 25·30대 여 25·20대 남 25·30대 남 25 · 5컨셉×5컷 · 스트릿·고프코어·프레피·올드머니·레더·시어링·무스탕·트렌치·맥코트·바시티·퀼팅·다운·데님온데님·카고·조거·플리츠·머메이드·새틴원피스 · 2026-12-28) = 488 cuts (v8 뒷모습 불량 3컷 제거) + Phase 16 v14 20대 여성 우유빛 하이키 신규 2 cuts (여친룩 1컷 · 미니멀 1컷 · 오트밀 가디건+차콜 플리츠 / 베이지 트위드+진청 데님 · 우유빛 하이키 밝은 카페·크림 스튜디오 · 2026-12-30) = 490 cuts",
+  "updated_at": "2026-12-30",
   "concepts": {
    "daily": "데일리",
    "minimal": "미니멀",
@@ -972,9 +972,406 @@
     "link_note": 607
    },
    "preserved": "488룩 이미지·제목·연령·성별·키즈 가드·뒤로가기 히스토리·찜·공유·기온 배너·SEO 6페이지·robots·sitemap·counter 가드·기존 다른 판매처 URL(향수·안경 등 923행)"
+  },
+  "phase16": {
+   "built_at": "2026-12-30",
+   "mode": "prepend (기존 488룩 보존 — 순서 그대로 2~489번 · 신규 v14 20대 여성 우유빛 하이키 2컷을 맨 앞 0~1번에 배치)",
+   "new_looks": [
+    "v14_f20_gf_01",
+    "v14_f20_minimal_01"
+   ],
+   "new_looks_count": 2,
+   "women_looks": 303,
+   "men_looks": 187,
+   "age_group_after": {
+    "키즈": 20,
+    "10대": 50,
+    "20대": 122,
+    "30대": 189,
+    "40대": 82,
+    "40대+": 27
+   },
+   "filter_20": 122,
+   "concepts": {
+    "minimal": 1,
+    "gf": 1,
+    "note": "20대 여성 2컷 — v14_f20_gf_01 여친룩 · v14_f20_minimal_01 미니멀"
+   },
+   "proportion": "우유빛 하이키 · 자연스러운 균형 비율(~7.5등신 · 과장 없음) · 4:5 800×1000",
+   "source_images": "downloads/highkey_new_01.png → v14_f20_gf_01.jpg · downloads/highkey_new_02.png → v14_f20_minimal_01.jpg (사용자 픽스 원본 756×1344 9:16 · 추가 이미지 생성 0회)",
+   "image_convert": "세로 위 120px만 덜고 1000px 높이로 축소(폭 618) → 좌우 91px씩 배경 연장(가장자리 반전 + 강한 흐림 + 테두리 색) — 인물 픽셀 무변형 · 800×1000 progressive JPEG · EXIF 0 · ≤188KB",
+   "product_pool": "기존 검증 풀(488룩의 검증 상품)만 재사용 — 신규 URL·가짜 후기 0건. core 4 + bag(이미지에 보이는 슬롯)과 v14_f20_minimal_01 의 belt 는 이미지 기준 search_desc/search_query 로 갱신, 나머지 추가 옵션(악세서리·선글라스·향수)은 기존 항목 그대로.",
+   "pricing": "가격 표시 0원(화면에 가격 없음 · v22 기준) · 판매처는 쿠팡 파트너스(AF8094267) 검색 링크 1종(v26 기준)",
+   "freeze_note": "기존 488룩(이미지·제목·상품·엔트리)은 데이터 변경 0건 — old488 sha256 f2e51aec73fe92ec11631483c700ab33a3bac9c75e84acf2fb2209d41f01eb35 유지 · v4 20대 여 60컷 이미지 무변경",
+   "verify": "_verify.py 490룩 FAILURES 0",
+   "tone": "우유빛 하이키 · 밝고 부드러운 자연광 · 화이트/크림 미니멀 카페·스튜디오 배경 · 20대 초반 모델 · 텍스트/로고 0"
   }
  },
  "looks": [
+  {
+   "id": "v14_f20_gf_01",
+   "title": "20대 여 · 성수동 오트밀 크롭 가디건·차콜 플리츠 미니 여친룩",
+   "subtitle": "오트밀 · 화이트 · 차콜",
+   "age_group": "20대",
+   "age": "22세",
+   "gender": "f",
+   "concept": "gf",
+   "season": "fw",
+   "image": "/assets/lookbook/v14_f20_gf_01.jpg",
+   "location": "성수동 화이트 톤 카페 창가",
+   "outfit_summary": "오트밀 크롭 캐시미어 니트 가디건 · 화이트 골지 탑 · 차콜 플리츠 미니스커트 · 시스루 블랙 타이츠 · 블랙 로퍼 · 아이보리 미니 숄더백",
+   "style_tag": "소프트 니트 여친룩",
+   "palette": [
+    [
+     "#c9b79c",
+     "오트밀"
+    ],
+    [
+     "#f2f0ea",
+     "화이트"
+    ],
+    [
+     "#3b3c40",
+     "차콜"
+    ]
+   ],
+   "tags": [
+    "소프트 니트 여친룩",
+    "가디건",
+    "캐시미어",
+    "크롭",
+    "플리츠",
+    "미니스커트",
+    "타이츠",
+    "로퍼",
+    "숄더백",
+    "오트밀 크롭 캐시미어 니트 가디건",
+    "화이트 골지 탑",
+    "차콜 플리츠 미니스커트",
+    "시스루 블랙 타이츠",
+    "블랙 로퍼",
+    "아이보리 미니 숄더백",
+    "여친룩",
+    "성수동"
+   ],
+   "model_spec": "모델 기준 166cm · 47kg · 상의 S / 하의 25",
+   "fit_notes": {
+    "pros": "오트밀 크롭 캐시미어 니트 가디건·차콜 플리츠 미니스커트 구성으로 성수동 화이트 톤 카페 창가에서 입기 좋은 22세 여성의 여친룩입니다. 부드러운 니트 가디건에 플리츠 미니스커트·시스루 타이츠를 매치해 사랑스럽고 단정한 데이트 실루엣입니다.",
+    "cons": "캐시미어 니트 가디건은 보풀이 생기면 니트 브러시로 결 방향으로 빗고, 세탁 후에는 눕혀서 말리세요. 시스루 타이츠는 올이 나기 쉽고 손톱·가방 장식에 걸리기 쉬우니 착용 시 주의하고, 플리츠 스커트는 주름이 펴지지 않게 걸어서 보관하세요."
+   },
+   "style_note": "22세 여성. 성수동 화이트 톤 카페 창가에서 오트밀 크롭 캐시미어 니트 가디건 · 화이트 골지 탑 · 차콜 플리츠 미니스커트 · 시스루 블랙 타이츠 · 블랙 로퍼 · 아이보리 미니 숄더백 차림의 여친룩 룩입니다.",
+   "items": {
+    "outer": {
+     "model_name": "우먼즈 램스울 라운드 넥 크롭 가디건 [스카이 블루]",
+     "color": "스카이 블루",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "note": "AI 이미지 기준 검색어: 오트밀 크롭 캐시미어 니트 가디건",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인",
+     "search_desc": "오트밀 크롭 캐시미어 니트 가디건",
+     "search_query": "여성 오트밀 크롭 캐시미어 니트 가디건",
+     "search_type": "image"
+    },
+    "top": {
+     "model_name": "우먼즈 리브드 슬림 가디건 [아이보리]",
+     "color": "아이보리",
+     "fit": "slim",
+     "est_price_krw": 45900,
+     "note": "AI 이미지 기준 검색어: 화이트 골지 탑",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인",
+     "search_desc": "화이트 골지 탑",
+     "search_query": "여성 화이트 골지 탑",
+     "search_type": "image"
+    },
+    "bottom": {
+     "model_name": "우먼즈 플리츠 미니 스커트 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 39900,
+     "note": "AI 이미지 기준 검색어: 차콜 하이웨스트 플리츠 미니스커트",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인",
+     "search_desc": "차콜 하이웨스트 플리츠 미니스커트",
+     "search_query": "여성 차콜 하이웨스트 플리츠 미니스커트",
+     "search_type": "image"
+    },
+    "shoes": {
+     "model_name": "우먼즈 셔링 페니 로퍼 [블랙]",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "note": "AI 이미지 기준 검색어: 블랙 로퍼",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인",
+     "search_desc": "블랙 로퍼",
+     "search_query": "여성 블랙 로퍼",
+     "search_type": "image"
+    },
+    "accessory": {
+     "brand": "BABYBLEE (베이비블리)",
+     "model_name": "B20307 쉬폰폼 헤어핀 세트",
+     "color": "4COLOR",
+     "fit": "regular",
+     "est_price_krw": 16000,
+     "exact_search_query": "베이비블리 B20307 쉬폰폼 헤어핀 세트",
+     "note": "AI 이미지 미노출 추가 옵션 · 검색어: 리본 헤어핀",
+     "http_status": 200,
+     "link_verified": true,
+     "search_desc": "리본 헤어핀",
+     "search_query": "여성 리본 헤어핀",
+     "search_type": "addon"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "JENNER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "exact_search_query": "블루엘리펀트 JENNER black",
+     "note": "AI 이미지 미노출 추가 옵션 · 검색어: 블랙 선글라스",
+     "http_status": 200,
+     "link_verified": true,
+     "search_desc": "블랙 선글라스",
+     "search_query": "여성 블랙 선글라스",
+     "search_type": "addon"
+    },
+    "bag": {
+     "brand": "STAND OIL (스탠드오일)",
+     "model_name": "Post Bag 포스트백 / 크림",
+     "color": "크림",
+     "fit": "regular",
+     "est_price_krw": 91000,
+     "exact_search_query": "스탠드오일 포스트백 크림",
+     "note": "AI 이미지 기준 검색어: 아이보리 미니 숄더백",
+     "http_status": 200,
+     "link_verified": true,
+     "search_desc": "아이보리 미니 숄더백",
+     "search_query": "여성 아이보리 미니 숄더백",
+     "search_type": "image"
+    },
+    "perfume": {
+     "brand": "TAMBURINS (탬버린즈)",
+     "model_name": "퍼퓸 이브닝글로우 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 159000,
+     "product_url": "https://www.tamburins.com/kr/item/12001384/",
+     "exact_search_query": "탬버린즈 퍼퓸 이브닝글로우 50mL",
+     "note": "AI 이미지 미노출 추가 옵션 · 검색어: 플로럴 머스크 향수",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 퍼퓸 이브닝글로우 - 50mL | 탬버린즈",
+     "search_desc": "플로럴 머스크 향수",
+     "search_query": "여성 플로럴 머스크 향수",
+     "search_type": "addon"
+    },
+    "belt": {
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "note": "AI 이미지 미노출 추가 옵션 · 검색어: 블랙 레더 벨트",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인",
+     "search_desc": "블랙 레더 벨트",
+     "search_query": "여성 블랙 레더 벨트",
+     "search_type": "addon"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 4,
+   "notes": "Phase 16 (v14 · 20대 여성 우유빛 하이키 신규 2컷 · 2026-12-30) 룩 — AI 코디 이미지 기준 아이템명·검색어이며, 상품 데이터는 기존 검증 상품 풀을 재사용한 참고 데이터입니다. 실제 구매는 검색 결과에서 직접 고릅니다."
+  },
+  {
+   "id": "v14_f20_minimal_01",
+   "title": "20대 여 · 한남동 라이트 베이지 크롭 트위드·진청 데님 미니멀",
+   "subtitle": "베이지 · 아이보리 · 진청",
+   "age_group": "20대",
+   "age": "23세",
+   "gender": "f",
+   "concept": "minimal",
+   "season": "fw",
+   "image": "/assets/lookbook/v14_f20_minimal_01.jpg",
+   "location": "한남동 크림 톤 미니멀 스튜디오",
+   "outfit_summary": "라이트 베이지 크롭 트위드 자켓 · 아이보리 골지 터틀넥 · 진청 스트레이트 데님 팬츠 · 슬림 브라운 가죽 벨트 · 초콜릿 스웨이드 앵클부츠 · 버건디 가죽 숄더백",
+   "style_tag": "클린 트위드 미니멀",
+   "palette": [
+    [
+     "#d9c9b2",
+     "베이지"
+    ],
+    [
+     "#f2ead8",
+     "아이보리"
+    ],
+    [
+     "#2f4468",
+     "진청"
+    ]
+   ],
+   "tags": [
+    "클린 트위드 미니멀",
+    "트위드",
+    "크롭",
+    "터틀넥",
+    "골지",
+    "스트레이트 데님",
+    "데님",
+    "벨트",
+    "앵클부츠",
+    "스웨이드",
+    "숄더백",
+    "라이트 베이지 크롭 트위드 자켓",
+    "아이보리 골지 터틀넥",
+    "진청 스트레이트 데님",
+    "슬림 브라운 가죽 벨트",
+    "초콜릿 스웨이드 앵클부츠",
+    "버건디 가죽 숄더백",
+    "미니멀",
+    "한남동"
+   ],
+   "model_spec": "모델 기준 167cm · 48kg · 상의 S / 하의 25",
+   "fit_notes": {
+    "pros": "라이트 베이지 크롭 트위드 자켓·진청 스트레이트 데님 구성으로 한남동 크림 톤 미니멀 스튜디오에서 입기 좋은 23세 여성의 미니멀 룩입니다. 크롭 트위드 자켓에 골지 터틀넥·스트레이트 데님을 매치해 단정하면서도 세련된 실루엣입니다.",
+    "cons": "트위드 자켓은 올 뜯김·보풀이 생기지 않게 가방 스트랩과의 마찰을 피하고, 세탁은 드라이클리닝을 권장합니다. 스웨이드 앵클부츠는 물에 젖으면 바로 통풍되는 그늘에서 말리고 브러시로 결을 정돈하세요. 진청 데님은 이염이 있을 수 있어 첫 세탁은 단독으로 찬물 세탁하세요."
+   },
+   "style_note": "23세 여성. 한남동 크림 톤 미니멀 스튜디오에서 라이트 베이지 크롭 트위드 자켓 · 아이보리 골지 터틀넥 · 진청 스트레이트 데님 팬츠 · 슬림 브라운 가죽 벨트 · 초콜릿 스웨이드 앵클부츠 · 버건디 가죽 숄더백 차림의 미니멀 룩입니다.",
+   "items": {
+    "outer": {
+     "model_name": "우먼즈 울 블렌드 부클 트위드 재킷 [라이트 카키]",
+     "color": "라이트 카키",
+     "fit": "regular",
+     "est_price_krw": 129900,
+     "note": "AI 이미지 기준 검색어: 라이트 베이지 크롭 트위드 자켓",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인",
+     "search_desc": "라이트 베이지 크롭 트위드 자켓",
+     "search_query": "여성 라이트 베이지 크롭 트위드 자켓",
+     "search_type": "image"
+    },
+    "top": {
+     "model_name": "우먼즈 캐시미어 100 터틀 넥 니트 [아이보리]",
+     "color": "아이보리",
+     "fit": "slim",
+     "est_price_krw": 89900,
+     "note": "AI 이미지 기준 검색어: 아이보리 골지 터틀넥",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인",
+     "search_desc": "아이보리 골지 터틀넥",
+     "search_query": "여성 아이보리 골지 터틀넥",
+     "search_type": "image"
+    },
+    "bottom": {
+     "model_name": "우먼즈 스트레이트 데님 팬츠 [라이트 인디고]",
+     "color": "라이트 인디고",
+     "fit": "regular",
+     "est_price_krw": 49900,
+     "note": "AI 이미지 기준 검색어: 진청 스트레이트 데님",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인",
+     "search_desc": "진청 스트레이트 데님",
+     "search_query": "여성 진청 스트레이트 데님",
+     "search_type": "image"
+    },
+    "shoes": {
+     "model_name": "우먼즈 스트랩 슬라우치 부츠 [다크 브라운]",
+     "color": "다크 브라운",
+     "fit": "regular",
+     "est_price_krw": 119900,
+     "note": "AI 이미지 기준 검색어: 초콜릿 스웨이드 앵클부츠",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인 제목·가격 일치 확인",
+     "search_desc": "초콜릿 스웨이드 앵클부츠",
+     "search_query": "여성 초콜릿 스웨이드 앵클부츠",
+     "search_type": "image"
+    },
+    "accessory": {
+     "brand": "ROSEFIELD (로즈필드)",
+     "model_name": "Dual Hoops Earings",
+     "color": "실버/골드 선택",
+     "fit": "regular",
+     "est_price_krw": 82500,
+     "exact_search_query": "로즈필드 Dual Hoops Earings",
+     "note": "AI 이미지 미노출 추가 옵션 · 검색어: 후프 이어링",
+     "http_status": 200,
+     "link_verified": true,
+     "search_desc": "후프 이어링",
+     "search_query": "여성 후프 이어링",
+     "search_type": "addon"
+    },
+    "sunglasses": {
+     "brand": "BLUE ELEPHANT (블루엘리펀트)",
+     "model_name": "JENNER black",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 69900,
+     "exact_search_query": "블루엘리펀트 JENNER black",
+     "note": "AI 이미지 미노출 추가 옵션 · 검색어: 블랙 선글라스",
+     "http_status": 200,
+     "link_verified": true,
+     "search_desc": "블랙 선글라스",
+     "search_query": "여성 블랙 선글라스",
+     "search_type": "addon"
+    },
+    "bag": {
+     "brand": "프리그(FRIGG)",
+     "model_name": "소가죽 숄더 & 크로스백 Margalette_burgundy",
+     "color": "버건디",
+     "fit": "regular",
+     "est_price_krw": 158000,
+     "exact_search_query": "프리그 소가죽 숄더 크로스백 Margalette burgundy",
+     "note": "AI 이미지 기준 검색어: 버건디 가죽 숄더백",
+     "http_status": 200,
+     "link_verified": true,
+     "search_desc": "버건디 가죽 숄더백",
+     "search_query": "여성 버건디 가죽 숄더백",
+     "search_type": "image"
+    },
+    "perfume": {
+     "brand": "LE LABO (르 라보)",
+     "model_name": "상탈 33 오 드 퍼퓸 50mL",
+     "color": "—",
+     "fit": "—",
+     "est_price_krw": 330000,
+     "product_url": "https://www.lelabofragrances.co.kr/santal-33-987.html",
+     "exact_search_query": "르 라보 상탈 33 오 드 퍼퓸 50mL",
+     "note": "AI 이미지 미노출 추가 옵션 · 검색어: 우디 앰버 향수",
+     "http_status": 200,
+     "link_verified": true,
+     "link_note": "HTTP 200 · 페이지 제목 확인: 상탈 33 | 오 드 퍼퓸 | Le Labo Fragrances",
+     "search_desc": "우디 앰버 향수",
+     "search_query": "여성 우디 앰버 향수",
+     "search_type": "addon"
+    },
+    "belt": {
+     "model_name": "우먼즈 베이식 이탈리안 레더 벨트_23mm",
+     "color": "블랙",
+     "fit": "regular",
+     "est_price_krw": 29900,
+     "note": "AI 이미지 기준 검색어: 슬림 브라운 가죽 벨트",
+     "http_status": 403,
+     "link_verified": false,
+     "link_note": "curl 403 (Cloudflare 봇차단) — web_search 색인/ web_fetch 제목에서 상품명·가격 일치 확인",
+     "search_desc": "슬림 브라운 가죽 벨트",
+     "search_query": "여성 슬림 브라운 가죽 벨트",
+     "search_type": "image"
+    }
+   },
+   "item_count": 9,
+   "verified_count": 4,
+   "notes": "Phase 16 (v14 · 20대 여성 우유빛 하이키 신규 2컷 · 2026-12-30) 룩 — AI 코디 이미지 기준 아이템명·검색어이며, 상품 데이터는 기존 검증 상품 풀을 재사용한 참고 데이터입니다. 실제 구매는 검색 결과에서 직접 고릅니다."
+  },
   {
    "id": "v12_f20_daily_01",
    "title": "20대 여 · 을지로 브라운 덕 워크자켓·차콜 카고팬츠 데일리",
