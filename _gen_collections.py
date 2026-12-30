@@ -332,6 +332,8 @@ def build(c):
 <meta name="twitter:description" content="{esc(c["desc"])}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg?v={V}" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v={V}">
 <script src="/assets/config.js?v={V}" defer></script>
 <script src="/assets/app.js?v={V}" defer></script>
@@ -384,6 +386,8 @@ def main():
 <meta property="og:locale" content="ko_KR">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg?v={V}" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v={V}">
 <script src="/assets/config.js?v={V}" defer></script>
 <script src="/assets/app.js?v={V}" defer></script>

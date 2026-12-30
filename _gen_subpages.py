@@ -94,6 +94,8 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scr
 <meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg?v=28" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v=28">
 <script src="/assets/config.js?v=28" defer></script>
 <script src="/assets/app.js?v=28" defer></script>
