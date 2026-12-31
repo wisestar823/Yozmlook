@@ -922,7 +922,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=31'; /* v31(v15 20대 여성 우유빛 하이키 신규 50컷 추가 · 이미지 캐시 갱신) */
+    if (l.image.indexOf('?') === -1) l.image += '?v=32'; /* v32(v16 20·30대 남녀 우유빛 하이키 신규 40룩 추가 · 이미지 캐시 갱신) */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
