@@ -1,0 +1,252 @@
+/* ─────────────────────────────────────────────────────────────
+   요즘룩 (YOZM LOOK) — 선물 추천 (/gift/) 전용 스타일 (v2)
+   화이트 룩북 톤(#FFFFFF · ink #111 · hairline #E5E5E5) 유지
+   · 상품 사진 대신 라인 SVG 아이콘 + 컬러 칩 + 타이포그래피 카드
+   · 필터 pill 은 style.css 의 .pill / .pills / .fgroup-label 재사용
+   · v2 (2026-12-31): 롱테일 랜딩(/gift/{slug}/) · 허브 바로가기 섹션 추가, 모바일 예산 pill 줄바꿈 보정
+   ───────────────────────────────────────────────────────────── */
+
+.gift-head { padding-top: clamp(22px, 3.4vw, 40px); padding-bottom: 16px; }
+.gift-head h1 { font-size: clamp(22px, 3.2vw, 34px); }
+.gift-meta { margin-top: 8px; font-size: 11.5px; color: var(--muted); letter-spacing: -.01em; }
+
+/* ───────── 필터 (대상 · 예산 · 상황) ───────── */
+.gift-filter { background: #fff; border-bottom: 1px solid var(--line); }
+.gift-filter-inner {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 7px 14px;
+  padding-top: 10px; padding-bottom: 10px;
+}
+.gfgroup { display: flex; align-items: center; gap: 7px; flex: none; max-width: 100%; min-width: 0; }
+.gfgroup + .gfgroup { padding-left: 14px; border-left: 1px solid var(--line); }
+.gfgroup .pills { flex: none; }
+.gift-count { margin-left: auto; font-size: 11px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.gift-guide {
+  margin-top: 12px; padding: 8px 11px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--surface); color: var(--ink-2);
+  font-size: 11px; line-height: 1.6; font-weight: 500; letter-spacing: -.01em; word-break: keep-all;
+}
+.gift-guide strong { font-weight: 700; color: var(--ink); }
+
+/* ───────── 그리드 ───────── */
+.gift-list { padding-top: 18px; padding-bottom: 48px; scroll-margin-top: 60px; }
+.gift-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
+
+.gift-card {
+  display: flex; flex-direction: column; min-width: 0; background: #fff;
+  border: 1px solid var(--line); border-radius: 2px;
+  transition: border-color .18s, box-shadow .18s;
+}
+.gift-card:hover { border-color: var(--line-strong); }
+.gift-card:target, .gift-card.is-target { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(17, 17, 17, .07); }
+
+/* 카드 상단: 아이콘 타일 (사진 미사용 · 라인 아이콘 + 컬러 칩) */
+.gift-tile {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.gift-tile.tone-cream { background: #f7f2ea; }
+.gift-tile.tone-sand { background: #f3eee4; }
+.gift-tile.tone-sage { background: #eef2ec; }
+.gift-tile.tone-mist { background: #edf1f6; }
+.gift-tile.tone-rose { background: #f7eff1; }
+.gift-tile.tone-stone { background: #f1f1ef; }
+
+.gift-icon { width: 68px; height: 68px; color: var(--ink); transition: transform .45s var(--ease); }
+.gift-card:hover .gift-icon { transform: scale(1.06); }
+.gift-index {
+  position: absolute; top: 10px; left: 12px;
+  font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--muted-2); font-variant-numeric: tabular-nums;
+}
+.gift-chips { position: absolute; right: 12px; bottom: 10px; display: inline-flex; gap: 4px; }
+.chip { display: block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .14); }
+.chip-camel { background: #c19a6b; }
+.chip-ivory { background: #f1ebdf; }
+.chip-white { background: #ffffff; }
+.chip-cream { background: #e6dcc8; }
+.chip-oat { background: #d8c9b0; }
+.chip-charcoal { background: #3a3d42; }
+.chip-black { background: #161616; }
+.chip-navy { background: #1f2a44; }
+.chip-grey { background: #9aa0a6; }
+.chip-brown { background: #6b4a32; }
+.chip-cocoa { background: #5b4436; }
+.chip-sage { background: #9aab97; }
+.chip-rose { background: #d9a7b0; }
+.chip-silver { background: #c9ced6; }
+.chip-amber { background: #d9a441; }
+.chip-sky { background: #a9c3dc; }
+.chip-burgundy { background: #6e2436; }
+.chip-gold { background: #c8a96a; }
+
+/* 카드 본문 */
+.gift-body { display: flex; flex-direction: column; flex: 1 1 auto; padding: 12px 12px 13px; min-width: 0; }
+.gift-kicker { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.gift-name { margin-top: 4px; font-size: 14.5px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; color: var(--ink); word-break: keep-all; }
+.gift-why { margin-top: 6px; font-size: 12px; line-height: 1.62; color: var(--ink-2); word-break: keep-all; }
+.gift-price { margin-top: 9px; display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gift-price span { flex: none; font-size: 10px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.gift-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.gift-tags li {
+  font-size: 10px; line-height: 1.25; font-weight: 500; padding: 2px 6px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--ink-2); background: #fff; white-space: nowrap;
+}
+.gift-tags li.gt-oc { border-color: transparent; background: var(--surface); color: var(--muted); }
+
+.gift-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 12px; }
+.gift-buy {
+  flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 36px; padding: 0 10px; border-radius: var(--r); border: 1px solid var(--ink);
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: -.01em;
+  text-decoration: none; white-space: nowrap; transition: background .16s;
+}
+.gift-buy:hover { background: #333; }
+.gift-buy:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gift-share {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  height: 36px; padding: 0 9px; border-radius: var(--r); border: 1px solid var(--line);
+  background: #fff; color: var(--ink-2); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: border-color .16s, color .16s, background .16s;
+}
+.gift-share:hover { border-color: var(--ink); color: var(--ink); }
+.gift-share:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gift-share.is-copied { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+.gift-empty {
+  padding: 64px 12px; text-align: center; font-size: 13px; line-height: 1.8; color: var(--muted);
+  border: 1px dashed var(--line); border-radius: var(--r);
+}
+.gift-note { margin-top: 24px; font-size: 11px; color: var(--muted); line-height: 1.7; word-break: keep-all; }
+
+/* ───────── FAQ ───────── */
+.gift-faq { padding-top: 8px; padding-bottom: 56px; max-width: 920px; }
+.gift-faq h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.gift-faq-list { margin-top: 12px; border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item summary {
+  position: relative; list-style: none; cursor: pointer; padding: 13px 30px 13px 2px;
+  font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.5; letter-spacing: -.01em; word-break: keep-all;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  font-size: 16px; font-weight: 400; color: var(--muted); line-height: 1;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-item summary:hover { color: var(--ink-2); }
+.faq-item summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.faq-item p { padding: 0 2px 14px; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); word-break: keep-all; }
+
+/* ───────── 허브 바로가기 (상황·예산·대상별 롱테일 링크) ───────── */
+.gift-shortcuts { padding-top: 8px; padding-bottom: 40px; }
+.gift-shortcuts h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.gift-shortcuts-desc { margin-top: 6px; max-width: 72ch; font-size: 12px; color: var(--muted); line-height: 1.65; word-break: keep-all; }
+.gift-shortcut-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-top: 14px; }
+.gift-shortcut-group { padding: 13px 14px 13px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; min-width: 0; }
+.gift-shortcut-group h3 { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+.gift-shortcut-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.gift-shortcut-list a {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 5px 11px; border: 1px solid var(--line);
+  border-radius: var(--r-pill); background: #fff; color: var(--ink-2); font-size: 12px; font-weight: 500;
+  line-height: 1.25; text-decoration: none; word-break: keep-all; transition: border-color .15s, color .15s;
+}
+.gift-shortcut-list a:hover { border-color: var(--ink); color: var(--ink); }
+.gift-shortcut-list a:focus-visible, .gift-related-links a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ───────── 롱테일 랜딩 (/gift/{slug}/) ───────── */
+.gift-crumbs { padding-top: 14px; }
+.gift-crumbs ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 11px; color: var(--muted); }
+.gift-crumbs li + li::before { content: "/"; margin-right: 6px; color: var(--muted-2); }
+.gift-crumbs a { color: var(--muted); text-decoration: none; }
+.gift-crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.gift-crumbs [aria-current="page"] { color: var(--ink-2); }
+
+.gift-lt-head { border-bottom: 1px solid var(--line); }
+.gift-lt-head h1 { font-size: clamp(22px, 3.2vw, 34px); }
+.gift-lt-head .gift-lt-lead { max-width: 74ch; font-size: 13px; color: var(--ink-2); line-height: 1.75; word-break: keep-all; }
+.gift-lt-head .gift-lt-lead + .gift-lt-lead { margin-top: 7px; }
+.gift-lt-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+.gift-tips { padding-top: 6px; padding-bottom: 8px; max-width: 920px; }
+.gift-tips h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.gift-tips-list { list-style: none; margin-top: 12px; border-top: 1px solid var(--line); }
+.gift-tips-list li { padding: 14px 2px; border-bottom: 1px solid var(--line); }
+.gift-tips-list h3 { font-size: 13.5px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; word-break: keep-all; }
+.gift-tips-list p { margin-top: 5px; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); word-break: keep-all; }
+
+.gift-related { padding-top: 6px; padding-bottom: 56px; max-width: 920px; }
+.gift-related h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.gift-related-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.gift-related-links a {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 5px 11px; border: 1px solid var(--line);
+  border-radius: var(--r-pill); background: #fff; color: var(--ink-2); font-size: 12px; font-weight: 500;
+  line-height: 1.25; text-decoration: none; word-break: keep-all; transition: border-color .15s, color .15s;
+}
+.gift-related-links a:hover { border-color: var(--ink); color: var(--ink); }
+
+/* ───────── 반응형 ───────── */
+@media (max-width: 1180px) {
+  .gift-grid { gap: 20px 12px; }
+}
+@media (max-width: 1000px) {
+  .gift-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .gift-head { padding-top: 18px; padding-bottom: 12px; }
+  .gift-head p { font-size: 12px; }
+
+  .gift-filter-inner { flex-direction: column; align-items: stretch; gap: 5px; padding-top: 8px; padding-bottom: 8px; }
+  .gfgroup { width: 100%; align-items: flex-start; gap: 5px; }
+  .gfgroup + .gfgroup { padding-left: 0; border-left: 0; }
+  .gfgroup .fgroup-label { flex: none; width: 30px; padding-top: 5px; font-size: 10px; letter-spacing: .04em; }
+  /* v2: 예산 pill(10만 원+)이 오른쪽 끝에서 잘리지 않도록 모바일에서는 줄바꿈으로 모두 보이게 */
+  .gfgroup .pills { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; padding: 1px 0; }
+  .gift-count { margin-left: 0; font-size: 10.5px; }
+  .gift-guide { margin-top: 8px; padding: 7px 9px; font-size: 10.5px; line-height: 1.55; }
+
+  .gift-shortcuts { padding-bottom: 28px; }
+  .gift-shortcuts h2 { font-size: 15px; }
+  .gift-shortcuts-desc { font-size: 11.5px; }
+  .gift-shortcut-groups { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .gift-shortcut-group { padding: 11px 11px 12px; }
+  .gift-shortcut-list { gap: 5px; margin-top: 8px; }
+  .gift-shortcut-list a, .gift-related-links a { min-height: 28px; padding: 4px 9px; font-size: 11px; }
+
+  .gift-crumbs { padding-top: 11px; }
+  .gift-crumbs ol { font-size: 10.5px; }
+  .gift-lt-head .gift-lt-lead { font-size: 12px; line-height: 1.7; }
+  .gift-lt-cta .btn-primary, .gift-lt-cta .btn-ghost { height: 36px; padding: 0 13px; font-size: 12px; }
+  .gift-tips h2, .gift-related h2 { font-size: 15px; }
+  .gift-tips-list li { padding: 12px 1px; }
+  .gift-tips-list h3 { font-size: 12.5px; }
+  .gift-tips-list p { font-size: 12px; }
+  .gift-related { padding-bottom: 40px; }
+  .gift-related .cta-row .btn-primary, .gift-related .cta-row .btn-ghost { height: 36px; padding: 0 13px; font-size: 12px; }
+
+  .gift-list { padding-top: 12px; padding-bottom: 36px; }
+  .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; }
+  .gift-tile { aspect-ratio: 4 / 3; }
+  .gift-icon { width: 48px; height: 48px; }
+  .gift-index { top: 7px; left: 8px; font-size: 8.5px; letter-spacing: .1em; }
+  .gift-chips { right: 8px; bottom: 7px; gap: 3px; }
+  .chip { width: 9px; height: 9px; }
+  .gift-body { padding: 9px 9px 10px; }
+  .gift-kicker { font-size: 9px; letter-spacing: .08em; }
+  .gift-name { margin-top: 3px; font-size: 12.5px; line-height: 1.32; }
+  .gift-why { margin-top: 5px; font-size: 11px; line-height: 1.55; }
+  .gift-price { margin-top: 7px; font-size: 11.5px; gap: 4px; }
+  .gift-price span { font-size: 9px; }
+  .gift-tags { margin-top: 6px; gap: 3px; }
+  .gift-tags li { font-size: 8.5px; padding: 1px 5px; }
+  .gift-actions { flex-direction: column; gap: 4px; padding-top: 10px; }
+  .gift-buy { height: 32px; font-size: 11px; }
+  .gift-share { height: 28px; font-size: 10.5px; }
+  .gift-empty { padding: 44px 10px; font-size: 12px; }
+  .gift-note { margin-top: 18px; font-size: 10.5px; }
+  .gift-faq { padding-bottom: 40px; }
+  .gift-faq h2 { font-size: 15px; }
+  .faq-item summary { font-size: 12.5px; padding: 11px 26px 11px 1px; }
+  .faq-item p { font-size: 12px; }
+}

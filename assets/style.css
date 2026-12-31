@@ -643,12 +643,12 @@ body.lightbox-open { overflow: hidden; }
 }
 
 @media (max-width: 760px) {
-  .header-inner { height: 44px; gap: 8px; }
-  .brand-word { font-size: 14px; letter-spacing: .1em; }
+  .header-inner { height: 44px; gap: 5px; }
+  .brand-word { font-size: 13px; letter-spacing: .06em; }
   .brand-ko { display: none; }
-  .site-nav { gap: 10px; }
-  .site-nav a { font-size: 10px; letter-spacing: .08em; padding: 4px 0; }
-  .size-pill { height: 28px; padding: 0 8px; font-size: 10.5px; white-space: nowrap; }
+  .site-nav { gap: 5px; }
+  .site-nav a { font-size: 10px; letter-spacing: .02em; padding: 4px 0; }
+  .size-pill { height: 28px; padding: 0 5px; font-size: 10px; white-space: nowrap; }
 
   /* v27: 내 정보 바 기본 접힘 — 36px 토글 바(현재 조건 요약 1줄) · 탭하면 기존 폼 펼침 */
   .info-bar { display: flex; flex-direction: column; }

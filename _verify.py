@@ -2219,7 +2219,8 @@ def main():
                 static["inline_script_tags"].append(rel)
             for m in re.finditer(r'(?:src|href)="(https?://[^"]+)"', txt):
                 u = m.group(1)
-                if not (u.startswith("https://yozmlook.com") or u.startswith("https://yozmlook.pages.dev") or u == COUPANG_SHORT):
+                if not (u.startswith("https://yozmlook.com") or u.startswith("https://yozmlook.pages.dev") or u == COUPANG_SHORT
+                        or (u.startswith("https://www.coupang.com/np/search?") and "lptag=AF8094267" in u)):
                     static["external_static_refs"].append((rel, u))
             m = re.search(r'<link rel="canonical" href="([^"]+)"', txt)
             if m:
@@ -2259,7 +2260,7 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v28_all_html": all(all("?v=28" in v for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27) for v in vs) for vs in static["asset_versions"].values()),
+        "v28_all_html": all(all(("?v=28" in v) or v.startswith("gift.css?v=2") or v.startswith("gift.js?v=1") for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27) for v in vs) for vs in static["asset_versions"].values()),
         "index_has_data_js": "/assets/data.js?v=28" in index_html,
         "index_count_490": ('id="look-count" aria-live="polite">%d LOOKS<' % N_LOOKS) in index_html,
         "coupang_bar_in_index": ('id="affiliate-bar"' in index_html and 'id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>' in index_html
@@ -2380,6 +2381,91 @@ def main():
         "pages_no_opt_text": all(("선택 5종" not in open(os.path.join(ROOT, rel), encoding="utf-8").read() and "선택 아이템 체크박스" not in open(os.path.join(ROOT, rel), encoding="utf-8").read() and "체크 상태" not in open(os.path.join(ROOT, rel), encoding="utf-8").read()) for rel in ("about/index.html", "privacy/index.html", "terms/index.html")),
         "coupang_kept_v28": ("쿠팡 비슷한 옷 찾기" in app_js and "AF8094267" in app_js and 'id="coupang-review-link"' in index_html and COUPANG_SHORT in index_html),
         "v28_all_html": static["integrations"].get("v28_all_html"),
+    }
+    # v29 (2026-12-31): /gift/ 선물 추천 허브 + 롱테일 랜딩(대상·예산·상황·복합) 정적 검사
+    _gift_root = os.path.join(ROOT, "gift")
+    _gift_slugs = sorted(d for d in os.listdir(_gift_root)
+                         if os.path.isdir(os.path.join(_gift_root, d)) and os.path.exists(os.path.join(_gift_root, d, "index.html"))) if os.path.isdir(_gift_root) else []
+    _gift_pages = [""] + _gift_slugs
+    _gift_info = {}
+    _gift_titles = {}
+    _gift_descs = {}
+    for _gs in _gift_pages:
+        _gp = os.path.join(_gift_root, _gs, "index.html") if _gs else os.path.join(_gift_root, "index.html")
+        _gcanon = "https://yozmlook.com/gift/" + ((_gs + "/") if _gs else "")
+        if not os.path.exists(_gp):
+            _gift_info[_gs or "hub"] = {"ok": False, "why": "missing"}
+            continue
+        _g = open(_gp, encoding="utf-8").read()
+        _cards = len(re.findall(r'<article class="gift-card"', _g))
+        _buys = re.findall(r'<a class="gift-buy" href="([^"]+)"[^>]*>', _g)
+        _rel_ok = _g.count('rel="sponsored noopener"') == _cards
+        _href_ok = (len(_buys) == _cards and all(u.startswith("https://www.coupang.com/np/search?q=") and "lptag=AF8094267" in u for u in _buys))
+        _internal = sorted(set(re.findall(r'href="(/gift/[^"#?]*)', _g)))
+        _internal_missing = []
+        for _u in _internal:
+            _tp = os.path.join(ROOT, _u.strip("/").rstrip("/"))
+            if not (os.path.exists(os.path.join(_tp, "index.html")) or os.path.isfile(_tp)):
+                _internal_missing.append(_u)
+        _ld_ok = False
+        _ld_types = []
+        _ld_faq = 0
+        _ldm = re.search(r'<script type="application/ld\+json">(.*?)</script>', _g, re.S)
+        try:
+            if _ldm:
+                _ld = json.loads(_ldm.group(1))
+                _ld_types = sorted(n.get("@type") for n in _ld.get("@graph", []))
+                for n in _ld.get("@graph", []):
+                    if n.get("@type") == "FAQPage":
+                        _ld_faq = len(n.get("mainEntity", []))
+                _ld_ok = all(t in _ld_types for t in ("WebPage", "BreadcrumbList", "FAQPage"))
+        except Exception:
+            _ld_ok = False
+        _tm = re.search(r'<title>(.*?)</title>', _g)
+        _dm = re.search(r'<meta name="description" content="([^"]*)"', _g)
+        _gift_titles[_gs or "hub"] = _tm.group(1) if _tm else ""
+        _gift_descs[_gs or "hub"] = _dm.group(1) if _dm else ""
+        _ent = {
+            "cards": _cards,
+            "cards_ge3": _cards >= 3,
+            "buys_ok": _href_ok and _rel_ok and 'target="_blank"' in _g,
+            "disc_top": ("id=\"affiliate-disclosure-top\">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>" in _g
+                         and _g.index('id="affiliate-bar"') < _g.index('<article class="gift-card"')),
+            "canonical": ('<link rel="canonical" href="%s">' % _gcanon) in _g,
+            "og_url": ('<meta property="og:url" content="%s">' % _gcanon) in _g,
+            "h1_one": _g.count("<h1") == 1,
+            "jsonld": _ld_ok,
+            "jsonld_faq": (_ld_faq == 4 if not _gs else _ld_faq == 3),
+            "no_inline_style": ' style="' not in _g and "<style" not in _g,
+            "assets_v2": ('/assets/style.css?v=28' in _g and '/assets/gift.css?v=2' in _g and '/assets/gift.js?v=1' in _g and '/assets/counter.js?v=28' in _g),
+            "sitemap": (_gcanon in sm_txt),
+            "internal_links_ok": not _internal_missing,
+            "no_banned": (not has_banned_store(_g) and not has_removed_store(_g)
+                          and not any(w in _g.lower() for w in ("wisestar823", "hello@", "mailto:"))),
+        }
+        if not _gs:
+            _ent["shortcuts_link_all"] = all(('/gift/%s/' % s) in _g for s in _gift_slugs) and 'id="gift-shortcuts"' in _g
+        else:
+            _ent["hub_link"] = 'href="/gift/"' in _g
+            _ent["related_links"] = (len(re.findall(r'<a href="/gift/[a-z0-9-]+/">', _g)) >= 3
+                                     and "전체 선물 보기" in _g)
+        _ent["ok"] = all(v for k, v in _ent.items() if isinstance(v, bool))
+        if _internal_missing:
+            _ent["missing"] = _internal_missing[:3]
+        _gift_info[_gs or "hub"] = _ent
+    _idx_nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', index_html, re.S)
+    _idx_nav_txt = _idx_nav.group(1) if _idx_nav else ""
+    static["v29"] = {
+        "gift_hub_exists": os.path.exists(os.path.join(_gift_root, "index.html")),
+        "gift_landing_count": 16 <= len(_gift_slugs) <= 20,
+        "gift_all_ok": all(v.get("ok") for v in _gift_info.values()) and len(_gift_info) == len(_gift_pages),
+        "gift_unique_titles": len(set(_gift_titles.values())) == len(_gift_titles) and all(_gift_titles.values()),
+        "gift_unique_descs": len(set(_gift_descs.values())) == len(_gift_descs) and all(_gift_descs.values()),
+        "gift_css_mobile_pills_wrap": ("flex-wrap: wrap; overflow-x: visible" in open(os.path.join(ROOT, "assets", "gift.css"), encoding="utf-8").read()),
+        "index_nav_gift": ('href="/gift/">GIFT</a>' in _idx_nav_txt
+                            and _idx_nav_txt.index('SIZE') < _idx_nav_txt.index('/gift/') < _idx_nav_txt.index('INFO')),
+        "index_footer_gift": '<a href="/gift/">선물 추천</a>' in index_html,
+        "gift_pages": {k: {kk: vv for kk, vv in v.items() if kk in ("cards", "ok")} for k, v in _gift_info.items()},
     }
     # Phase 16 (v24 · 2026-12-29): 뒤로가기 히스토리·복귀 스냅샷 + 키즈 가드·검색창 '20대 180' 해석 정적 검사
     static["v24"] = {
@@ -2863,6 +2949,11 @@ def main():
     _st28_bad = [k for k, v in _st28.items() if isinstance(v, bool) and not v]
     if _st28_bad:
         fails.append("static v28 " + str(_st28_bad))
+    _st29 = st.get("v29", {})
+    _st29_bad = [k for k, v in _st29.items() if isinstance(v, bool) and not v]
+    if _st29_bad:
+        _st29_detail = {k: v for k, v in st.get("v29", {}).get("gift_pages", {}).items() if not v.get("ok")}
+        fails.append("static v29 " + str(_st29_bad) + " bad_pages=" + json.dumps(_st29_detail, ensure_ascii=False)[:600])
     _cat = st["catalog"]
     _cat_bool_bad = [k for k, v in _cat.items() if isinstance(v, bool) and not v]
     if not (_cat["looks"] == N_LOOKS and _cat["items_total"] == N_ITEMS and _cat["with_url"] == N_ITEMS_URL and _cat["urls_https"] and _cat["images_exist"] and _cat["image_paths_assets"] and not _cat["forbidden_in_catalog"] and not _cat["wisestar_in_html"] and not _cat_bool_bad):
