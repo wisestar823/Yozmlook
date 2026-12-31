@@ -14,7 +14,7 @@ import re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://yozmlook.com"
-V = "26"
+V = "28"
 COUPANG_SHORT = "https://link.coupang.com/a/jQO8GZUb6W"
 COUPANG_DISC = "이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 
@@ -196,6 +196,7 @@ def header(active=""):
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="/#lookbook">LOOK</a>
       <a href="/size-guide/"{cur("size-guide")}>SIZE</a>
+      <a href="/gift/"{cur("gift")}>GIFT</a>
       <a href="/about/"{cur("about")}>INFO</a>
     </nav>
     <a class="size-pill" href="/#info">내 사이즈</a>
@@ -214,6 +215,7 @@ def footer():
       </div>
       <nav class="footer-nav" aria-label="바닥 메뉴">
         <a href="/">룩북</a>
+        <a href="/gift/">선물 추천</a>
         <a href="/size-guide/">사이즈 가이드</a>
         <a href="/about/">소개</a>
         <a href="/inquiry/">비공개 문의</a>
@@ -291,7 +293,7 @@ def build(c):
     <p class="overline">COLLECTION · 요즘룩 룩북</p>
     <h1>{esc(c["h1"])}</h1>
     <p class="collection-lead">{esc(c["lead"])}</p>
-    <p class="collection-meta">{esc(meta_line)} · 540컷 룩북에서 발췌</p>
+    <p class="collection-meta">{esc(meta_line)} · 580컷 룩북에서 발췌</p>
   </div>
   <section class="wrap collection-section" aria-label="{esc(c["heading"])}">
     <h2>{esc(c["heading"])}</h2>
@@ -405,13 +407,13 @@ def main():
   <div class="wrap collection-head">
     <p class="overline">COLLECTIONS</p>
     <h1>추천 코디 컬렉션 6종</h1>
-    <p class="collection-lead">연령·성별·상황별로 자주 찾는 코디를 모은 추천 컬렉션입니다. 540컷 룩북에서 해당 룩만 골라 12~24컷씩 정리했어요.</p>
+    <p class="collection-lead">연령·성별·상황별로 자주 찾는 코디를 모은 추천 컬렉션입니다. 580컷 룩북에서 해당 룩만 골라 12~24컷씩 정리했어요.</p>
   </div>
   <section class="wrap collection-section">
     <div class="collection-grid">
 {chr(10).join(items)}
     </div>
-    <div class="collection-cta"><a class="btn-primary" href="/#lookbook">540컷 룩북 전체 보기 <span aria-hidden="true">→</span></a></div>
+    <div class="collection-cta"><a class="btn-primary" href="/#lookbook">580컷 룩북 전체 보기 <span aria-hidden="true">→</span></a></div>
   </section>
 </main>
 {footer()}

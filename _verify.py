@@ -2276,7 +2276,7 @@ def main():
         "footer_count_css": ".footer-count" in open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8").read(),
         "catalog_url_cfg": "/assets/catalog_v3.json" in cfg_js,
         "catalog_file": os.path.exists(os.path.join(ROOT, "assets", "catalog_v3.json")),
-        "v28_all_html": all(all(("?v=28" in v) or v.startswith("gift.css?v=2") or v.startswith("gift.js?v=1") for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27) for v in vs) for vs in static["asset_versions"].values()),
+        "v28_all_html": all(all(("?v=28" in v) or v.startswith("gift.css?v=3") or v.startswith("gift.js?v=1") for v in vs) for rel, vs in static["asset_versions"].items()) and all(not any(("?v=" + str(old)) in v for old in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27) for v in vs if v != "gift.css?v=3") for vs in static["asset_versions"].values()),
         "index_has_data_js": "/assets/data.js?v=28" in index_html,
         "index_count_490": ('id="look-count" aria-live="polite">%d LOOKS<' % N_LOOKS) in index_html,
         "coupang_bar_in_index": ('id="affiliate-bar"' in index_html and 'id="affiliate-disclosure-top">' + COUPANG_DISC + '</p>' in index_html
@@ -2414,6 +2414,10 @@ def main():
             continue
         _g = open(_gp, encoding="utf-8").read()
         _cards = len(re.findall(r'<article class="gift-card"', _g))
+        _gimgs = re.findall(r'<img class="gift-photo" src="/assets/gift-img/([a-z0-9-]+)\.jpg\?v=1" alt="([^"]*)" loading="lazy" decoding="async" width="800" height="800">', _g)
+        _gimg_ids = [x[0] for x in _gimgs]
+        _gimg_ok = (len(_gimgs) == _cards and 'gift-icon' not in _g and '<svg' not in _g.split('id="gift-list"')[-1].split('</section>')[0]
+                    and all(os.path.exists(os.path.join(ROOT, "assets", "gift-img", gi + ".jpg")) for gi in _gimg_ids))
         _buys = re.findall(r'<a class="gift-buy" href="([^"]+)"[^>]*>', _g)
         _rel_ok = _g.count('rel="sponsored noopener"') == _cards
         _href_ok = (len(_buys) == _cards and all(u.startswith("https://www.coupang.com/np/search?q=") and "lptag=AF8094267" in u for u in _buys))
@@ -2444,6 +2448,7 @@ def main():
         _ent = {
             "cards": _cards,
             "cards_ge3": _cards >= 3,
+            "photos": _gimg_ok,
             "buys_ok": _href_ok and _rel_ok and 'target="_blank"' in _g,
             "disc_top": ("id=\"affiliate-disclosure-top\">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>" in _g
                          and _g.index('id="affiliate-bar"') < _g.index('<article class="gift-card"')),
@@ -2453,7 +2458,7 @@ def main():
             "jsonld": _ld_ok,
             "jsonld_faq": (_ld_faq == 4 if not _gs else _ld_faq == 3),
             "no_inline_style": ' style="' not in _g and "<style" not in _g,
-            "assets_v2": ('/assets/style.css?v=28' in _g and '/assets/gift.css?v=2' in _g and '/assets/gift.js?v=1' in _g and '/assets/counter.js?v=28' in _g),
+            "assets_v2": ('/assets/style.css?v=28' in _g and '/assets/gift.css?v=3' in _g and '/assets/gift.js?v=1' in _g and '/assets/counter.js?v=28' in _g),
             "sitemap": (_gcanon in sm_txt),
             "internal_links_ok": not _internal_missing,
             "no_banned": (not has_banned_store(_g) and not has_removed_store(_g)
@@ -2461,6 +2466,8 @@ def main():
         }
         if not _gs:
             _ent["shortcuts_link_all"] = all(('/gift/%s/' % s) in _g for s in _gift_slugs) and 'id="gift-shortcuts"' in _g
+            _ent["hub_cards_92"] = (_cards == 92 and len(set(_gimg_ids)) == 92)
+            _gift_hub_img_ids = sorted(set(_gimg_ids))
         else:
             _ent["hub_link"] = 'href="/gift/"' in _g
             _ent["related_links"] = (len(re.findall(r'<a href="/gift/[a-z0-9-]+/">', _g)) >= 3
@@ -2469,6 +2476,23 @@ def main():
         if _internal_missing:
             _ent["missing"] = _internal_missing[:3]
         _gift_info[_gs or "hub"] = _ent
+    # v30 (2026-12-31): /gift/ 92종 실사 스튜디오 컷(assets/gift-img/*.jpg) 파일 스펙 검사
+    _gid_dir = os.path.join(ROOT, "assets", "gift-img")
+    _gid_files = sorted(f for f in os.listdir(_gid_dir) if f.endswith(".jpg")) if os.path.isdir(_gid_dir) else []
+    _gid_bad = []
+    from PIL import Image as _ImGift
+    for _f in _gid_files:
+        _fp = os.path.join(_gid_dir, _f)
+        _b = os.path.getsize(_fp)
+        try:
+            with _ImGift.open(_fp) as _im:
+                _spec_ok = (_im.size == (800, 800) and _im.format == "JPEG" and not _im.info.get("exif")
+                            and bool(_im.info.get("progressive")) and 35 * 1024 <= _b <= 80 * 1024)
+        except Exception:
+            _spec_ok = False
+        if not _spec_ok:
+            _gid_bad.append((_f, _b))
+    _gift_css_txt = open(os.path.join(ROOT, "assets", "gift.css"), encoding="utf-8").read()
     _idx_nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', index_html, re.S)
     _idx_nav_txt = _idx_nav.group(1) if _idx_nav else ""
     static["v29"] = {
@@ -2477,7 +2501,13 @@ def main():
         "gift_all_ok": all(v.get("ok") for v in _gift_info.values()) and len(_gift_info) == len(_gift_pages),
         "gift_unique_titles": len(set(_gift_titles.values())) == len(_gift_titles) and all(_gift_titles.values()),
         "gift_unique_descs": len(set(_gift_descs.values())) == len(_gift_descs) and all(_gift_descs.values()),
-        "gift_css_mobile_pills_wrap": ("flex-wrap: wrap; overflow-x: visible" in open(os.path.join(ROOT, "assets", "gift.css"), encoding="utf-8").read()),
+        "gift_css_mobile_pills_wrap": ("flex-wrap: wrap; overflow-x: visible" in _gift_css_txt),
+        "gift_css_photo_tile": (".gift-photo" in _gift_css_txt and "object-fit: cover" in _gift_css_txt
+                                 and "aspect-ratio: 1 / 1" in _gift_css_txt and ".gift-icon" not in _gift_css_txt),
+        "gift_hub_cards_92": (_gift_info.get("hub", {}).get("cards") == 92),
+        "gift_img_files_92": (len(_gid_files) == 92),
+        "gift_img_specs_ok": (len(_gid_files) == 92 and not _gid_bad),
+        "gift_img_hub_all_92": (set(_gid_files) == set(g + ".jpg" for g in _gift_hub_img_ids) and len(_gift_hub_img_ids) == 92),
         "index_nav_gift": ('href="/gift/">GIFT</a>' in _idx_nav_txt
                             and _idx_nav_txt.index('SIZE') < _idx_nav_txt.index('/gift/') < _idx_nav_txt.index('INFO')),
         "index_footer_gift": '<a href="/gift/">선물 추천</a>' in index_html,

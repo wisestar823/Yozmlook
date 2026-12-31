@@ -1,9 +1,10 @@
 /* ─────────────────────────────────────────────────────────────
    요즘룩 (YOZM LOOK) — 선물 추천 (/gift/) 전용 스타일 (v2)
    화이트 룩북 톤(#FFFFFF · ink #111 · hairline #E5E5E5) 유지
-   · 상품 사진 대신 라인 SVG 아이콘 + 컬러 칩 + 타이포그래피 카드
+   · 92종 실사 스튜디오 상품 컷(assets/gift-img/{id}.jpg) 1:1 + 타이포그래피 카드
    · 필터 pill 은 style.css 의 .pill / .pills / .fgroup-label 재사용
    · v2 (2026-12-31): 롱테일 랜딩(/gift/{slug}/) · 허브 바로가기 섹션 추가, 모바일 예산 pill 줄바꿈 보정
+   · v3 (2026-12-31): 라인 SVG 아이콘 → 실사 스튜디오 컷 <img> (1:1 · object-fit:cover) 92종 연동
    ───────────────────────────────────────────────────────────── */
 
 .gift-head { padding-top: clamp(22px, 3.4vw, 40px); padding-bottom: 16px; }
@@ -40,10 +41,10 @@
 .gift-card:hover { border-color: var(--line-strong); }
 .gift-card:target, .gift-card.is-target { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(17, 17, 17, .07); }
 
-/* 카드 상단: 아이콘 타일 (사진 미사용 · 라인 아이콘 + 컬러 칩) */
+/* 카드 상단: 실사 스튜디오 상품 컷 (1:1 · object-fit:cover · 800×800) */
 .gift-tile {
-  position: relative; display: flex; align-items: center; justify-content: center;
-  aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 1px solid var(--line);
+  position: relative; display: block;
+  aspect-ratio: 1 / 1; overflow: hidden; border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
 .gift-tile.tone-cream { background: #f7f2ea; }
@@ -53,13 +54,17 @@
 .gift-tile.tone-rose { background: #f7eff1; }
 .gift-tile.tone-stone { background: #f1f1ef; }
 
-.gift-icon { width: 68px; height: 68px; color: var(--ink); transition: transform .45s var(--ease); }
-.gift-card:hover .gift-icon { transform: scale(1.06); }
-.gift-index {
-  position: absolute; top: 10px; left: 12px;
-  font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--muted-2); font-variant-numeric: tabular-nums;
+.gift-photo {
+  display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1;
+  object-fit: cover; border-radius: 2px 2px 0 0;
+  transition: transform .45s var(--ease);
 }
-.gift-chips { position: absolute; right: 12px; bottom: 10px; display: inline-flex; gap: 4px; }
+.gift-card:hover .gift-photo { transform: scale(1.04); }
+.gift-index {
+  position: absolute; top: 8px; left: 8px; padding: 2px 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, .82); backdrop-filter: blur(4px);
+  font-size: 9px; font-weight: 700; letter-spacing: .12em; color: var(--muted-2); font-variant-numeric: tabular-nums;
+}
 .chip { display: block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .14); }
 .chip-camel { background: #c19a6b; }
 .chip-ivory { background: #f1ebdf; }
@@ -227,11 +232,8 @@
 
   .gift-list { padding-top: 12px; padding-bottom: 36px; }
   .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; }
-  .gift-tile { aspect-ratio: 4 / 3; }
-  .gift-icon { width: 48px; height: 48px; }
-  .gift-index { top: 7px; left: 8px; font-size: 8.5px; letter-spacing: .1em; }
-  .gift-chips { right: 8px; bottom: 7px; gap: 3px; }
-  .chip { width: 9px; height: 9px; }
+  .gift-tile { aspect-ratio: 1 / 1; }
+  .gift-index { top: 6px; left: 6px; font-size: 8px; letter-spacing: .08em; padding: 1px 5px; }
   .gift-body { padding: 9px 9px 10px; }
   .gift-kicker { font-size: 9px; letter-spacing: .08em; }
   .gift-name { margin-top: 3px; font-size: 12.5px; line-height: 1.32; }
