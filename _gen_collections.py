@@ -91,7 +91,7 @@ COLLECTIONS = [
         "heading": "20대 여자 겨울 데이트룩 · 여친룩 모음",
         "title": "20대 여자 겨울 데이트룩 추천 — 니트·미니스커트·레더 재킷 코디 | 요즘룩 (YOZM LOOK)",
         "desc": "20대 여자 겨울 데이트룩 모음. 스카이블루 케이블 니트·플리츠 미니스커트, 브라운 레더 라이더 재킷, 버터옐로 앙고라 가디건, 크림 크롭 집업 후드, 샴페인 새틴 원피스까지 20대 여성 여친룩·데이트 코디를 룩북으로 보고 추천 사이즈와 비슷한 스타일 검색 링크를 확인하세요.",
-        "lead": "20대 여성의 겨울 데이트에 어울리는 코디를 한곳에 모았습니다. 여친룩 필터의 20대 룩과 미니스커트·미디스커트·원피스·트위드처럼 데이트에 자주 입는 실루엣을 함께 담았어요. 카드를 누르면 그 룩의 추천 사이즈와 AI 이미지 기준 아이템명·비슷한 스타일 검색 링크가 홈에서 바로 열립니다.",
+        "lead": "20대 여성의 겨울 데이트에 어울리는 코디를 한곳에 모았습니다. 여친룩 필터의 20대 룩과 미니스커트·미디스커트·원피스·트위드처럼 데이트에 자주 입는 실루엣을 함께 담았어요. 카드를 누르면 그 룩의 상세 페이지에서 이미지 기준 아이템명·쿠팡 비슷한 옷 찾기 링크·비슷한 룩을 볼 수 있습니다.",
         "meta": "20대 · 여성 · 여친룩(gf) + 데이트 실루엣 · {n}컷",
         "keywords": "20대 여자 겨울 데이트룩, 20대 여친룩, 겨울 데이트 코디, 니트 미니스커트 코디, 레더 자켓 코디, 앙고라 가디건, 새틴 원피스 코디",
         "filter": "/?g=f&age=20",
@@ -246,7 +246,7 @@ def card_html(l):
         tag_li += f'<li class="look-tags-more">+{more}</li>'
     img = l["image"] + ("?v=" + V if "?" not in l["image"] else "")
     return (f'<article class="look-card" data-id="{esc(l["id"])}">'
-            f'<a class="look-btn" href="/?look={esc(l["id"])}" aria-label="{esc(l["title"] + " — 요즘룩에서 룩 상세 열기")}">'
+            f'<a class="look-btn" href="/look/{esc(l["id"])}/" aria-label="{esc(l["title"] + " — 요즘룩 룩 상세 페이지 보기")}">'
             f'<div class="look-media">'
             f'<img class="look-img" src="{esc(img)}" width="800" height="1000" alt="{esc(alt)}" loading="lazy" decoding="async">'
             f'<span class="look-tag">AI 참고 이미지</span>'
@@ -275,7 +275,7 @@ def build(c):
              "description": c["desc"], "isPartOf": {"@type": "WebSite", "url": SITE + "/", "name": "요즘룩 (YOZM LOOK)"}},
             {"@type": "ItemList", "name": c["heading"], "numberOfItems": len(looks),
              "itemListElement": [
-                 {"@type": "ListItem", "position": i + 1, "name": l["title"], "url": f"{SITE}/?look={l['id']}"}
+                 {"@type": "ListItem", "position": i + 1, "name": l["title"], "url": f"{SITE}/look/{l['id']}/"}
                  for i, l in enumerate(looks)]},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "요즘룩", "item": SITE + "/"},
@@ -305,7 +305,7 @@ def build(c):
       <a class="btn-ghost" href="/#lookbook">요즘룩 룩북 홈</a>
       <a class="btn-ghost" href="/size-guide/">사이즈 가이드</a>
     </div>
-    <p class="collection-note">모든 룩북 사진은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 카드에는 룩 제목·컬러·태그만 표시하며 가격·브랜드 정보는 표시하지 않습니다. 카드를 누르면 요즘룩 홈에서 해당 룩 상세(추천 사이즈·이미지 기준 아이템명·비슷한 스타일 검색 링크)가 바로 열립니다.</p>
+    <p class="collection-note">모든 룩북 사진은 스타일 참고용 AI 생성 이미지이며 실제 판매 상품과 색상·디테일이 다를 수 있습니다. 카드에는 룩 제목·컬러·태그만 표시하며 가격·브랜드 정보는 표시하지 않습니다. 카드를 누르면 해당 룩의 상세 페이지(/look/)에서 이미지 기준 아이템명·쿠팡 비슷한 옷 찾기 링크·비슷한 룩을 볼 수 있습니다.</p>
     <div class="collection-more">
       <h2>다른 추천 컬렉션</h2>
       <nav class="footer-nav" aria-label="다른 추천 컬렉션">

@@ -806,10 +806,27 @@
     };
   }
 
-  /* ── v23 공유 링크 (?look=<id> 딥링크) ───────────────────────────── */
-  function shareUrl(id) {
+  /* ── v23 공유 링크 · v31: 크롤 가능한 정적 룩 페이지(/look/<id>/) ───── */
+  function lookPageUrl(id) {
     const base = String((CFG && CFG.SITE_URL) || location.origin).replace(/\/$/, '');
-    return base + '/?look=' + encodeURIComponent(id);
+    return base + '/look/' + encodeURIComponent(id) + '/';
+  }
+  function shareUrl(id) {
+    return lookPageUrl(id);
+  }
+  /* v31: 홈에서 ?look=<id> 드로어가 열려 있으면 canonical·og:url 을 정적 룩 페이지로 맞춘다 */
+  function syncLookCanonical() {
+    if (location.pathname !== '/') return;
+    const base = String((CFG && CFG.SITE_URL) || location.origin).replace(/\/$/, '');
+    let href = base + '/';
+    const m = /[?&]look=([^&#]+)/.exec(location.search.slice(1) ? location.search : '');
+    if (m) {
+      try { const id = decodeURIComponent(m[1]); if (findLook(id)) href = lookPageUrl(id); } catch (e) { /* ignore */ }
+    }
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', href);
+    const og = document.querySelector('meta[property="og:url"]');
+    if (og) og.setAttribute('content', href);
   }
   function legacyCopy(text) {
     try {
@@ -1221,7 +1238,7 @@
         const onFav = isFav(l.id);
         return '<article class="look-card" data-id="' + esc(l.id) + '" data-gender="' + esc(l.gender) + '" data-age="' + esc(l.ageKey) + '" data-concepts="' + esc(l.concepts.join(' ')) + '">' +
           '<button class="fav-btn' + (onFav ? ' is-active' : '') + '" type="button" data-fav="' + esc(l.id) + '" aria-pressed="' + (onFav ? 'true' : 'false') + '" aria-label="' + esc((onFav ? '찜 해제 — ' : '찜하기 — ') + l.title) + '">' + (onFav ? '♥' : '♡') + '</button>' +
-          '<button class="look-btn" type="button" data-open="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 상세 스펙 보기') + '">' +
+          '<a class="look-btn" href="/look/' + esc(l.id) + '/" data-open="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 상세 스펙 보기') + '">' +
           '<div class="look-media">' +
           '<img class="look-img" src="' + esc(l.image) + '" width="800" height="1000" alt="' + esc(alt) + '" loading="lazy" decoding="async">' +
           '<span class="look-tag">AI 참고 이미지</span>' +
@@ -1232,7 +1249,7 @@
           (tags ? '<div class="look-tagline">' + tags + '</div>' : '') +
           modelLine +
           '</div>' +
-          '</button></article>';
+          '</a></article>';
       }).join('');
     }
     const cnt = document.getElementById('look-count');
@@ -1335,6 +1352,7 @@
       '<div class="drawer-actions">' +
       '<button class="drawer-fav' + (isFav(l.id) ? ' is-active' : '') + '" type="button" data-fav-toggle="' + esc(l.id) + '" aria-pressed="' + (isFav(l.id) ? 'true' : 'false') + '" aria-label="' + esc(l.title + ' 찜하기') + '">' + (isFav(l.id) ? '♥ 찜함' : '♡ 찜하기') + '</button>' +
       '<button class="drawer-share" type="button" data-share="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 링크 공유하기') + '">공유 <span aria-hidden="true">↗</span></button>' +
+      '<a class="drawer-share drawer-detail" href="/look/' + esc(l.id) + '/" aria-label="' + esc(l.title + ' 룩 상세 페이지 보기') + '">상세 페이지 보기 <span aria-hidden="true">↗</span></a>' +
       '</div>' +
       tagsHTML(l) +
       paletteHTML(l) +
@@ -1861,11 +1879,13 @@
     try {
       history.replaceState(state, '', url == null ? (location.pathname + location.search) : url);
     } catch (e) { /* ignore */ }
+    syncLookCanonical();
   }
   function histPush(state, url) {
     try {
       history.pushState(state, '', url == null ? (location.pathname + location.search) : url);
     } catch (e) { /* ignore */ }
+    syncLookCanonical();
   }
   function histBackToPrev() {
     if (histBackPending) return;
@@ -1879,6 +1899,7 @@
     }, 600);
   }
   function applyHistoryState(st) {
+    syncLookCanonical();
     const hasLook = !!(st && st.yozm === 'look' && findLook(st.id));
     if (hasLook) {
       if (bagOpen) uiCloseBag();
@@ -2037,6 +2058,7 @@
         setTimeout(function () { try { window.scrollTo(0, sy); } catch (e) { /* ignore */ } }, 0);
       }
     }
+    syncLookCanonical();
     appInited = true;
   }
 
@@ -2192,6 +2214,8 @@
         if (fav) { ev.preventDefault(); toggleFav(fav.getAttribute('data-fav')); return; }
         const btn = ev.target.closest ? ev.target.closest('[data-open]') : null;
         if (!btn) return;
+        /* v31: 카드가 <a href="/look/<id>/"> — 일반 클릭은 드로어 UX 유지, 새 탭/수정키 클릭은 정적 페이지로 */
+        if (btn.tagName === 'A' && ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) ev.preventDefault();
         openDrawer(btn.getAttribute('data-open'));
       });
     }

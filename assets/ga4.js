@@ -69,7 +69,14 @@
     return p ? String(p.getAttribute('data-fv') || '') : '';
   }
   function lookIdFromHref(href) {
-    var m = /[?&]look=([^&#]+)/.exec(String(href || ''));
+    var s = String(href || '');
+    var m = /[?&]look=([^&#]+)/.exec(s);
+    if (!m) m = /\/look\/([^\/?#]+)\/?(?:[?#]|$)/.exec(s); /* v31: 정적 룩 페이지 /look/<id>/ */
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+  function pathLookId() {
+    var m = /^\/look\/([^\/]+)\/?$/.exec(String(location.pathname || ''));
     if (!m) return '';
     try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
   }
@@ -107,9 +114,9 @@
       track('filter_click', { filter_type: 'weather', filter_value: 'season', page_path: path });
     }
 
-    /* 2) look_click — 홈 룩 카드([data-open]) · 컬렉션 룩 링크(a.look-btn → /?look=) */
+    /* 2) look_click — 홈 룩 카드([data-open] · href=/look/<id>/) · 컬렉션 룩 링크(a.look-btn → /look/<id>/) */
     var openEl = t.closest('[data-open]');
-    var lookLink = t.closest('a.look-btn[href], a[href*="?look="]');
+    var lookLink = t.closest('a.look-btn[href], a[href*="?look="], a[href^="/look/"]');
     if (openEl || lookLink) {
       var src = openEl || lookLink;
       var lid = openEl ? String(openEl.getAttribute('data-open') || '') : lookIdFromHref(lookLink.getAttribute('href'));
@@ -157,12 +164,12 @@
         try { u = new URL(href, location.href); } catch (e) { u = null; }
         if (u && u.host !== location.host && /(^|\.)coupang\.com$/i.test(u.hostname)) {
           var ctxCard = t.closest('.look-card[data-id]');
-          var row = t.closest('.spec-row');
+          var row = t.closest('.spec-row, .ld-item');
           var giftCtx = t.closest('.gift-card[data-id]');
           track('shop_click', {
             label: anchorLabel(a),
             url_host: clip(u.hostname, 60),
-            look_id: clip(ctxCard ? ctxCard.getAttribute('data-id') : openDrawerLookId(), 60),
+            look_id: clip(ctxCard ? ctxCard.getAttribute('data-id') : (openDrawerLookId() || pathLookId()), 60),
             slot: row ? clip(row.getAttribute('data-slot'), 20) : '',
             gift_id: giftCtx ? clip(giftCtx.getAttribute('data-id'), 60) : '',
             page_path: path

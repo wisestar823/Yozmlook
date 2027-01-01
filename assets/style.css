@@ -944,3 +944,75 @@ body.lightbox-open { overflow: hidden; }
   .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 8px; }
   .footer-collections { gap: 6px 12px; }
 }
+
+/* ───────── v31: 정적 룩 상세 페이지 (/look/<id>/) — 크림·차콜 매거진 톤 ───────── */
+.drawer-detail { text-decoration: none; }
+.ld-cream { background: #f7f2e8; color: #23211d; padding-bottom: 44px; }
+.ld-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 14px; font-size: 11px; color: #7d7568; }
+.ld-crumb a { color: #5e574c; text-decoration: none; }
+.ld-crumb a:hover { color: #23211d; text-decoration: underline; text-underline-offset: 3px; }
+.ld-crumb .ld-crumb-cur { color: #23211d; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62vw; }
+.ld-article { padding-top: 14px; }
+.ld-head { border-bottom: 1px solid #ddd3c1; padding-bottom: 16px; }
+.ld-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: .16em; color: #8a6d3b; }
+.ld-title { margin-top: 8px; font-size: clamp(22px, 3.1vw, 34px); font-weight: 800; letter-spacing: -.02em; line-height: 1.28; color: #1d1b18; word-break: keep-all; }
+.ld-sub { margin-top: 8px; font-size: 12.5px; color: #7a7265; letter-spacing: .01em; }
+.ld-grid { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); padding-top: 22px; align-items: start; }
+.ld-media { margin: 0; }
+.ld-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 3px; background: #ece5d7; box-shadow: 0 18px 40px rgba(35, 33, 29, .12); }
+.ld-cap { margin-top: 8px; font-size: 10.5px; color: #8a8275; line-height: 1.5; }
+.ld-side { min-width: 0; }
+.ld-palette { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.ld-palette li { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #3d3932; white-space: nowrap; }
+.ld-note { margin-top: 14px; font-size: 13.5px; line-height: 1.8; color: #33302a; word-break: keep-all; }
+.ld-meta { margin: 16px 0 0; border-top: 1px solid #ddd3c1; }
+.ld-meta div { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e6ddcc; font-size: 12px; }
+.ld-meta dt { width: 76px; flex: none; color: #8a8275; letter-spacing: .02em; }
+.ld-meta dd { margin: 0; color: #2c2924; font-weight: 600; word-break: keep-all; }
+.ld-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.ld-cream .btn-ghost { background: #fffdf8; border-color: #cfc4ae; }
+.ld-cream .btn-ghost:hover { border-color: #23211d; }
+.ld-section { margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd3c1; }
+.ld-sec-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
+.ld-sec-head h2 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: #1d1b18; }
+.ld-sec-meta { font-size: 11px; color: #8a8275; }
+.ld-items { list-style: none; }
+.ld-item { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid #e6ddcc; }
+.ld-item:last-child { border-bottom: 0; }
+.ld-slot { font-size: 10.5px; color: #8a8275; letter-spacing: .06em; }
+.ld-item-name { font-size: 14px; font-weight: 700; line-height: 1.4; color: #23211d; word-break: keep-all; }
+.ld-item .buy { font-size: 11px; padding: 6px 10px; background: #23211d; border-color: #23211d; color: #fff; font-weight: 600; }
+.ld-item .buy:hover { background: #4a4237; border-color: #4a4237; color: #fff; }
+.ld-item .buy .buy-arrow { color: rgba(255, 255, 255, .75); }
+.ld-extra { margin-top: 10px; font-size: 11.5px; color: #7a7265; line-height: 1.6; word-break: keep-all; }
+.ld-fit { list-style: none; display: grid; gap: 8px; }
+.ld-fit li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.7; color: #33302a; word-break: keep-all; }
+.ld-fit .fit-k { flex: none; min-width: 48px; text-align: center; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-top: 0; border: 0; }
+.ld-fit .fit-pro .fit-k { background: #23211d; color: #f7f2e8; }
+.ld-fit .fit-con .fit-k { background: #ebe3d3; color: #4a4237; }
+.ld-fit p { margin: 0; }
+.ld-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; }
+.ld-tags li { font-size: 11px; color: #4a4237; background: #efe8da; border: 1px solid #e0d5c0; border-radius: 999px; padding: 4px 10px; }
+.ld-rel-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 14px; }
+.ld-rel-grid .look-card { position: relative; }
+.ld-rel-grid a.look-btn, .ld-rel-grid a.look-btn:hover, .ld-rel-grid a.look-btn:visited { display: block; text-decoration: none; color: inherit; }
+.ld-rel-grid a.look-btn:focus-visible { outline: 2px solid #23211d; outline-offset: 4px; border-radius: 2px; }
+.ld-rel-grid .look-title { color: #23211d; }
+.ld-rel-grid .look-sub { color: #7a7265; }
+.ld-back { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; padding-top: 16px; border-top: 1px solid #ddd3c1; }
+.ld-back a { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid #cfc4ae; border-radius: 999px; background: #fffdf8; color: #33302a; font-size: 11.5px; font-weight: 600; text-decoration: none; }
+.ld-back a:hover { border-color: #23211d; color: #1d1b18; }
+.ld-cream .affiliate-inline { background: #fff7e3; border-color: #e8d9b5; }
+.ld-cream .search-notice { background: #efe8da; border-color: #e0d5c0; }
+.ld-cream .look-card .look-img { background: #ece5d7; }
+
+@media (max-width: 760px) {
+  .ld-grid { grid-template-columns: minmax(0, 1fr); }
+  .ld-media { max-width: 440px; margin: 0 auto; }
+  .ld-title { font-size: clamp(20px, 5.6vw, 26px); }
+  .ld-rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; }
+  .ld-item { grid-template-columns: 46px minmax(0, 1fr); align-items: start; }
+  .ld-item .buy { grid-column: 2; justify-self: start; }
+  .ld-palette li { font-size: 11px; }
+  .ld-note { font-size: 13px; }
+}

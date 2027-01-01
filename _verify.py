@@ -1664,7 +1664,7 @@ def main():
         v23["drawer_ok"] = bool(
             dd23["open"] and dd23["favToggle"] and dd23["favToggle"]["pressed"] == "true" and "찜함" in dd23["favToggle"]["text"]
             and len(dd23["shareBtns"]) == 2 and dd23["actionsAboveSpec"]
-            and sh["show"] and ("https://yozmlook.com/?look=" + fav_a) in sh["toast"] and "복사" in sh["toast"]
+            and sh["show"] and ("https://yozmlook.com/look/" + fav_a + "/") in sh["toast"] and "복사" in sh["toast"]
             and sh["stats"]["share"] == 1 and sh["ls"].get("share") == 1
             and all(r.get("secondary") is None and len(r.get("buttons") or []) == 1 for r in dd23.get("rows", []))
             and st2["coupang"] == 1 and not any(has_removed_store(k) or has_banned_store(k) for k in st2.keys()) and st2["fav"] == 2 and st2["share"] == 1 and st2["total"] == 4
@@ -1689,7 +1689,7 @@ def main():
         page2.wait_for_timeout(900)
         col = page2.evaluate(r"""() => ({ cards: document.querySelectorAll('.collection-grid .look-card').length, h1: document.querySelectorAll('h1').length, firstHref: (document.querySelector('.collection-grid a.look-btn') || {}).getAttribute('href'), overflow: document.documentElement.scrollWidth - window.innerWidth, disc: (document.getElementById('affiliate-disclosure-top') || {}).textContent, link: (document.getElementById('coupang-review-link') || {}).getAttribute('href'), rel: (document.getElementById('coupang-review-link') || {}).getAttribute('rel'), canonical: (document.querySelector('link[rel=canonical]') || {}).getAttribute('href'), broken: Array.from(document.images).filter(i => i.complete && i.naturalWidth === 0).length })""")
         v23["collection_page"] = col
-        v23["collection_page_ok"] = bool(12 <= col["cards"] <= 24 and col["h1"] == 1 and col["firstHref"] and col["firstHref"].startswith("/?look=") and col["overflow"] <= 0
+        v23["collection_page_ok"] = bool(12 <= col["cards"] <= 24 and col["h1"] == 1 and col["firstHref"] and col["firstHref"].startswith("/look/") and col["overflow"] <= 0
                                          and col["disc"] == COUPANG_DISC and col["link"] == COUPANG_SHORT and "sponsored" in (col["rel"] or "") and "noopener" in (col["rel"] or "")
                                          and col["canonical"] == "https://yozmlook.com/collections/20s-women-winter-date/" and col["broken"] == 0)
         v23["errors"] = list(errs) + list(errs2)
@@ -1849,14 +1849,11 @@ def main():
         p24c.wait_for_timeout(600)
         col_home = p24c.evaluate("() => ({ brand_href: (document.querySelector('header a.brand') || {}).getAttribute('href'), nav_href: (document.querySelector('.site-nav a') || {}).getAttribute('href') })")
         p24c.locator('.collection-grid a.look-btn').first.click()
-        p24c.wait_for_timeout(1100)
-        c1 = p24c.evaluate(hist_probe)
+        p24c.wait_for_timeout(1000)
+        c1 = p24c.evaluate(r"""() => ({ path: location.pathname, title: document.title, h1: ((document.querySelector('h1') || {}).textContent || '').trim(), canonical: (document.querySelector('link[rel=canonical]') || {}).getAttribute('href'), ogurl: (document.querySelector('meta[property="og:url"]') || {}).getAttribute('content'), brand_href: (document.querySelector('header a.brand') || {}).getAttribute('href'), buys: document.querySelectorAll('a.buy-primary').length, links: document.querySelectorAll('a[href^="/look/"]').length, overflow: document.documentElement.scrollWidth - window.innerWidth, broken: Array.from(document.images).filter(i => i.complete && i.naturalWidth === 0).length })""")
         p24c.go_back()
-        p24c.wait_for_timeout(600)
-        c2 = p24c.evaluate(hist_probe)
-        p24c.go_back()
-        p24c.wait_for_timeout(800)
-        c3_url = p24c.url
+        p24c.wait_for_timeout(700)
+        c2_url = p24c.url
         p24c.locator('header a.brand').click()
         p24c.wait_for_timeout(1100)
         c4_url = p24c.url
@@ -1866,7 +1863,7 @@ def main():
         p24c.locator('.cta-row a.btn-primary').click()
         p24c.wait_for_timeout(900)
         nf_url = p24c.url
-        v24["subpage_home_links"] = {"collection_brand": col_home, "deep": c1, "back_main": c2, "back_collection": c3_url,
+        v24["subpage_home_links"] = {"collection_brand": col_home, "look_page": c1, "back_collection": c2_url,
                                      "brand_click": c4_url, "notfound_cta": nf, "notfound_url": nf_url}
         ctx24c.close()
 
@@ -1981,9 +1978,10 @@ def main():
         )
         v24["subpage_ok"] = bool(
             col_home["brand_href"] == "/" and col_home["nav_href"] == "/#lookbook"
-            and isinstance(c1["state"], dict) and c1["state"].get("yozm") == "look" and c1["state"].get("id") == c1["openId"] and c1["openId"] is not None
-            and c2["url"] == "/" and c2["state"] == {"yozm": "home"} and c2["openId"] is None
-            and c3_url == BASE + "/collections/20s-men-daily/" and c4_url == BASE + "/"
+            and c1["path"].startswith("/look/") and c1["path"].endswith("/") and len(c1["path"].strip("/").split("/")) == 2 and c1["path"].split("/")[2] in LOOKS
+            and c1["canonical"] == "https://yozmlook.com" + c1["path"] and c1["ogurl"] == c1["canonical"]
+            and bool(c1["h1"]) and c1["brand_href"] == "/" and c1["buys"] == 4 and c1["links"] >= 4 and c1["overflow"] <= 0 and c1["broken"] == 0
+            and c2_url == BASE + "/collections/20s-men-daily/" and c4_url == BASE + "/"
             and nf["href"] == "/" and "요즘룩 홈으로" in nf["text"] and nf_url == BASE + "/"
         )
         kg["ok"] = bool(
@@ -2327,7 +2325,7 @@ def main():
             continue
         _h = open(_pt, encoding="utf-8").read()
         _cards = re.findall(r'<article class="look-card" data-id="([^"]+)">', _h)
-        _hrefs = re.findall(r'<a class="look-btn" href="/\?look=([^"]+)"', _h)
+        _hrefs = re.findall(r'<a class="look-btn" href="/look/([^/"]+)/"', _h)
         _imgs = re.findall(r'<img class="look-img" src="([^"]+)"', _h)
         _brand_hit = sorted(b for b in _brands_cat if b.lower() in _h.lower())
         _canon = "https://yozmlook.com/collections/%s/" % _slug
@@ -2512,6 +2510,65 @@ def main():
                             and _idx_nav_txt.index('SIZE') < _idx_nav_txt.index('/gift/') < _idx_nav_txt.index('INFO')),
         "index_footer_gift": '<a href="/gift/">선물 추천</a>' in index_html,
         "gift_pages": {k: {kk: vv for kk, vv in v.items() if kk in ("cards", "ok")} for k, v in _gift_info.items()},
+    }
+    # v31 (2027-01-01): 정적 룩 상세 페이지 /look/<id>/ 580룩 — 크롤 가능한 고유 URL + 홈 설명 축약
+    import html as _vh
+    _look_root = os.path.join(ROOT, "look")
+    _look_dirs = sorted(d for d in os.listdir(_look_root) if os.path.isdir(os.path.join(_look_root, d))) if os.path.isdir(_look_root) else []
+    _look_titles, _look_descs, _look_canons, _look_bad, _look_ga4_bad, _look_inline_bad, _look_sitemap_bad = {}, {}, {}, [], [], [], []
+    _look_rel_bad = []
+    for _lid in LOOKS:
+        _lp = os.path.join(_look_root, _lid, "index.html")
+        if not os.path.exists(_lp):
+            _look_bad.append("missing:" + _lid)
+            continue
+        _lh = open(_lp, encoding="utf-8").read()
+        _tm = re.search(r"<title>(.*?)</title>", _lh)
+        _dm = re.search(r'<meta name="description" content="([^"]*)"', _lh)
+        _cm = re.search(r'<link rel="canonical" href="([^"]+)"', _lh)
+        if not _tm or not _dm or not _cm:
+            _look_bad.append("meta:" + _lid)
+            continue
+        _t, _d, _c = _vh.unescape(_tm.group(1)), _vh.unescape(_dm.group(1)), _cm.group(1)
+        if not (35 <= len(_t) <= 55):
+            _look_bad.append("tlen:" + _lid)
+        if not (120 <= len(_d) <= 150):
+            _look_bad.append("dlen:" + _lid)
+        if _c != "https://yozmlook.com/look/%s/" % _lid:
+            _look_bad.append("canon:" + _lid)
+        _look_titles[_t] = _lid
+        _look_descs[_d] = _lid
+        _look_canons[_c] = _lid
+        if _lh.count('<script src="/assets/ga4.js" defer></script>') != 1 or 'id="site-counter" data-site="yozmlook"' not in _lh or '/assets/counter.js?v=28' not in _lh:
+            _look_ga4_bad.append(_lid)
+        _lb = re.sub(r'<script type="application/ld\+json">.*?</script>', "", _lh, flags=re.S)
+        if re.search(r"<script(?![^>]*\bsrc=)[^>]*>", _lb) or ' style="' in _lh or "<style" in _lh:
+            _look_inline_bad.append(_lid)
+        if ('rel="sponsored noopener noreferrer"' not in _lh or 'class="buy buy-primary buy-coupang"' not in _lh
+                or '"@type": "Product"' not in _lh or '"@type": "ImageObject"' not in _lh or '"@type": "BreadcrumbList"' not in _lh
+                or 'href="/look/' not in _lh or 'href="/collections/' not in _lh or '"price"' in _lh or '"offers"' in _lh):
+            _look_bad.append("parts:" + _lid)
+        _rel = re.findall(r'<article class="look-card"><a class="look-btn" href="/look/([^/"]+)/"', _lh)
+        if not (3 <= len(_rel) <= 4) or len(set(_rel)) != len(_rel) or _lid in _rel or not all(x in LOOKS for x in _rel):
+            _look_rel_bad.append(_lid)
+        if ('https://yozmlook.com/look/%s/' % _lid) not in sm_txt:
+            _look_sitemap_bad.append(_lid)
+    _home_dm = re.search(r'<meta name="description" content="([^"]*)"', index_html)
+    _home_og = re.search(r'<meta property="og:description" content="([^"]*)"', index_html)
+    _home_tw = re.search(r'<meta name="twitter:description" content="([^"]*)"', index_html)
+    _home_desc = _vh.unescape(_home_dm.group(1)) if _home_dm else ""
+    static["v31"] = {
+        "look_pages_580": len(_look_dirs) == N_LOOKS and len(LOOKS) == N_LOOKS and _look_bad == [],
+        "look_titles_unique": len(_look_titles) == N_LOOKS,
+        "look_descs_unique": len(_look_descs) == N_LOOKS,
+        "look_canonicals_unique": len(_look_canons) == N_LOOKS,
+        "look_related_ok": _look_rel_bad == [],
+        "look_ga4_once": _look_ga4_bad == [],
+        "look_no_inline": _look_inline_bad == [],
+        "look_sitemap_all": _look_sitemap_bad == [] and len(re.findall(r"<loc>", sm_txt)) == 614,
+        "home_desc_130_150": 130 <= len(_home_desc) <= 150,
+        "home_desc_og_tw_sync": bool(_home_og and _home_tw and _vh.unescape(_home_og.group(1)) == _home_desc and _vh.unescape(_home_tw.group(1)) == _home_desc),
+        "look_bad_detail": _look_bad[:3] + _look_rel_bad[:3] + _look_ga4_bad[:3] + _look_inline_bad[:3] + _look_sitemap_bad[:3],
     }
     # Phase 16 (v24 · 2026-12-29): 뒤로가기 히스토리·복귀 스냅샷 + 키즈 가드·검색창 '20대 180' 해석 정적 검사
     static["v24"] = {
@@ -3023,6 +3080,10 @@ def main():
     if _st29_bad:
         _st29_detail = {k: v for k, v in st.get("v29", {}).get("gift_pages", {}).items() if not v.get("ok")}
         fails.append("static v29 " + str(_st29_bad) + " bad_pages=" + json.dumps(_st29_detail, ensure_ascii=False)[:600])
+    _st31 = st.get("v31", {})
+    _st31_bad = [k for k, v in _st31.items() if isinstance(v, bool) and not v]
+    if _st31_bad:
+        fails.append("static v31 " + str(_st31_bad) + " bad=" + json.dumps(_st31.get("look_bad_detail", []), ensure_ascii=False)[:400])
     _cat = st["catalog"]
     _cat_bool_bad = [k for k, v in _cat.items() if isinstance(v, bool) and not v]
     if not (_cat["looks"] == N_LOOKS and _cat["items_total"] == N_ITEMS and _cat["with_url"] == N_ITEMS_URL and _cat["urls_https"] and _cat["images_exist"] and _cat["image_paths_assets"] and not _cat["forbidden_in_catalog"] and not _cat["wisestar_in_html"] and not _cat_bool_bad):
