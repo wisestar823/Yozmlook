@@ -3,7 +3,7 @@
 """요즘룩 v23 — 검색(SEO) 롱테일 정적 모음 페이지 6종 생성 (/collections/<slug>/index.html)
 
 - v22 기준 유지: 가짜 가격·브랜드 0건 (카드에는 룩 제목·컬러·태그만) · 상단 쿠팡 파트너스 대가성 문구·간편링크 유지
-- canonical · meta · og · JSON-LD(CollectionPage + ItemList + BreadcrumbList) · 실제 해당 룩 카드 12~24장 + 메인 링크
+- canonical · meta · og · JSON-LD(CollectionPage + ItemList + BreadcrumbList) · 실제 해당 룩 카드 12~27장 + 메인 링크
 - 실행: python3 _gen_collections.py
 """
 import html
@@ -82,7 +82,7 @@ def uniq(seq):
 
 DATE_TAGS = ("미니스커트", "미디스커트", "원피스", "플리츠", "a라인", "h라인", "머메이드", "트위드", "니트")
 
-# ── 컬렉션 정의 (카드 12~24장) ─────────────────────────────────────────────
+# ── 컬렉션 정의 (카드 12~27장) ─────────────────────────────────────────────
 COLLECTIONS = [
     {
         "slug": "20s-women-winter-date",
@@ -97,7 +97,7 @@ COLLECTIONS = [
         "filter": "/?g=f&age=20",
         "filter_label": "20대 여성 룩 전체 보기",
         "picks": lambda: front(uniq(
-            sel("f", "20", ["gf"]) + sel("f", "20", None, DATE_TAGS)))[:24],
+            sel("f", "20", ["gf"]) + sel("f", "20", None, DATE_TAGS)))[:27],
     },
     {
         "slug": "30s-men-office",
@@ -127,7 +127,7 @@ COLLECTIONS = [
         "filter": "/?g=m&age=20",
         "filter_label": "20대 남성 룩 전체 보기",
         "picks": lambda: front(uniq(
-            sel("m", "20", ["daily"]) + sel("m", "20", ["bf"])))[:22],
+            sel("m", "20", ["daily"]) + sel("m", "20", ["bf"])))[:24],
     },
     {
         "slug": "30s-women-business",
@@ -260,7 +260,7 @@ def card_html(l):
 
 def build(c):
     looks = c["picks"]()
-    assert 12 <= len(looks) <= 24, (c["slug"], len(looks))
+    assert 12 <= len(looks) <= 27, (c["slug"], len(looks))
     path = os.path.join(ROOT, "collections", c["slug"], "index.html")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     canonical = f"{SITE}/collections/{c['slug']}/"
@@ -293,7 +293,7 @@ def build(c):
     <p class="overline">COLLECTION · 요즘룩 룩북</p>
     <h1>{esc(c["h1"])}</h1>
     <p class="collection-lead">{esc(c["lead"])}</p>
-    <p class="collection-meta">{esc(meta_line)} · 590컷 룩북에서 발췌</p>
+    <p class="collection-meta">{esc(meta_line)} · 600컷 룩북에서 발췌</p>
   </div>
   <section class="wrap collection-section" aria-label="{esc(c["heading"])}">
     <h2>{esc(c["heading"])}</h2>
@@ -409,13 +409,13 @@ def main():
   <div class="wrap collection-head">
     <p class="overline">COLLECTIONS</p>
     <h1>추천 코디 컬렉션 6종</h1>
-    <p class="collection-lead">연령·성별·상황별로 자주 찾는 코디를 모은 추천 컬렉션입니다. 590컷 룩북에서 해당 룩만 골라 12~24컷씩 정리했어요.</p>
+    <p class="collection-lead">연령·성별·상황별로 자주 찾는 코디를 모은 추천 컬렉션입니다. 600컷 룩북에서 해당 룩만 골라 12~27컷씩 정리했어요.</p>
   </div>
   <section class="wrap collection-section">
     <div class="collection-grid">
 {chr(10).join(items)}
     </div>
-    <div class="collection-cta"><a class="btn-primary" href="/#lookbook">590컷 룩북 전체 보기 <span aria-hidden="true">→</span></a></div>
+    <div class="collection-cta"><a class="btn-primary" href="/#lookbook">600컷 룩북 전체 보기 <span aria-hidden="true">→</span></a></div>
   </section>
 </main>
 {footer()}

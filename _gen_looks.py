@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""요즘룩 v32 — 정적 룩 상세 페이지 /look/<id>/index.html 생성기 (590룩) + sitemap.xml 갱신
+"""요즘룩 v33 — 정적 룩 상세 페이지 /look/<id>/index.html 생성기 (600룩) + sitemap.xml 갱신
 
-- 590룩 각각에 크롤 가능한 고유 정적 URL(/look/<id>/)을 부여한다.
+- 600룩 각각에 크롤 가능한 고유 정적 URL(/look/<id>/)을 부여한다.
 - 크림/차콜 매거진 톤 정적 HTML: 고유 title(35~55자) · description(120~150자) · canonical
   · og/twitter · Product/ImageObject/BreadcrumbList JSON-LD(허위 가격 0) · 사진 alt
   · 코디 아이템/상황 설명 · '쿠팡 비슷한 옷 찾기'(쿠팡 파트너스 AF8094267 · sponsored)
   · 관련 같은 연령대·컨셉 룩 4개 내부 링크 · 홈/컬렉션 돌아가기
   · <script src="/assets/ga4.js" defer></script> 1회 + 방문 카운터(footer-count)
   · 인라인 스크립트/스타일 0 (CSP style-src 'self' / script-src 'self' 준수)
-- sitemap.xml: 기존 34 URL 유지 + /look/<id>/ 590개 추가 (총 624 URL)
+- sitemap.xml: 기존 34 URL 유지 + /look/<id>/ 600개 추가 (총 634 URL)
 - 실행: python3 _gen_looks.py          (생성 + sitemap 갱신 + 자체 검사)
         python3 _gen_looks.py --check  (파일을 고치지 않고 검사만)
 """
@@ -561,7 +561,7 @@ def main():
         cat = json.load(f)
     looks = cat["looks"]
     by_id = {l["id"]: l for l in looks}
-    assert len(looks) == 590 and len(by_id) == 590, "catalog looks != 590"
+    assert len(looks) == 600 and len(by_id) == 600, "catalog looks != 600"
 
     concept_by_id = {l["id"]: concepts_of(l) for l in looks}
     used_t, used_d = set(), set()
@@ -673,7 +673,7 @@ def main():
 
     sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    if len(locs) != 624:
+    if len(locs) != 634:
         fails.append("sitemap count %d" % len(locs))
     for l in looks:
         if ("%s/look/%s/" % (SITE, l["id"])) not in locs:
