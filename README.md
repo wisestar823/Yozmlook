@@ -231,9 +231,10 @@
 | `assets/data.js` | 추천 사이즈 엔진용 사이즈 표·브랜드 데이터 |
 | `assets/app.js` | 추천 사이즈 엔진 + UI(필터·갤러리·드로어·선택 5종·모델 기준·핏 노트·후기 링크·내 코디 바구니·합계) + 제휴 전환 슬롯 |
 | `assets/counter.js` | 푸터 방문 카운터 (QA/webdriver 비증가 스킵) |
+| `assets/ga4.js` | GA4 로더 + 위임 클릭 이벤트 (`G-YH11GGJFCE` · Consent Mode v2 EEA/UK/CH 기본 거부 · `look_click`·`gift_click`·`shop_click`·`filter_click` · localhost·`?qa=1` 추적 제외) |
 | `data/trends.json` | 트렌드 데이터(시즌 판별 폴백 등) |
 | `size-guide/`, `about/`, `privacy/`, `terms/`, `404.html` | 같은 화이트 톤 정적 서브페이지 (`_gen_subpages.py`로 생성) |
-| `favicon.svg`, `robots.txt`, `sitemap.xml`, `_headers` | 정적 기술 파일 — CSP는 `_headers`(Cloudflare Web Analytics·방문 카운터 Worker만 허용), 인라인 스크립트/스타일 0 |
+| `favicon.svg`, `robots.txt`, `sitemap.xml`, `_headers` | 정적 기술 파일 — CSP는 `_headers`(Cloudflare Web Analytics·방문 카운터 Worker·문의 Worker·Open-Meteo·Google Analytics 4 호스트만 허용), 인라인 스크립트/스타일 0 |
 | `_build_p11_catalog.py` | Phase 11 카탈로그 빌더 (불량 2컷 제거 · 연령 한 단계 상향 · 뒷모습 분산 재배치 · `meta.phase11`) |
 | `_build_p9_catalog.py` | Phase 9 카탈로그 빌더 (기존 240룩 보존 + v10 7등신·롱다리 3컷 맨 앞 추가 · p8 스마트 매칭 재사용 · `meta.phase9`) |
 | `_build_p8_catalog.py` | Phase 8 카탈로그 빌더 (기존 140룩 보존 + v8 100컷 라운드로빈 맨 앞 추가 · 기존 검증 243종 풀 스마트 매칭 · `meta.phase8`) |

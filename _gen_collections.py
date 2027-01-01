@@ -340,6 +340,7 @@ def build(c):
 <script src="/assets/config.js?v={V}" defer></script>
 <script src="/assets/app.js?v={V}" defer></script>
 <script src="/assets/counter.js?v={V}" defer></script>
+<script src="/assets/ga4.js" defer></script>
 <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -394,6 +395,7 @@ def main():
 <script src="/assets/config.js?v={V}" defer></script>
 <script src="/assets/app.js?v={V}" defer></script>
 <script src="/assets/counter.js?v={V}" defer></script>
+<script src="/assets/ga4.js" defer></script>
 </head>
 <body>
 {header()}

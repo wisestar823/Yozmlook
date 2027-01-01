@@ -668,6 +668,7 @@ HTML_TEMPLATE = '''<!doctype html>
 <script src="/assets/app.js?v=28" defer></script>
 <script src="/assets/gift.js?v=1" defer></script>
 <script src="/assets/counter.js?v=28" defer></script>
+<script src="/assets/ga4.js" defer></script>
 <script type="application/ld+json">{{LD}}</script>
 </head>
 <body>
@@ -871,6 +872,7 @@ LANDING_TEMPLATE = '''<!doctype html>
 <link rel="stylesheet" href="/assets/gift.css?v=3">
 <script src="/assets/gift.js?v=1" defer></script>
 <script src="/assets/counter.js?v=28" defer></script>
+<script src="/assets/ga4.js" defer></script>
 <script type="application/ld+json">{{LD}}</script>
 </head>
 <body>

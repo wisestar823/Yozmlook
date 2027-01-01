@@ -101,7 +101,8 @@ def page(slug, title, desc, body, jsonld="", noindex=False, active="", extra_scr
 <link rel="stylesheet" href="/assets/style.css?v=28">
 <script src="/assets/config.js?v=28" defer></script>
 <script src="/assets/app.js?v=28" defer></script>
-<script src="/assets/counter.js?v=28" defer></script>{extra_scripts}{ld}
+<script src="/assets/counter.js?v=28" defer></script>
+<script src="/assets/ga4.js" defer></script>{extra_scripts}{ld}
 </head>
 <body>
 {header(active)}
@@ -309,7 +310,7 @@ page("about",
 privacy_body = f'''<div class="wrap page-head">
   <p class="overline">PRIVACY POLICY</p>
   <h1>개인정보 처리방침</h1>
-  <p>시행일: 2026년 12월 28일 · 요즘룩 (YOZM LOOK)</p>
+  <p>시행일: 2027년 1월 1일 · 요즘룩 (YOZM LOOK)</p>
 </div>
 <div class="wrap prose">
   <h2>1. 수집하는 개인정보</h2>
@@ -328,8 +329,18 @@ privacy_body = f'''<div class="wrap page-head">
   <p>편의를 위해 최근 입력값(성별·연령·키·몸무게·선호 핏), 바구니에 담은 상품, <strong>♥ 찜한 룩 목록</strong>, 그리고 <strong>클릭 통계</strong>(쿠팡 검색 버튼, 공유, 찜 클릭 횟수의 합계 숫자)가 이용자 기기의 브라우저 로컬 저장소에만 저장됩니다. 서버로 전송되지 않으며, 브라우저의 사이트 데이터 삭제를 통해 언제든 지울 수 있습니다.</p>
 
   <h2>4. 쿠키·추적 도구</h2>
-  <p>요즘룩은 쿠키를 사용하지 않으며, Google Analytics 등 외부 분석 도구, 광고 스크립트, 픽셀을 일체 사용하지 않습니다. 오늘 기온 맞춤 코디 배너를 위해 서울 지역의 현재 기온만 무료 공개 날씨 API(Open-Meteo, <code>api.open-meteo.com</code>)에 요청하며, 이 요청에는 입력값·접속 기록 등 개인을 식별할 수 있는 정보가 담기지 않습니다. 날씨 요청이 실패하면 배너는 기본 겨울 안내로 대체됩니다.</p>
-  <p>다만 방문 현황을 파악하기 위해 쿠키를 사용하지 않는 <strong>Cloudflare Web Analytics</strong>와 자체 방문 카운터만 사용합니다. Cloudflare Web Analytics는 쿠키·브라우저 저장소·기기 지문을 사용하지 않으며, 페이지 조회 수·유입 경로·국가·브라우저·기기 유형 같은 집계 통계만 기록합니다. 측정 스크립트는 <code>static.cloudflareinsights.com</code>에서 불러와 <code>cloudflareinsights.com</code>으로 전송하며, 입력값은 포함되지 않습니다.</p>
+  <p>요즘룩은 입력값·이름·연락처처럼 이용자를 직접 식별하는 정보를 분석 도구로 보내지 않으며, 광고 스크립트나 광고 픽셀은 사용하지 않습니다. 다만 방문 현황과 인기 룩·선물·버튼 클릭을 파악해 사이트 구성을 개선하기 위해 <strong>Google Analytics 4 (GA4)</strong>, 쿠키를 사용하지 않는 <strong>Cloudflare Web Analytics</strong>, 자체 방문 카운터를 사용합니다.</p>
+  <p><strong>Google Analytics 4</strong> — 측정 ID <code>G-YH11GGJFCE</code>(Google LLC)의 측정 스크립트를 <code>www.googletagmanager.com</code>에서 불러와 <code>*.google-analytics.com</code>·<code>*.analytics.google.com</code>으로 집계 데이터를 전송합니다. GA4는 브라우저에 분석 쿠키(<code>_ga</code>, <code>_ga_*</code>, 최대 14개월 보관)를 저장해 무작위 방문자 식별자로 페이지 조회수·체류 시간·유입 경로·국가·기기 유형을 집계하고, 아래 사이트 상호작용 이벤트를 함께 기록합니다.</p>
+  <ul>
+    <li><code>look_click</code> — 룩 카드·룩 상세 열기 (룩 ID, 성별·연령, 컨셉 필터, 페이지 경로)</li>
+    <li><code>gift_click</code> — /gift/ 선물 카드·선물 추천 바로가기 클릭 (선물 ID·이름, 페이지 경로)</li>
+    <li><code>shop_click</code> — 쿠팡 검색·&lsquo;쿠팡 비슷한 옷 찾기&rsquo; 링크 클릭 (버튼 이름, 이동 호스트, 룩 ID·부위, 페이지 경로)</li>
+    <li><code>filter_click</code> — 컨셉·대상·예산·상황·성별·연령·핏·날씨·찜·검색어 필터 선택 (필터 종류·값, 페이지 경로)</li>
+  </ul>
+  <p>이 이벤트에는 키·몸무게·이메일·닉네임·문의 내용 등 이용자가 입력한 정보가 포함되지 않으며, 룩북 입력값은 지금처럼 브라우저에만 저장됩니다. GA4 속성의 이벤트 데이터 보관 기간은 <strong>14개월</strong>이며, 기간이 지난 데이터는 자동 삭제됩니다.</p>
+  <p>유럽경제지역(EEA)·영국·스위스에서는 Google Consent Mode v2 기본값에 따라 동의 전까지 분석 쿠키가 저장되지 않고 쿠키 없는 익명 집계만 전송됩니다. 대한민국을 포함한 그 밖의 지역에서는 분석 쿠키가 기본으로 사용됩니다. 이용자는 브라우저 설정에서 쿠키를 차단하거나 삭제할 수 있고, Google이 제공하는 &lsquo;Google Analytics 차단 브라우저 부가기능(Opt-out Browser Add-on)&rsquo;을 설치해 GA4 수집을 거부할 수도 있습니다. 쿠키를 차단해도 룩북·선물 추천 등 사이트 기능은 모두 그대로 이용할 수 있습니다.</p>
+  <p>오늘 기온 맞춤 코디 배너를 위해 서울 지역의 현재 기온만 무료 공개 날씨 API(Open-Meteo, <code>api.open-meteo.com</code>)에 요청하며, 이 요청에는 입력값·접속 기록 등 개인을 식별할 수 있는 정보가 담기지 않습니다. 날씨 요청이 실패하면 배너는 기본 겨울 안내로 대체됩니다.</p>
+  <p>쿠키를 사용하지 않는 <strong>Cloudflare Web Analytics</strong>는 쿠키·브라우저 저장소·기기 지문을 사용하지 않으며, 페이지 조회 수·유입 경로·국가·브라우저·기기 유형 같은 집계 통계만 기록합니다. 측정 스크립트는 <code>static.cloudflareinsights.com</code>에서 불러와 <code>cloudflareinsights.com</code>으로 전송하며, 입력값은 포함되지 않습니다.</p>
   <p>푸터의 방문 카운터(오늘·누적)는 자체 Cloudflare Workers 방문 카운터가 사이트별 방문 횟수만 집계합니다. IP 주소·쿠키·기기 정보 등 개인을 식별하는 정보는 저장하지 않으며, 같은 브라우저 세션에서는 한 번만 방문으로 셉니다. 이 세션 구분 표시는 브라우저의 sessionStorage에만 남고 서버로 전송되지 않습니다.</p>
 
   <h2>5. 외부 링크</h2>
@@ -339,7 +350,7 @@ privacy_body = f'''<div class="wrap page-head">
   <p>요즘룩은 쿠팡 파트너스 활동의 일환으로, 쿠팡 검색 버튼과 상단 쿠팡 간편링크를 통해 구매가 이루어질 경우 이에 따른 일정액의 수수료를 제공받습니다. 쿠팡으로 이동하는 링크에는 쿠팡 파트너스 추적 파라미터(lptag=AF8094267 등)가 포함되며, 이동한 쿠팡 사이트의 쿠키·개인정보 처리에는 쿠팡의 개인정보 처리방침이 적용됩니다.</p>
 
   <h2>7. 보관 기간 및 파기</h2>
-  <p>룩북 입력값은 서버에 보관하지 않으므로 별도의 파기 절차가 없습니다. 브라우저 로컬 저장소의 값은 이용자가 직접 삭제할 수 있습니다.</p>
+  <p>룩북 입력값은 서버에 보관하지 않으므로 별도의 파기 절차가 없습니다. 브라우저 로컬 저장소의 값은 이용자가 직접 삭제할 수 있습니다. Google Analytics 4의 분석 쿠키(<code>_ga</code>, <code>_ga_*</code>)와 이벤트 데이터는 최대 14개월 동안 보관된 뒤 자동으로 만료·삭제됩니다.</p>
   <p>비공개 문의게시판의 글과 답변은 운영자가 삭제할 때까지 보관됩니다. 작성자는 본인 글을 열람하는 화면에서 운영자 답변을 확인할 수 있으며, 삭제를 원하면 문의게시판에 <strong>삭제 요청</strong> 글(유형: 기타, 확인할 글번호 기재)을 남겨 주세요. 운영자가 확인 후 지체 없이 삭제합니다. IP 임시 기록은 최대 10분 뒤 자동으로 파기됩니다.</p>
 
   <h2>8. 아동의 개인정보</h2>
@@ -354,7 +365,7 @@ privacy_ld = ('{"@context":"https://schema.org","@type":"WebPage","name":"개인
 
 page("privacy",
      "개인정보 처리방침 | 요즘룩 (YOZM LOOK)",
-     "요즘룩(YOZM LOOK)의 개인정보 처리방침. 룩북 입력값 서버 미전송, 비공개 문의게시판의 수집 항목(비밀번호 단방향 해시)·보관·파기, 브라우저 로컬 저장소만 사용, 쿠키·분석·광고 도구 없음, 외부 상품 링크 및 제휴 안내.",
+     "요즘룩(YOZM LOOK)의 개인정보 처리방침. 룩북 입력값 서버 미전송, 비공개 문의게시판의 수집 항목(비밀번호 단방향 해시)·보관·파기, 브라우저 로컬 저장소, Google Analytics 4 통계 쿠키(14개월)와 상호작용 이벤트, 외부 상품 링크 및 제휴 안내.",
      privacy_body, privacy_ld)
 
 # ─────────────────────────────────────────────────────────────
