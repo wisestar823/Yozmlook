@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""요즘룩 v31 — 정적 룩 상세 페이지 /look/<id>/index.html 생성기 (580룩) + sitemap.xml 갱신
+"""요즘룩 v32 — 정적 룩 상세 페이지 /look/<id>/index.html 생성기 (590룩) + sitemap.xml 갱신
 
-- 580룩 각각에 크롤 가능한 고유 정적 URL(/look/<id>/)을 부여한다.
+- 590룩 각각에 크롤 가능한 고유 정적 URL(/look/<id>/)을 부여한다.
 - 크림/차콜 매거진 톤 정적 HTML: 고유 title(35~55자) · description(120~150자) · canonical
   · og/twitter · Product/ImageObject/BreadcrumbList JSON-LD(허위 가격 0) · 사진 alt
   · 코디 아이템/상황 설명 · '쿠팡 비슷한 옷 찾기'(쿠팡 파트너스 AF8094267 · sponsored)
   · 관련 같은 연령대·컨셉 룩 4개 내부 링크 · 홈/컬렉션 돌아가기
   · <script src="/assets/ga4.js" defer></script> 1회 + 방문 카운터(footer-count)
   · 인라인 스크립트/스타일 0 (CSP style-src 'self' / script-src 'self' 준수)
-- sitemap.xml: 기존 34 URL 유지 + /look/<id>/ 580개 추가 (총 614 URL)
+- sitemap.xml: 기존 34 URL 유지 + /look/<id>/ 590개 추가 (총 624 URL)
 - 실행: python3 _gen_looks.py          (생성 + sitemap 갱신 + 자체 검사)
         python3 _gen_looks.py --check  (파일을 고치지 않고 검사만)
 """
@@ -30,7 +30,7 @@ COUPANG_DISC = "이 사이트는 쿠팡 파트너스 활동의 일환으로, 이
 SEARCH_NOTICE = "AI 코디 이미지 기준 비슷한 스타일 검색 결과로 연결됩니다."
 LOOKBOOK_NOTICE = "AI 스타일 참고 이미지 · 실제 판매 상품과 색상·디테일이 다를 수 있습니다."
 DESC_TAIL = "추천 사이즈와 비슷한 스타일 쿠팡 검색 링크를 확인하세요."
-LASTMOD = "2027-01-01"
+LASTMOD = "2027-01-02"
 FORBIDDEN = ["더존", "현규", "임현규", "wisestar", "dujon", "picsum", "unsplash", "musin" + "sa", "무" + "신사"]
 REMOVED_STORE_RE = re.compile(r"(?<![0-9])" + "29" + r"cm", re.I)
 
@@ -561,7 +561,7 @@ def main():
         cat = json.load(f)
     looks = cat["looks"]
     by_id = {l["id"]: l for l in looks}
-    assert len(looks) == 580 and len(by_id) == 580, "catalog looks != 580"
+    assert len(looks) == 590 and len(by_id) == 590, "catalog looks != 590"
 
     concept_by_id = {l["id"]: concepts_of(l) for l in looks}
     used_t, used_d = set(), set()
@@ -673,7 +673,7 @@ def main():
 
     sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    if len(locs) != 614:
+    if len(locs) != 624:
         fails.append("sitemap count %d" % len(locs))
     for l in looks:
         if ("%s/look/%s/" % (SITE, l["id"])) not in locs:

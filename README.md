@@ -1,4 +1,13 @@
-# 요즘룩 (YOZM LOOK) — Phase 22 · v31 · 580룩 · 정적 룩 상세 페이지 `/look/<id>/` 580개 · sitemap 614 URL
+# 요즘룩 (YOZM LOOK) — Phase 23 · v32 · 590룩 · 3040 남성 도톰한 목티 10룩 추가 · 정적 룩 상세 590개 · sitemap 624 URL
+> 2027-01-02 **v32 (Phase 23 · 590룩) — 3040 남성 도톰한 목티(헤비 터틀넥 니트) 신규 10룩 추가**:
+> - **신규 10룩** — 30대 남성 5룩(`v17_m30_daily_01`·`v17_m30_minimal_01`·`v17_m30_business_01`·`v17_m30_classic_01`·`v17_m30_daily_02` · 세미오버핏 · 골지·케이블 헤비 터틀넥 · 크림→차콜→네이비→브라운→블랙) · 40대 남성 5룩(`v17_m40_classic_01`·`v17_m40_business_01`·`v17_m40_daily_01`·`v17_m40_minimal_01`·`v17_m40_classic_02` · 클래식 스탠다드핏 · 울·캐시미어 혼방 두툼한 목티 · 블랙→네이비→오트밀→그레이→버건디). 맨 앞 0~9번에 30대/40대 교차 배치, 기존 580룩은 10~589번으로 그대로 보존(데이터 변경 0).
+> - **이미지** — `images --edit`(화보 톤·비율 레퍼런스 3장) 10/10 생성 → 육안 검수 10/10 통과 → v14~v16 동일 변환(상단 120px 크롭 + 좌우 91px 배경 연장 · 800×1000 progressive JPEG · EXIF 0 · q90 · 92~104KB).
+> - **카탈로그** 580→**590룩**(여 373·남 217 / 30대 214·40대 87 / 데일리 119·미니멀 119·비즈니스 117·클래식 118·여친룩 75·남친룩 42 · 아이템 5,270행). 상품은 기존 검증 풀만 재사용(신규 URL·가짜 후기 0) · 쿠팡 파트너스(AF8094267) 검색 1버튼 유지.
+> - **정적 페이지·sitemap** — `/look/<id>/` **590개**(고유 title 36~55자 · desc 123~150자 · canonical · GA4 1회) · `sitemap.xml` **624 URL**(34 + 590).
+> - **컬렉션** — 30대 남자 출근 코디 22→24컷(`v17_m30_business_01`·`v17_m30_classic_01` 추가), 40대 모던·미니멀 데일리 20→23컷(`v17_m40_minimal_01`·`v17_m40_classic_01`·`v17_m40_classic_02` 추가) — 기존 포함 룩 전부 유지.
+> - **문구** — `index.html`·`about/`·`size-guide/`·`terms/`·`collections/` 590컷·남성 217컷·아이템 5,270행 반영, `app.js` 룩 이미지 캐시버스터 `?v=32`→`?v=33`.
+> - **검증** — `_gen_looks.py --check` FAILURES 0 · `_verify.py` 590룩 FAILURES 0.
+>
 > 2027-01-01 **v31 (Phase 22 · 580룩) — 크롤 가능한 고유 정적 URL `/look/<id>/` 580룩 생성 · sitemap 등록 · 홈 설명 축약**:
 > - **정적 룩 상세 580페이지** (`_gen_looks.py` → `look/<id>/index.html`): 크림/차콜 매거진 톤. 고유 `title` 35~55자 · `meta description` 120~150자(580쌍 전부 고유) · canonical `https://yozmlook.com/look/<id>/` · og/twitter(image 포함) · `Product`/`ImageObject`/`BreadcrumbList` JSON-LD(**가격·offers 0**) · 룩 사진 `alt` · 스타일 노트·모델 기준·팔레트·핏 노트·태그 · 기본 4종 `쿠팡 비슷한 옷 찾기`(쿠팡 파트너스 `AF8094267` · `rel="sponsored noopener noreferrer"` · 상단·목록 위 대가성 문구) · 관련 같은 연령대·컨셉 룩 4개 내부 링크 · 홈/컬렉션 돌아가기 · `<script src="/assets/ga4.js" defer></script>` 1회 + 방문 카운터 · 인라인 스크립트/스타일 0.
 > - **내부 링크 전환** — 홈 카드 `a.look-btn href="/look/<id>/"`(일반 클릭은 JS가 `preventDefault` 후 기존 드로어 UX 유지, 새 탭/수정키 클릭은 정적 페이지), 컬렉션 6종 카드·`ItemList` URL `/look/<id>/`(약 140개 정적 룩 링크), 드로어 `상세 페이지 보기` 링크 · `공유`는 `/look/<id>/` 링크 복사. 홈에서 `?look=` 드로어가 열려 있으면 canonical·`og:url`을 정적 룩 페이지로 맞추고 닫으면 홈(`/`)으로 복원(`syncLookCanonical`). `ga4.js`는 `/look/<id>/` 경로의 `look_click`·`shop_click` `look_id`도 읽음.
