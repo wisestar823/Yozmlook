@@ -340,6 +340,9 @@ def build_page(l, meta, by_id, V):
     coll_name = COLLECTION_NAMES.get(slug) if slug else None
     crumb2_name = coll_name if coll_name else "추천 컬렉션"
     crumb2_url = ("%s/collections/%s/" % (SITE, slug)) if slug else (SITE + "/collections/")
+    # 컬렉션에 속하지 않은 룩은 상위 "추천 컬렉션"과 같은 링크가 한 번 더 찍혀 중복되므로 중간 단계를 생략
+    crumb2_path = esc(crumb2_url.replace(SITE, ""))
+    crumb_coll_html = ('<a href="%s">%s</a><span aria-hidden="true">›</span>' % (crumb2_path, esc(crumb2_name))) if slug else ""
 
     # JSON-LD ── 허위 가격 0 · 코디 가이드 CreativeWork + ImageObject + WebPage + BreadcrumbList
     # (가격·리뷰가 없는 룩북은 Product가 아니라 CreativeWork — Product는 offers/review/aggregateRating 필수, 2027-01-02 GSC 제품 스니펫 오류 수정)
@@ -434,7 +437,7 @@ def build_page(l, meta, by_id, V):
   </section>
   <div class="ld-cream">
     <nav class="wrap ld-crumb" aria-label="현재 위치">
-      <a href="/">요즘룩 홈</a><span aria-hidden="true">›</span><a href="/collections/">추천 컬렉션</a><span aria-hidden="true">›</span><a href="{esc(crumb2_url.replace(SITE, ""))}">{esc(crumb2_name)}</a><span aria-hidden="true">›</span><span class="ld-crumb-cur" aria-current="page">{esc(short_title)}</span>
+      <a href="/">요즘룩 홈</a><span aria-hidden="true">›</span><a href="/collections/">추천 컬렉션</a><span aria-hidden="true">›</span>{crumb_coll_html}<span class="ld-crumb-cur" aria-current="page">{esc(short_title)}</span>
     </nav>
     <article class="wrap ld-article">
       <header class="ld-head">
