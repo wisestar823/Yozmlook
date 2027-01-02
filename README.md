@@ -35,7 +35,7 @@
 > - **검증** — `_gen_looks.py --check` FAILURES 0 · `_verify.py` 590룩 FAILURES 0.
 >
 > 2027-01-01 **v31 (Phase 22 · 580룩) — 크롤 가능한 고유 정적 URL `/look/<id>/` 580룩 생성 · sitemap 등록 · 홈 설명 축약**:
-> - **정적 룩 상세 580페이지** (`_gen_looks.py` → `look/<id>/index.html`): 크림/차콜 매거진 톤. 고유 `title` 35~55자 · `meta description` 120~150자(580쌍 전부 고유) · canonical `https://yozmlook.com/look/<id>/` · og/twitter(image 포함) · `Product`/`ImageObject`/`BreadcrumbList` JSON-LD(**가격·offers 0**) · 룩 사진 `alt` · 스타일 노트·모델 기준·팔레트·핏 노트·태그 · 기본 4종 `쿠팡 비슷한 옷 찾기`(쿠팡 파트너스 `AF8094267` · `rel="sponsored noopener noreferrer"` · 상단·목록 위 대가성 문구) · 관련 같은 연령대·컨셉 룩 4개 내부 링크 · 홈/컬렉션 돌아가기 · `<script src="/assets/ga4.js" defer></script>` 1회 + 방문 카운터 · 인라인 스크립트/스타일 0.
+> - **정적 룩 상세 580페이지** (`_gen_looks.py` → `look/<id>/index.html`): 크림/차콜 매거진 톤. 고유 `title` 35~55자 · `meta description` 120~150자(580쌍 전부 고유) · canonical `https://yozmlook.com/look/<id>/` · og/twitter(image 포함) · `CreativeWork`/`ImageObject`/`BreadcrumbList` JSON-LD(**가격·offers 0 · 2027-01-02 Product→CreativeWork**) · 룩 사진 `alt` · 스타일 노트·모델 기준·팔레트·핏 노트·태그 · 기본 4종 `쿠팡 비슷한 옷 찾기`(쿠팡 파트너스 `AF8094267` · `rel="sponsored noopener noreferrer"` · 상단·목록 위 대가성 문구) · 관련 같은 연령대·컨셉 룩 4개 내부 링크 · 홈/컬렉션 돌아가기 · `<script src="/assets/ga4.js" defer></script>` 1회 + 방문 카운터 · 인라인 스크립트/스타일 0.
 > - **내부 링크 전환** — 홈 카드 `a.look-btn href="/look/<id>/"`(일반 클릭은 JS가 `preventDefault` 후 기존 드로어 UX 유지, 새 탭/수정키 클릭은 정적 페이지), 컬렉션 6종 카드·`ItemList` URL `/look/<id>/`(약 140개 정적 룩 링크), 드로어 `상세 페이지 보기` 링크 · `공유`는 `/look/<id>/` 링크 복사. 홈에서 `?look=` 드로어가 열려 있으면 canonical·`og:url`을 정적 룩 페이지로 맞추고 닫으면 홈(`/`)으로 복원(`syncLookCanonical`). `ga4.js`는 `/look/<id>/` 경로의 `look_click`·`shop_click` `look_id`도 읽음.
 > - **sitemap.xml** — 기존 34 URL + `/look/<id>/` 580 = **614 URL**(`robots.txt` 유지).
 > - **홈 `meta description`** 612자 → **134자**(`og:description`·`twitter:description` 동기화).
@@ -275,7 +275,7 @@
 | `assets/data.js` | 추천 사이즈 엔진용 사이즈 표·브랜드 데이터 |
 | `assets/app.js` | 추천 사이즈 엔진 + UI(필터·갤러리·드로어·선택 5종·모델 기준·핏 노트·후기 링크·내 코디 바구니·합계) + 제휴 전환 슬롯 |
 | `assets/counter.js` | 푸터 방문 카운터 (QA/webdriver 비증가 스킵) |
-| `_gen_looks.py` · `look/<id>/index.html` | **v31 정적 룩 상세 580페이지 생성기** — `/look/<id>/` 크림·차콜 매거진 톤(고유 title 35~55자 · description 120~150자 · canonical · og/twitter · Product/ImageObject/BreadcrumbList JSON-LD(가격 0) · 쿠팡 비슷한 옷 찾기 · 관련 룩 4링크 · ga4.js 1회 · 방문 카운터 · 인라인 0). `--check`로 580페이지·sitemap 614 URL 검사 |
+| `_gen_looks.py` · `look/<id>/index.html` | **v31 정적 룩 상세 580페이지 생성기** — `/look/<id>/` 크림·차콜 매거진 톤(고유 title 35~55자 · description 120~150자 · canonical · og/twitter · CreativeWork/ImageObject/BreadcrumbList JSON-LD(가격 0) · 쿠팡 비슷한 옷 찾기 · 관련 룩 4링크 · ga4.js 1회 · 방문 카운터 · 인라인 0). `--check`로 580페이지·sitemap 614 URL 검사 |
 | `assets/ga4.js` | GA4 로더 + 위임 클릭 이벤트 (`G-YH11GGJFCE` · Consent Mode v2 EEA/UK/CH 기본 거부 · `look_click`·`gift_click`·`shop_click`·`filter_click` · localhost·`?qa=1` 추적 제외) |
 | `data/trends.json` | 트렌드 데이터(시즌 판별 폴백 등) |
 | `size-guide/`, `about/`, `privacy/`, `terms/`, `404.html` | 같은 화이트 톤 정적 서브페이지 (`_gen_subpages.py`로 생성) |

@@ -4,7 +4,7 @@
 
 - 620룩 각각에 크롤 가능한 고유 정적 URL(/look/<id>/)을 부여한다.
 - 크림/차콜 매거진 톤 정적 HTML: 고유 title(35~55자) · description(120~150자) · canonical
-  · og/twitter · Product/ImageObject/BreadcrumbList JSON-LD(허위 가격 0) · 사진 alt
+  · og/twitter · CreativeWork/ImageObject/WebPage/BreadcrumbList JSON-LD(허위 가격 0) · 사진 alt
   · 코디 아이템/상황 설명 · '쿠팡 비슷한 옷 찾기'(쿠팡 파트너스 AF8094267 · sponsored)
   · 관련 같은 연령대·컨셉 룩 4개 내부 링크 · 홈/컬렉션 돌아가기
   · <script src="/assets/ga4.js" defer></script> 1회 + 방문 카운터(footer-count)
@@ -341,8 +341,15 @@ def build_page(l, meta, by_id, V):
     crumb2_name = coll_name if coll_name else "추천 컬렉션"
     crumb2_url = ("%s/collections/%s/" % (SITE, slug)) if slug else (SITE + "/collections/")
 
-    # JSON-LD ── 허위 가격 0 (offers 미포함) · Product + ImageObject + WebPage + BreadcrumbList
+    # JSON-LD ── 허위 가격 0 · 코디 가이드 CreativeWork + ImageObject + WebPage + BreadcrumbList
+    # (가격·리뷰가 없는 룩북은 Product가 아니라 CreativeWork — Product는 offers/review/aggregateRating 필수, 2027-01-02 GSC 제품 스니펫 오류 수정)
     amin, amax = AGE_AUDIENCE.get(l["age_group"], (20, 39))
+    tags = l.get("tags") or []
+    kw = list(dict.fromkeys(tags + [
+        "%s %s 코디" % (age_word(l), gender_word(l)), "겨울 %s" % concept_word(l),
+        "%s %s %s" % (age_word(l), gender_word(l), concept_word(l)), "요즘룩", "YOZM LOOK"]))
+    keywords = ", ".join(kw[:22])
+    guide_topic = "패션 코디 · %s %s %s" % (age_word(l), gender_word(l), concept_word(l))
     bc_items = [
         {"@type": "ListItem", "position": 1, "name": "요즘룩", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": crumb2_name, "item": crumb2_url},
@@ -352,13 +359,15 @@ def build_page(l, meta, by_id, V):
         {"@type": "WebPage", "@id": canonical + "#webpage", "url": canonical, "name": title, "description": desc,
          "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "url": SITE + "/", "name": "요즘룩 (YOZM LOOK)"},
          "primaryImageOfPage": {"@id": canonical + "#image"},
-         "breadcrumb": {"@id": canonical + "#breadcrumb"}},
+         "breadcrumb": {"@id": canonical + "#breadcrumb"},
+         "mainEntity": {"@id": canonical + "#look"}},
         {"@type": "ImageObject", "@id": canonical + "#image", "url": img_abs, "contentUrl": img_abs,
          "width": 800, "height": 1000, "caption": "%s (AI 스타일 참고 이미지)" % l["title"]},
-        {"@type": "Product", "@id": canonical + "#product", "name": short_title, "description": desc,
-         "image": {"@id": canonical + "#image"}, "url": canonical,
-         "category": "패션 코디 · %s %s %s" % (age_word(l), gender_word(l), concept_word(l)),
-         "color": clean(l.get("subtitle") or ""),
+        {"@type": "CreativeWork", "@id": canonical + "#look", "name": short_title, "description": desc,
+         "image": {"@id": canonical + "#image"}, "url": canonical, "inLanguage": "ko",
+         "genre": "패션 코디 가이드",
+         "about": {"@type": "Thing", "name": guide_topic},
+         "keywords": keywords,
          "audience": {"@type": "PeopleAudience", "suggestedGender": "female" if l["gender"] == "f" else "male",
                       "suggestedMinAge": amin, "suggestedMaxAge": amax}},
         {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": bc_items},
@@ -402,7 +411,6 @@ def build_page(l, meta, by_id, V):
                     '<div class="ld-sec-head"><h2 id="ld-fit-h">에디터 핏·체형 노트</h2><span class="ld-sec-meta">가짜 후기 없음 · 편집부 스타일링 조언</span></div>'
                     '<ul class="ld-fit">%s</ul></section>') % li
 
-    tags = l.get("tags") or []
     tags_html = ('<section class="ld-section" aria-labelledby="ld-tags-h">'
                  '<div class="ld-sec-head"><h2 id="ld-tags-h">스타일 태그</h2></div>'
                  '<ul class="ld-tags">%s</ul></section>') % "".join("<li>%s</li>" % esc(t) for t in tags)
@@ -417,10 +425,6 @@ def build_page(l, meta, by_id, V):
         meta_rows.append(("배경", loc))
     meta_html = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in meta_rows if v)
 
-    kw = list(dict.fromkeys(tags + [
-        "%s %s 코디" % (age_word(l), gender_word(l)), "겨울 %s" % concept_word(l),
-        "%s %s %s" % (age_word(l), gender_word(l), concept_word(l)), "요즘룩", "YOZM LOOK"]))
-    keywords = ", ".join(kw[:22])
 
     body = f'''<section class="affiliate-bar" id="affiliate-bar" aria-label="쿠팡 파트너스 수수료 안내">
     <div class="wrap affiliate-bar-inner">
@@ -655,8 +659,10 @@ def main():
             fails.append("coupang rel " + lid)
         if len(re.findall(r'class="buy buy-primary buy-coupang"', h)) < 1:
             fails.append("coupang btn " + lid)
-        if '"@type": "Product"' not in h or '"@type": "ImageObject"' not in h:
+        if '"@type": "CreativeWork"' not in h or '"@type": "ImageObject"' not in h:
             fails.append("jsonld " + lid)
+        if '"@type": "Product"' in h or '"aggregateRating"' in h or '"review"' in h:
+            fails.append("product/rating jsonld " + lid)
         if re.search(r'"price"|"offers"', h):
             fails.append("price in jsonld " + lid)
         for rid in metas[lid]["related"]:

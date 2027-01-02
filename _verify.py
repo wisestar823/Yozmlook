@@ -2599,7 +2599,8 @@ def main():
         if re.search(r"<script(?![^>]*\bsrc=)[^>]*>", _lb) or ' style="' in _lh or "<style" in _lh:
             _look_inline_bad.append(_lid)
         if ('rel="sponsored noopener noreferrer"' not in _lh or 'class="buy buy-primary buy-coupang"' not in _lh
-                or '"@type": "Product"' not in _lh or '"@type": "ImageObject"' not in _lh or '"@type": "BreadcrumbList"' not in _lh
+                or '"@type": "CreativeWork"' not in _lh or '"@type": "ImageObject"' not in _lh or '"@type": "BreadcrumbList"' not in _lh
+                or '"@type": "Product"' in _lh or '"aggregateRating"' in _lh or '"review"' in _lh
                 or 'href="/look/' not in _lh or 'href="/collections/' not in _lh or '"price"' in _lh or '"offers"' in _lh):
             _look_bad.append("parts:" + _lid)
         _rel = re.findall(r'<article class="look-card"><a class="look-btn" href="/look/([^/"]+)/"', _lh)
