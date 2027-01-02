@@ -939,7 +939,7 @@
     l.concepts = deriveConcepts(raw);
     const img = String(l.image || '');
     l.image = img.indexOf('/assets/lookbook/') === 0 ? img : '/assets/lookbook/' + (l.id || '') + '.jpg';
-    if (l.image.indexOf('?') === -1) l.image += '?v=35'; /* v35(v19 30대 남녀 와이드 팬츠 신규 10룩 추가 · 이미지 캐시 갱신) */
+    if (l.image.indexOf('?') === -1) l.image += '?v=36'; /* v36(v20 40대 남녀 와이드 팬츠 신규 10룩 추가 · 이미지 캐시 갱신) */
     if (!l.items || typeof l.items !== 'object') l.items = {};
     l._hay = buildLookHaystack(l);
     return l;
